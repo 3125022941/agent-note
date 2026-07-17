@@ -1,0 +1,928 @@
+# AI Agent 工程师学习路线（任务型 Agent 版）
+
+> **目标**：读研期间冲刺字节 / Coze / Agent 方向实习。  
+> **背景**：嵌入式 + 具身智能（VLA）方向研究生。  
+> **时间**：2026 年 6-8 月集中学习，9 月后开始投简历。  
+> **学习风格**：边做边学，不先空看理论；每个知识点都落到一个可运行项目里。  
+> **路线修正**：不要把“AI 知识库 / RAG 问答”当主线，主线改成“具体任务 Agent + 工作流 + 工具调用”。
+
+---
+
+## 0. 核心策略
+
+原路线容易变成：
+
+```text
+学 FastAPI
+→ 学 RAG
+→ 学 LangGraph
+→ 做一个 Obsidian 知识库问答
+```
+
+现在改成：
+
+```text
+围绕一个真实任务工作流，不断升级技术栈。
+```
+
+核心判断：
+
+```text
+不要先建知识库，再找场景。
+要先选场景，再判断是否需要知识库。
+```
+
+项目演进主线：
+
+```text
+Django 投票系统
+→ FastAPI 投票 API
+→ FastAPI + JWT + MySQL
+→ FastAPI + LLM 任务接口
+→ LangGraph 多步骤任务 Agent
+→ MCP 工具调用与 Obsidian 写回
+→ 可放简历的任务型 Agent 项目
+```
+
+核心原则：
+
+```ini
+语法手熟，框架拿来做项目，原理必须能讲清。
+每阶段都要有一个能跑的产物。
+先做具体任务，不做通用 AI 问答入口。
+RAG / 向量库 / 知识库是按需组件，不是项目主线。
+LeetCode 每日一题，做懂、背熟、发小红书。
+```
+
+---
+
+## 0.1 AI 知识库避坑原则
+
+以后只要遇到“做 AI 知识库”的需求，先用这几个问题判断：
+
+1. 谁用？
+2. 在什么工作场景下用？
+3. 用户原来怎么完成这个任务？
+4. AI 需要哪些输入上下文？
+5. AI 要输出什么结果？
+6. 数据源是否可靠、可更新、可追溯？
+7. AI 答错的风险是什么？
+
+如果这些问题答不清楚，就不要先做知识库。
+
+更好的项目方向：
+
+```text
+AI 出现在工作现场
+→ 主动收集上下文
+→ 调用工具
+→ 帮用户完成任务
+→ 把结果写回系统
+```
+
+对于我的学习路线，具体转化为：
+
+```text
+不是：Obsidian 知识库问答助手
+而是：个人学习任务 Agent / 代码仓库分析 Agent
+```
+
+---
+
+## 1. GitHub 资源分级
+
+### A. 主线必用
+
+| 方向 | GitHub / 文档 | 用法 |
+|---|---|---|
+| FastAPI 最佳实践 | [zhanymkanov/fastapi-best-practices](https://github.com/zhanymkanov/fastapi-best-practices) | 项目结构、依赖注入、路由组织时查 |
+| FastAPI 官方全栈模板 | [fastapi/full-stack-fastapi-template](https://github.com/fastapi/full-stack-fastapi-template) | 参考安全、数据库、Docker、测试，不一开始全抄 |
+| FastAPI RealWorld | [nsidnev/fastapi-realworld-example-app](https://github.com/nsidnev/fastapi-realworld-example-app) | 看纯后端 API、测试、配置组织 |
+| LLM Course | [mlabonne/llm-course](https://github.com/mlabonne/llm-course) | 重点看 **LLM Engineer** 路线 |
+| LangGraph | [langchain-ai/langgraph](https://github.com/langchain-ai/langgraph) | Agent 状态机核心框架 |
+| LangGraph 示例 | [langchain-ai/langgraph-example](https://github.com/langchain-ai/langgraph-example) | 后期参考，不建议一开始抄 |
+| MCP Python SDK | [modelcontextprotocol/python-sdk](https://github.com/modelcontextprotocol/python-sdk) | 学会写 MCP server/client |
+| MCP Servers | [modelcontextprotocol/servers](https://github.com/modelcontextprotocol/servers) | 看官方 MCP server 组织方式 |
+| GitHub MCP Server | [github/github-mcp-server](https://github.com/github/github-mcp-server) | 理解 Agent 如何操作 GitHub |
+
+### B. 按需查阅，不作主线
+
+| 方向 | GitHub | 用法 |
+|---|---|---|
+| RAG 技巧 | [NirDiamant/RAG_Techniques](https://github.com/NirDiamant/RAG_Techniques) | 只有当任务确实需要跨文档检索时再查 |
+| 复杂 RAG Agent | [NirDiamant/Controllable-RAG-Agent](https://github.com/NirDiamant/Controllable-RAG-Agent) | 后期看架构，不适合前期学 |
+| Awesome FastAPI | [mjhea0/awesome-fastapi](https://github.com/mjhea0/awesome-fastapi) | 找资料时用，不作为学习主线 |
+| Awesome RAG | [HuggingAGI/AwesomeRAG](https://github.com/HuggingAGI/AwesomeRAG) | 扩展阅读 |
+| AutoGen | [microsoft/autogen](https://github.com/microsoft/autogen) | 了解多 Agent，不作为主线 |
+| CrewAI | [crewAIInc/crewAI](https://github.com/crewAIInc/crewAI) | 了解 Role Agent，不作为主线 |
+
+### C. SQL 补强
+
+| 资源 | 用法 |
+|---|---|
+| [WebDevSimplified/Learn-SQL](https://github.com/WebDevSimplified/Learn-SQL) | 快速补 SQL 基础题 |
+| [suyashl13/MySQL-Practice-Programs](https://github.com/suyashl13/MySQL-Practice-Programs) | MySQL 语法练习 |
+| [DataLemur](https://datalemur.com/) | 面试向 SQL 题，后期刷 |
+
+---
+
+## 2. 总体阶段安排
+
+| 阶段 | 内容 | 产物 | 时间 |
+|---|---|---|---|
+| 阶段1 | Django 项目收尾 + 业务建模 | 当前 Django 项目 + 业务流程图 + 数据字典 + API 映射表 | 1 周 |
+| 阶段2 | FastAPI 复刻 + 任务型 API 雏形 | FastAPI 投票 API + 学习任务 API 骨架 | 2 周 |
+| 阶段3 | FastAPI 工程化 | JWT、测试、Docker、README | 1 周 |
+| 阶段4 | LLM Engineer | LLM 任务接口，不做泛问答 | 2 周 |
+| 阶段5 | LangGraph | 学习任务 Agent 工作流原型 | 1-2 周 |
+| 阶段6 | MCP | Obsidian / GitHub 工具调用 | 1 周 |
+| 阶段7 | 综合项目 | 个人学习任务 Agent / 代码仓库分析 Agent | 2 周 |
+| 日常 | LeetCode | 每日一题 + 小红书 | 每天 30min |
+
+---
+## 3. 阶段1：Django 项目收尾 + 业务建模（当前）
+
+### 目标修正
+
+这一阶段不再只是“把 Django 学完”。
+
+真正目标是：
+
+```text
+把当前 Django 投票系统拆成业务对象、用户动作、数据流和接口设计。
+```
+
+原因：
+
+后面做 Agent 时，最重要的能力不是会背框架 API，而是能把一个真实系统拆成：
+
+- 用户是谁
+- 用户要完成什么任务
+- 任务需要哪些数据
+- 系统状态如何变化
+- 哪些动作适合变成 API
+- 哪些动作以后可以交给 Agent 调用
+
+所以 Django 只作为样本系统，不作为长期主线。
+
+### 当前项目已经涉及
+
+- Django 路由
+- 模板
+- MySQL
+- ORM
+- Admin
+- Cookie / Session
+- 验证码
+- 登录 / 注销
+- 好评 / 差评 Ajax
+
+### 必须补出来的业务视角
+
+#### 1. 角色
+
+```text
+游客：查看学科和老师
+登录用户：登录、点赞、差评
+管理员：维护学科、老师、用户数据
+```
+
+#### 2. 核心对象
+
+```text
+Subject：学科
+Teacher：老师
+User：用户
+VoteAction：点赞 / 差评行为
+Session：登录状态
+```
+
+#### 3. 核心流程
+
+```text
+查看学科列表
+→ 选择学科
+→ 查看老师列表
+→ 登录
+→ 对老师点赞 / 差评
+→ 数据库计数更新
+→ 前端局部刷新
+```
+
+#### 4. 可迁移成 FastAPI 的接口
+
+| Django 功能 | 未来 FastAPI API | 说明 |
+|---|---|---|
+| 学科页面 | `GET /subjects` | 返回学科列表 |
+| 老师页面 | `GET /teachers?sno=1` | 按学科查老师 |
+| 登录表单 | `POST /auth/login` | 返回 token |
+| 当前登录状态 | `GET /auth/me` | 获取当前用户 |
+| 好评 Ajax | `POST /teachers/{tno}/praise` | 需要登录 |
+| 差评 Ajax | `POST /teachers/{tno}/criticize` | 需要登录 |
+
+### 收尾清单
+
+#### 技术清单
+
+- [ ] 能讲清 `urls.py`、`views.py`、`models.py`、`templates` 分别做什么
+- [ ] 能讲清 ORM 的 `save()`、`filter()`、`get()`
+- [ ] 能讲清 Cookie 和 Session 的关系
+- [ ] 能讲清登录后为什么能记住用户
+- [ ] 能讲清 Ajax 好评/差评的请求流程
+
+#### 业务建模清单
+
+- [ ] 画出“用户点赞老师”的完整请求流程
+- [ ] 整理当前数据库表：字段、含义、关系
+- [ ] 写出 Django URL 到 FastAPI API 的映射表
+- [ ] 标出哪些逻辑属于 controller / service / repository
+- [ ] 写一篇 Obsidian 总结：`Django 投票系统业务拆解.md`
+
+### 阶段产物
+
+```text
+Django 投票系统业务拆解.md
+Django 到 FastAPI API 映射表.md
+投票系统数据字典.md
+用户点赞老师请求流程图.md
+```
+
+### 不继续深挖
+
+不继续学 Django 高级特性。
+
+不做：
+
+- Django REST Framework
+- Django Channels
+- Django 中间件深入
+- Django 权限系统深入
+
+只保留三个目的：
+
+```text
+1. 理解传统 Web 项目怎么组织
+2. 提取可迁移的业务 API
+3. 为后面的 FastAPI / Agent 项目准备真实样本
+```
+
+---
+## 4. 阶段2：FastAPI 复刻 + 任务型 API 雏形（2 周）
+
+### 目标修正
+
+这一阶段不只是“用 FastAPI 重写 Django”。
+
+真正目标是：
+
+```text
+把一个传统 Web 系统改造成可被 Agent 调用的后端 API。
+```
+
+也就是说，阶段2要同时完成两件事：
+
+1. 复刻投票系统核心 API，练 FastAPI / MySQL / JWT
+2. 预留“学习任务 Agent”需要的任务 API 骨架
+
+### 为什么要这样改
+
+如果只复刻投票系统，项目会像普通后端练习。
+
+如果一开始就做完整 Agent，又容易空转。
+
+所以阶段2采用折中路线：
+
+```text
+先用投票系统练后端基本功
+再加一个很薄的 learning 模块
+让项目自然过渡到后面的 LLM / LangGraph / MCP
+```
+
+### 项目目标
+
+项目名仍然可以叫：
+
+```text
+fastapi-vote-api
+```
+
+但 README 里的定位要改成：
+
+```text
+一个从传统投票系统演进到任务型 Agent 后端的练习项目。
+当前阶段实现用户、学科、老师、投票等基础 API，并预留学习任务诊断接口。
+```
+
+### 模块划分
+
+```text
+app/
+├── api/
+│   ├── subjects.py
+│   ├── teachers.py
+│   ├── auth.py
+│   └── learning.py
+├── models/
+├── schemas/
+├── services/
+├── repositories/
+└── core/
+```
+
+### 第一组：投票系统 API
+
+| 功能 | 路由 | 学习点 |
+|---|---|---|
+| 学科列表 | `GET /subjects` | FastAPI 路由、Pydantic 响应模型 |
+| 老师列表 | `GET /teachers?sno=1` | Query 参数、数据库查询 |
+| 登录 | `POST /auth/login` | 密码哈希、JWT |
+| 当前用户 | `GET /auth/me` | JWT 解析、依赖注入 |
+| 好评 | `POST /teachers/{tno}/praise` | 登录校验、数据库更新 |
+| 差评 | `POST /teachers/{tno}/criticize` | 事务意识、错误处理 |
+| 健康检查 | `GET /health` | 部署检查 |
+
+### 第二组：学习任务 API 骨架
+
+先不接大模型，只做规则版。
+
+| 功能 | 路由 | 说明 |
+|---|---|---|
+| 查看当前阶段 | `GET /learning/stage` | 返回当前学习阶段 |
+| 提交学习卡点 | `POST /learning/blockers` | 记录今天卡在哪里 |
+| 生成今日任务 | `POST /learning/tasks/generate` | 先用规则生成任务 |
+| 查看任务列表 | `GET /learning/tasks` | 返回待完成任务 |
+| 完成任务 | `POST /learning/tasks/{id}/complete` | 更新任务状态 |
+
+这一组 API 是后面 `POST /learning/diagnose` 的前置版本。
+
+### 数据表建议
+
+在原投票系统表之外，新增最小学习任务表：
+
+```text
+learning_stage
+- id
+- name
+- description
+- order_index
+
+learning_blocker
+- id
+- stage_id
+- content
+- created_at
+
+learning_task
+- id
+- stage_id
+- title
+- description
+- status
+- created_at
+- completed_at
+```
+
+不要设计太复杂。
+
+这一阶段只需要做到：
+
+```text
+能记录卡点
+能生成任务
+能查看任务
+能完成任务
+```
+
+### 技术点
+
+- FastAPI
+- Pydantic
+- SQLAlchemy 或 SQLModel
+- MySQL
+- JWT
+- pytest
+- `.env`
+- Docker Compose
+- 基础分层：router / service / repository / schema
+
+### 学习方法
+
+每个功能按这个循环：
+
+```text
+1. 先写接口输入输出样例
+2. 再写 Pydantic schema
+3. 再写 router
+4. 再写 service
+5. 再写 repository / database query
+6. 用 Swagger UI 测接口
+7. 写 pytest
+8. 把踩坑写进 Obsidian
+```
+
+### 阶段产物
+
+```text
+fastapi-vote-api/
+├── app/
+│   ├── main.py
+│   ├── api/
+│   │   ├── subjects.py
+│   │   ├── teachers.py
+│   │   ├── auth.py
+│   │   └── learning.py
+│   ├── core/
+│   ├── models/
+│   ├── schemas/
+│   ├── services/
+│   ├── repositories/
+│   └── db/
+├── tests/
+├── docker-compose.yml
+├── .env.example
+└── README.md
+```
+
+README 必须写清：
+
+- 项目做什么
+- 为什么它不是普通投票系统，而是 Agent 项目的后端基础
+- 如何启动
+- API 列表
+- 测试账号
+- 如何运行测试
+- 技术栈
+- 下一阶段如何接入 LLM
+
+### 阶段2 验收标准
+
+#### 后端基本功
+
+- [ ] 能连接 MySQL 的 `vote` 数据库
+- [ ] 能读取 `tb_subject`
+- [ ] 能查询老师列表
+- [ ] 能完成 JWT 登录和 `GET /auth/me`
+- [ ] 能完成点赞 / 差评接口
+- [ ] pytest 能覆盖核心 API
+
+#### Agent 铺垫
+
+- [ ] 有 `learning.py` 路由模块
+- [ ] 能提交学习卡点
+- [ ] 能生成规则版今日任务
+- [ ] 能查看任务状态
+- [ ] README 解释清楚后续会升级成 LLM / LangGraph 工作流
+
+### 暂时不做
+
+- 不接向量库
+- 不做 RAG
+- 不接 Obsidian
+- 不做复杂前端
+- 不做完整 Agent
+
+这些留到后面阶段。
+
+---
+## 5. 阶段3：FastAPI 工程化（1 周）
+
+### 目标
+
+把“能跑的 API”升级成“像实习项目的后端工程”。
+
+### 必做
+
+- [ ] 分层结构：router / service / repository / schema
+- [ ] JWT 鉴权依赖
+- [ ] Pydantic 输入输出模型
+- [ ] 统一异常响应
+- [ ] pytest 测试
+- [ ] Docker Compose 启动 FastAPI + MySQL
+- [ ] GitHub Actions 简单 CI（可选）
+
+### 不做
+
+- 不做复杂前端
+- 不做微服务
+- 不做 Kubernetes
+- 不做过度封装
+
+---
+
+## 6. 阶段4：LLM Engineer 主线（2 周）
+
+### 目标修正
+
+不要只做一个泛化的：
+
+```text
+POST /ask
+```
+
+而是做一个具体任务接口：
+
+```text
+POST /learning/diagnose
+```
+
+这个接口的目标不是“回答任何问题”，而是：
+
+> 根据用户当前学习阶段、项目进度、错误日志和笔记，给出下一步学习任务。
+
+### 输入示例
+
+```json
+{
+  "current_stage": "FastAPI + MySQL",
+  "project_status": "GET /subjects 已完成，登录接口报错",
+  "blocker": "JWT 依赖注入不理解",
+  "available_time_minutes": 120
+}
+```
+
+### 输出示例
+
+```json
+{
+  "diagnosis": "你不是卡在 FastAPI 路由，而是卡在认证状态如何传递。",
+  "next_tasks": [
+    "画出登录接口到 /me 的请求链路",
+    "写一个最小 JWT decode 示例",
+    "给 /me 接口补一个 pytest"
+  ],
+  "concepts_to_review": ["JWT", "Depends", "Pydantic response_model"],
+  "obsidian_note_suggestion": "写一篇 JWT 认证请求流.md"
+}
+```
+
+### 必须理解
+
+- Prompt 怎么写
+- 结构化输出怎么约束
+- Tool Calling 和普通聊天的区别
+- 为什么不能让模型直接乱查数据库
+- 为什么 AI 项目应该围绕任务，而不是围绕空白聊天框
+
+### RAG 的位置
+
+这一阶段只理解 RAG 基本流程：
+
+```text
+文档 → 切块 → Embedding → 检索 → 重排 → 生成
+```
+
+但不把 RAG 作为主项目核心。
+
+只有当出现这些需求时再引入：
+
+- 文档很多，不能一次放进上下文
+- 需要引用来源
+- 需要跨笔记检索
+- 需要权限控制
+- 需要长期自动同步
+
+---
+
+## 7. 阶段5：LangGraph（1-2 周）
+
+### 目标
+
+把 `POST /learning/diagnose` 从单次 LLM 调用升级成多步骤 Agent 工作流。
+
+### 必须理解
+
+```ini
+State：状态
+Node：节点
+Edge：边
+Workflow：工作流
+Checkpoint：状态保存
+Human-in-the-loop：人工介入
+Tool Calling：工具调用
+```
+
+### 学习任务 Agent 工作流
+
+```text
+用户输入当前进度 / 卡点
+→ 判断问题类型
+→ 如果是代码问题，调用代码分析工具
+→ 如果是概念问题，读取 Obsidian 笔记
+→ 如果是路线问题，读取实践路线
+→ 生成今日任务
+→ 生成复盘模板
+→ 必要时写回 Obsidian
+```
+
+### 节点设计
+
+| 节点 | 作用 |
+|---|---|
+| `classify_problem` | 判断是代码、概念、路线、计划还是复盘问题 |
+| `load_context` | 加载路线、笔记、项目状态 |
+| `analyze_blocker` | 分析真正卡点 |
+| `generate_tasks` | 生成具体任务 |
+| `verify_output` | 检查任务是否可执行 |
+| `write_back` | 写回 Obsidian |
+
+### 产物
+
+- `agent_graph.py`
+- 一张流程图
+- 一篇 Obsidian 笔记：`LangGraph 状态机思维.md`
+
+---
+
+## 8. 阶段6：MCP（1 周）
+
+### 目标修正
+
+MCP 不是为了做“知识库问答”，而是为了让 Agent 能标准化调用工具。
+
+最小项目：`obsidian-vault-mcp`
+
+```text
+工具1：search_notes(keyword)
+工具2：read_note(path)
+工具3：write_note(path, content)
+工具4：append_daily_log(content)
+工具5：list_learning_tasks()
+```
+
+### 为什么适合我
+
+因为我本来就在用 Obsidian 学习。把 MCP 和 Obsidian 结合，可以形成差异化项目。
+
+但项目定位要清楚：
+
+```text
+不是：Obsidian AI 知识库
+而是：能读取学习上下文、生成任务、写回复盘的 Agent 工具层
+```
+
+### 必须能讲清
+
+- MCP 和普通 HTTP API 有什么区别
+- MCP server 暴露什么
+- MCP client 如何调用工具
+- Agent 为什么需要标准化工具协议
+- 为什么工具调用比单纯知识库问答更接近真实 Agent 项目
+
+---
+
+## 9. 阶段7：综合项目（2 周）
+
+### 推荐项目
+
+```text
+个人学习任务 Agent / 代码仓库分析助手
+```
+
+项目定位：
+
+```text
+一个面向个人学习和代码理解的任务型 Agent 系统。
+它可以读取 Obsidian 学习路线，分析 GitHub 仓库，诊断当前卡点，生成每日学习任务，并把复盘写回 Obsidian。
+```
+
+### 不做什么
+
+- 不做“全能 AI 知识库”
+- 不做“上传文档然后聊天”
+- 不做复杂多 Agent 炫技
+- 不做没有真实工作流的 RAG demo
+
+### 技术栈
+
+```ini
+FastAPI：后端 API
+MySQL：用户 / 任务 / 记录
+LangGraph：Agent 工作流
+MCP：工具协议
+GitHub API / GitHub MCP：仓库分析
+Obsidian Vault：学习上下文与复盘写回
+pytest：测试
+Docker：部署
+```
+
+### 核心功能
+
+- [ ] 输入 GitHub 仓库地址
+- [ ] Agent 分析 README、目录结构、核心文件
+- [ ] 读取 Obsidian 当前学习路线
+- [ ] 判断用户当前阶段
+- [ ] 诊断学习卡点
+- [ ] 生成今日任务
+- [ ] 生成复盘模板
+- [ ] 把学习记录写回 Obsidian
+
+### 可选功能
+
+- [ ] 根据 commit diff 生成复盘
+- [ ] 根据 pytest 失败日志生成修复任务
+- [ ] 根据 LeetCode 错题生成题型模板
+- [ ] 根据简历目标生成项目包装建议
+
+### 简历表述
+
+```text
+基于 FastAPI + LangGraph + MCP 构建个人学习任务 Agent，支持 GitHub 仓库分析、Obsidian 学习上下文读取、学习卡点诊断、每日任务生成与复盘写回。系统使用 LangGraph 管理多步骤任务流，通过 MCP 标准化封装本地知识与文件工具，并使用 MySQL 保存用户状态和任务记录。
+```
+
+### 面试讲法
+
+如果面试官问“你这个和普通知识库有什么区别？”
+
+回答：
+
+```text
+普通知识库是用户主动提问，我这个项目是围绕学习任务工作流设计的。
+它先读取用户当前阶段、仓库状态和笔记上下文，再判断卡点，生成可执行任务，最后写回复盘。
+知识库检索只是其中一个上下文加载方式，不是系统本身。
+```
+
+---
+
+## 10. LeetCode 每日一题
+
+> 每天 30 分钟，不求多，求稳定。
+
+### 每日流程
+
+```ini
+1. 做题 15min
+   - 先自己想思路
+   - 写出能跑的代码
+
+2. 看懂 10min
+   - 看题解
+   - 问 AI：为什么用这个数据结构？复杂度怎么算？
+
+3. 背熟 5min
+   - 记住题型模板
+   - 写进 Obsidian 算法模板
+
+4. 发小红书 5min（可选）
+   - 代码截图 + 一句话思路
+```
+
+### 刷题顺序
+
+| 周期 | 题型 |
+|---|---|
+| 第 1-2 周 | 数组、字符串、哈希表、双指针、滑动窗口 |
+| 第 3-4 周 | 链表、栈、队列、二叉树遍历 |
+| 第 5-8 周 | DFS/BFS、回溯、二分、排序、动态规划入门 |
+| 面试前 2 周 | 高频题复盘、错题本、模拟面试 |
+
+---
+
+## 11. Obsidian 笔记结构
+
+```text
+Agent学习/
+├── 00-路线图.md
+├── 01-Python基础/
+│   ├── 速记.md
+│   └── 坑与技巧.md
+├── 02-FastAPI/
+│   ├── FastAPI投票API.md
+│   ├── JWT认证.md
+│   ├── MySQL与SQLAlchemy.md
+│   └── 测试与Docker.md
+├── 03-LLM/
+│   ├── Prompt工程.md
+│   ├── Tool Calling.md
+│   ├── RAG原理.md
+│   └── Agent核心概念.md
+├── 04-LangGraph/
+│   ├── 状态机思维.md
+│   └── 实战记录.md
+├── 05-MCP/
+│   ├── 协议与实现.md
+│   └── Obsidian MCP Server.md
+├── 06-Agent工作流/
+│   ├── 学习任务Agent.md
+│   ├── 代码仓库分析Agent.md
+│   └── 知识库为什么不是主线.md
+├── LeetCode/
+│   ├── 每日打卡.md
+│   ├── 算法模板.md
+│   ├── 错题本.md
+│   └── 小红书选题.md
+├── 项目/
+│   ├── FastAPI投票API.md
+│   └── 个人学习任务Agent.md
+└── 面试准备/
+    ├── 高频问题.md
+    └── 项目描述.md
+```
+
+---
+
+## 12. 每日工作流
+
+### 上午：理解层 1-2h
+
+```text
+读概念 / 看文档 / 看 GitHub README
+→ 记 Obsidian
+→ 写“我能不能讲清楚”总结
+```
+
+### 下午：执行层 2-3h
+
+```text
+Codex 写代码
+→ 跑项目
+→ 改参数
+→ 写测试
+→ 记录踩坑
+```
+
+### 晚上：算法层 30min
+
+```text
+LeetCode 每日一题
+→ 总结模板
+→ 错题进错题本
+```
+
+### 睡前：复盘 10min
+
+```text
+今天做了什么？
+卡在哪里？
+明天第一件事是什么？
+```
+
+---
+
+## 13. 面试必须能讲清的概念
+
+### 后端工程
+
+- RESTful API
+- JWT 和 Session 的区别
+- ORM 和 SQL 的关系
+- FastAPI 依赖注入
+- Pydantic 的作用
+- pytest 怎么测接口
+- Docker Compose 做了什么
+
+### LLM / Agent
+
+- Prompt Engineering
+- Tool Calling / Function Calling
+- ReAct 模式
+- RAG 基本流程
+- 长上下文和 RAG 的取舍
+- LangGraph 的 State / Node / Edge
+- MCP server / client / tool
+- Agent 为什么需要状态和工具
+
+### 产品与落地
+
+- 为什么不能先做“全员 AI 知识库”
+- 为什么要从具体任务出发
+- 为什么空白聊天框使用率低
+- 为什么工作流入口比问答入口更重要
+- 为什么知识库应该是组件，而不是 AI 战略本身
+
+---
+
+## 14. 当前最优下一步
+
+不要继续泛泛看资料。下一步直接做：
+
+```text
+FastAPI 复刻当前 Django 投票系统
+```
+
+第一个任务：
+
+```text
+创建 fastapi-vote-api 项目，实现 GET /subjects
+```
+
+验收标准：
+
+- [ ] 能连接 MySQL 的 `vote` 数据库
+- [ ] 能读取 `tb_subject`
+- [ ] Swagger UI 能看到接口
+- [ ] pytest 能测试通过
+- [ ] README 写清启动方式
+
+完成后再进入第二个任务：
+
+```text
+实现 POST /learning/diagnose 的最小版本
+```
+
+注意：这个接口不是普通聊天接口，而是为后面的“学习任务 Agent”打基础。
+
+---
+
+*最后更新：2026-06-14*  
+*优化方向：从 AI 知识库问答路线，调整为任务型 Agent + 工作流 + 工具调用路线。*
+

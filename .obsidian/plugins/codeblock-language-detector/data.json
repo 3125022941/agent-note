@@ -1,0 +1,1219 @@
+{
+  "version": 1,
+  "triggerBehavior": "auto-on-edit",
+  "confidenceThreshold": 70,
+  "detectorConfigurations": {
+    "vscode-ml": {
+      "enabled": true,
+      "confidenceThreshold": 70,
+      "order": 0,
+      "config": {}
+    },
+    "highlight-js": {
+      "enabled": true,
+      "confidenceThreshold": 70,
+      "order": 1,
+      "config": {}
+    },
+    "pattern-matching": {
+      "enabled": true,
+      "confidenceThreshold": 70,
+      "order": 2,
+      "config": {
+        "enabledLanguages": [
+          "javascript",
+          "typescript",
+          "python",
+          "java",
+          "cpp",
+          "bash"
+        ]
+      }
+    }
+  },
+  "enableHistory": true,
+  "maxHistoryEntries": 100,
+  "showNotifications": true,
+  "enabledPatternLanguages": [
+    "javascript",
+    "typescript",
+    "python",
+    "java",
+    "cpp",
+    "bash"
+  ],
+  "processingScope": "current-note",
+  "historyData": [
+    {
+      "fileName": "01 s0阶段.md",
+      "filePath": "the way to the agent/项目2：类Claude/kamaClaude/01 s0阶段.md",
+      "codeBlock": {
+        "content": "连接 kama-core\n发送一行 JSON-RPC 请求\n读取一行响应\n打印结果",
+        "startLine": 44,
+        "endLine": 49,
+        "hasLanguage": false
+      },
+      "detectedLanguage": "ini",
+      "confidence": 70,
+      "method": "vscode-ml",
+      "applied": true,
+      "id": "1782905003360-1rcj3u0k2",
+      "timestamp": 1782905003360
+    },
+    {
+      "fileName": "02两个数组的交集.md",
+      "filePath": "the way to the agent/阶段1：python+算法/算法/03哈希表/02两个数组的交集.md",
+      "codeBlock": {
+        "content": "输入: nums1 = [1,2,2,1], nums2 = [2,2]\n输出: [2]\n\n输入: nums1 = [4,9,5], nums2 = [9,4,9,8,4]\n输出: [4,9] 或 [9,4]",
+        "startLine": 26,
+        "endLine": 32,
+        "hasLanguage": false
+      },
+      "detectedLanguage": "inform7",
+      "confidence": 70,
+      "method": "highlight-js",
+      "applied": true,
+      "id": "1782800034851-bm05zl8bz",
+      "timestamp": 1782800034851
+    },
+    {
+      "fileName": "02两个数组的交集.md",
+      "filePath": "the way to the agent/阶段1：python+算法/算法/03哈希表/02两个数组的交集.md",
+      "codeBlock": {
+        "content": "class Solution:\n    def intersection(self, nums1: List[int], nums2: List[int]) -> List[int]:\n    # 使用哈希表存储一个数组中的所有元素\n        table = {}\n        for num in nums1:\n            table[num] = table.get(num, 0) + 1\n        \n        # 使用集合存储结果\n        res = set()\n        for num in nums2:\n            if num in table:\n                res.add(num)\n                del table[num]\n        \n        return list(res)",
+        "startLine": 22,
+        "endLine": 38,
+        "hasLanguage": false
+      },
+      "detectedLanguage": "ini",
+      "confidence": 76,
+      "method": "vscode-ml",
+      "applied": true,
+      "id": "1782738151883-settzg2xi",
+      "timestamp": 1782738151883
+    },
+    {
+      "fileName": "技术路线精简版.md.md",
+      "filePath": "the way to the agent/技术路线精简版.md.md",
+      "codeBlock": {
+        "content": "learning-observer-api/\n├── app/\n│   ├── main.py\n│   ├── routers/\n│   │   ├── events.py\n│   │   ├── observations.py\n│   │   └── tasks.py\n│   ├── models.py\n│   ├── schemas.py\n│   ├── services.py\n│   └── database.py\n└── tests/",
+        "startLine": 128,
+        "endLine": 142,
+        "hasLanguage": false
+      },
+      "detectedLanguage": "ini",
+      "confidence": 99,
+      "method": "vscode-ml",
+      "applied": true,
+      "id": "1781691134344-fbwxichd6",
+      "timestamp": 1781691134344
+    },
+    {
+      "fileName": "技术路线精简版.md.md",
+      "filePath": "the way to the agent/技术路线精简版.md.md",
+      "codeBlock": {
+        "content": "learning-observer-api/│├── main.py├── models.py├── schemas.py├── services.py└── storage.py",
+        "startLine": 83,
+        "endLine": 85,
+        "hasLanguage": false
+      },
+      "detectedLanguage": "ini",
+      "confidence": 77,
+      "method": "vscode-ml",
+      "applied": true,
+      "id": "1781597852954-w4elgcuvu",
+      "timestamp": 1781597852954
+    },
+    {
+      "fileName": "技术路线.md 1.md",
+      "filePath": "自己瞎琢磨的技术路线/技术路线.md 1.md",
+      "codeBlock": {
+        "content": "Codex      → 写代码、跑项目、做实验（执行层）\nClaude Code → 学原理、读论文、深度思考（理解层）\nObsidian   → 沉淀笔记、知识体系、复习回顾（记忆层）",
+        "startLine": 238,
+        "endLine": 242,
+        "hasLanguage": false
+      },
+      "detectedLanguage": "ini",
+      "confidence": 98,
+      "method": "vscode-ml",
+      "applied": true,
+      "id": "1781433703224-ziy6n5muh",
+      "timestamp": 1781433703224
+    },
+    {
+      "fileName": "技术路线.md 1.md",
+      "filePath": "自己瞎琢磨的技术路线/技术路线.md 1.md",
+      "codeBlock": {
+        "content": "早上（1-2h）：\n  CC 读概念/论文 → 做 Obsidian 笔记\n\n下午（2-3h）：\n  Codex 写代码/做实验 → 把关键代码片段贴到 Obsidian\n\n晚上（30min）：\n  LeetCode 每日一题 → 做懂背熟发小红书\n\n睡前（10min）：\n  Obsidian 写学习日志 → 回顾今天的双链关联",
+        "startLine": 246,
+        "endLine": 258,
+        "hasLanguage": false
+      },
+      "detectedLanguage": "ini",
+      "confidence": 100,
+      "method": "vscode-ml",
+      "applied": true,
+      "id": "1781433703224-i11ktcbvy",
+      "timestamp": 1781433703224
+    },
+    {
+      "fileName": "技术路线.md 1.md",
+      "filePath": "自己瞎琢磨的技术路线/技术路线.md 1.md",
+      "codeBlock": {
+        "content": "Agent学习/\n├── 00-路线图.md          ← 本文件\n├── 01-Python基础/\n│   ├── 速记.md\n│   └── 坑与技巧.md\n├── 02-FastAPI/\n│   ├── 核心概念.md\n│   └── 实战笔记.md\n├── 03-LLM/\n│   ├── Transformer笔记.md\n│   ├── Prompt工程.md\n│   ├── RAG原理.md\n│   └── Agent核心概念.md\n├── 06-LangGraph/\n│   ├── 状态机思维.md\n│   └── 实战记录.md\n├── 07-MCP/\n│   └── 协议与实现.md\n├── LeetCode/              ← 新增\n│   ├── 每日打卡.md\n│   ├── 算法模板.md\n│   ├── 错题本.md\n│   └── 小红书选题.md\n├── 项目/\n│   └── Agent项目-知识库问答.md\n└── 面试准备/\n    ├── 高频问题.md\n    └── 项目描述.md",
+        "startLine": 262,
+        "endLine": 291,
+        "hasLanguage": false
+      },
+      "detectedLanguage": "ini",
+      "confidence": 100,
+      "method": "vscode-ml",
+      "applied": true,
+      "id": "1781433703224-4g4u5f07z",
+      "timestamp": 1781433703224
+    },
+    {
+      "fileName": "技术路线.md 1.md",
+      "filePath": "自己瞎琢磨的技术路线/技术路线.md 1.md",
+      "codeBlock": {
+        "content": "标题：LeetCode Day XX | [题号] [题名] - [一句话解法]\n\n正文：\n📝 今日刷题：[题名]\n🔑 核心思路：[一句话]\n⏱️ 时间复杂度：O(?)\n💾 空间复杂度：O(?)\n\n💡 踩坑点：[自己做错的地方]\n\n#LeetCode #算法刷题 #程序员 #AI工程师 #Agent开发",
+        "startLine": 172,
+        "endLine": 184,
+        "hasLanguage": false
+      },
+      "detectedLanguage": "ini",
+      "confidence": 96,
+      "method": "vscode-ml",
+      "applied": true,
+      "id": "1781433703223-f4fkuuwyb",
+      "timestamp": 1781433703223
+    },
+    {
+      "fileName": "技术路线.md 1.md",
+      "filePath": "自己瞎琢磨的技术路线/技术路线.md 1.md",
+      "codeBlock": {
+        "content": "第1-2周（配合Python基础）：\n├── 数组、字符串、哈希表\n├── 双指针、滑动窗口\n└── 基础题为主，建立信心\n\n第3-4周（配合FastAPI）：\n├── 链表、栈、队列\n├── 二叉树遍历\n└── 开始中等题\n\n第5-8周（配合LLM/LangGraph）：\n├── DFS/BFS、回溯\n├── 动态规划入门\n├── 排序、二分查找\n└── 中等题为主\n\n面试前2周：\n├── 高频题复盘\n├── 回顾错题本\n└── 模拟面试",
+        "startLine": 188,
+        "endLine": 209,
+        "hasLanguage": false
+      },
+      "detectedLanguage": "ini",
+      "confidence": 100,
+      "method": "vscode-ml",
+      "applied": true,
+      "id": "1781433703223-5q0immdia",
+      "timestamp": 1781433703223
+    },
+    {
+      "fileName": "技术路线.md 1.md",
+      "filePath": "自己瞎琢磨的技术路线/技术路线.md 1.md",
+      "codeBlock": {
+        "content": "Agent学习/\n├── ...\n├── LeetCode/\n│   ├── 每日打卡.md         ← 每天记录做了哪题\n│   ├── 算法模板.md         ← 背熟的模板代码\n│   ├── 错题本.md           ← 做错的题和原因\n│   └── 小红书选题.md       ← 发布记录",
+        "startLine": 213,
+        "endLine": 221,
+        "hasLanguage": false
+      },
+      "detectedLanguage": "ini",
+      "confidence": 99,
+      "method": "vscode-ml",
+      "applied": true,
+      "id": "1781433703223-5fgtssfry",
+      "timestamp": 1781433703223
+    },
+    {
+      "fileName": "技术路线.md 1.md",
+      "filePath": "自己瞎琢磨的技术路线/技术路线.md 1.md",
+      "codeBlock": {
+        "content": "6-7月  阶段1收尾 + 阶段2（FastAPI）\n8月    阶段3（LLM Course）+ 阶段6（LangGraph）\n9月    入学，开始投简历（字节/小红书/蚂蚁）\n10-12月 实习",
+        "startLine": 227,
+        "endLine": 232,
+        "hasLanguage": false
+      },
+      "detectedLanguage": "ini",
+      "confidence": 90,
+      "method": "vscode-ml",
+      "applied": true,
+      "id": "1781433703223-233idfaze",
+      "timestamp": 1781433703223
+    },
+    {
+      "fileName": "技术路线.md 1.md",
+      "filePath": "自己瞎琢磨的技术路线/技术路线.md 1.md",
+      "codeBlock": {
+        "content": "State（状态管理）\nNode（节点）\nEdge（边）\nWorkflow（工作流）\nAgent（智能体）\nSupervisor（监督者）",
+        "startLine": 94,
+        "endLine": 101,
+        "hasLanguage": false
+      },
+      "detectedLanguage": "ini",
+      "confidence": 73,
+      "method": "vscode-ml",
+      "applied": true,
+      "id": "1781433703222-e5bfue3cu",
+      "timestamp": 1781433703222
+    },
+    {
+      "fileName": "技术路线.md 1.md",
+      "filePath": "自己瞎琢磨的技术路线/技术路线.md 1.md",
+      "codeBlock": {
+        "content": "1. 做题（15min）\n   → 选一道题，先自己想思路\n   → 写出能跑的代码\n\n2. 看懂（10min）\n   → 看题解，理解最优解法\n   → 用 Claude Code 问：\"这题为什么用滑动窗口？时间复杂度怎么算？\"\n\n3. 背熟（5min）\n   → 记住题型模板（滑动窗口、双指针、BFS 等）\n   → 写到 Obsidian 的\"算法模板\"笔记里\n\n4. 发小红书（5min）\n   → 拍代码截图 + 简单说明\n   → 标签：#LeetCode #算法刷题 #程序员日常 #AI学习",
+        "startLine": 152,
+        "endLine": 168,
+        "hasLanguage": false
+      },
+      "detectedLanguage": "ini",
+      "confidence": 100,
+      "method": "vscode-ml",
+      "applied": true,
+      "id": "1781433703222-7uqeehx83",
+      "timestamp": 1781433703222
+    },
+    {
+      "fileName": "技术路线.md 1.md",
+      "filePath": "自己瞎琢磨的技术路线/技术路线.md 1.md",
+      "codeBlock": {
+        "content": "语法手敲，框架抄作业，原理必须懂。\nLeetCode 每日一题，做懂背熟发小红书。",
+        "startLine": 11,
+        "endLine": 14,
+        "hasLanguage": false
+      },
+      "detectedLanguage": "ini",
+      "confidence": 83,
+      "method": "vscode-ml",
+      "applied": true,
+      "id": "1781433700664-t8qro22j5",
+      "timestamp": 1781433700664
+    },
+    {
+      "fileName": "技术路线.md.md",
+      "filePath": "自己瞎琢磨的技术路线/技术路线.md.md",
+      "codeBlock": {
+        "content": "Agent学习/\n├── 00-路线图.md          ← 本文件\n├── 01-Python基础/\n│   ├── 速记.md\n│   └── 坑与技巧.md\n├── 02-FastAPI/\n│   ├── 核心概念.md\n│   └── 实战笔记.md\n├── 03-LLM/\n│   ├── Transformer笔记.md\n│   ├── Prompt工程.md\n│   ├── RAG原理.md\n│   └── Agent核心概念.md\n├── 06-LangGraph/\n│   ├── 状态机思维.md\n│   └── 实战记录.md\n├── 07-MCP/\n│   └── 协议与实现.md\n├── LeetCode/              ← 新增\n│   ├── 每日打卡.md\n│   ├── 算法模板.md\n│   ├── 错题本.md\n│   └── 小红书选题.md\n├── 项目/\n│   └── Agent项目-知识库问答.md\n└── 面试准备/\n    ├── 高频问题.md\n    └── 项目描述.md",
+        "startLine": 262,
+        "endLine": 291,
+        "hasLanguage": false
+      },
+      "detectedLanguage": "ini",
+      "confidence": 100,
+      "method": "vscode-ml",
+      "applied": true,
+      "id": "1781433629421-vie25p0zq",
+      "timestamp": 1781433629421
+    },
+    {
+      "fileName": "技术路线.md.md",
+      "filePath": "自己瞎琢磨的技术路线/技术路线.md.md",
+      "codeBlock": {
+        "content": "Codex      → 写代码、跑项目、做实验（执行层）\nClaude Code → 学原理、读论文、深度思考（理解层）\nObsidian   → 沉淀笔记、知识体系、复习回顾（记忆层）",
+        "startLine": 238,
+        "endLine": 242,
+        "hasLanguage": false
+      },
+      "detectedLanguage": "ini",
+      "confidence": 98,
+      "method": "vscode-ml",
+      "applied": true,
+      "id": "1781433629420-ke0lgkat0",
+      "timestamp": 1781433629420
+    },
+    {
+      "fileName": "技术路线.md.md",
+      "filePath": "自己瞎琢磨的技术路线/技术路线.md.md",
+      "codeBlock": {
+        "content": "早上（1-2h）：\n  CC 读概念/论文 → 做 Obsidian 笔记\n\n下午（2-3h）：\n  Codex 写代码/做实验 → 把关键代码片段贴到 Obsidian\n\n晚上（30min）：\n  LeetCode 每日一题 → 做懂背熟发小红书\n\n睡前（10min）：\n  Obsidian 写学习日志 → 回顾今天的双链关联",
+        "startLine": 246,
+        "endLine": 258,
+        "hasLanguage": false
+      },
+      "detectedLanguage": "ini",
+      "confidence": 100,
+      "method": "vscode-ml",
+      "applied": true,
+      "id": "1781433629420-mdudtnt24",
+      "timestamp": 1781433629420
+    },
+    {
+      "fileName": "技术路线.md.md",
+      "filePath": "自己瞎琢磨的技术路线/技术路线.md.md",
+      "codeBlock": {
+        "content": "6-7月  阶段1收尾 + 阶段2（FastAPI）\n8月    阶段3（LLM Course）+ 阶段6（LangGraph）\n9月    入学，开始投简历（字节/小红书/蚂蚁）\n10-12月 实习",
+        "startLine": 227,
+        "endLine": 232,
+        "hasLanguage": false
+      },
+      "detectedLanguage": "ini",
+      "confidence": 90,
+      "method": "vscode-ml",
+      "applied": true,
+      "id": "1781433629419-fxwnux8sv",
+      "timestamp": 1781433629419
+    },
+    {
+      "fileName": "技术路线.md.md",
+      "filePath": "自己瞎琢磨的技术路线/技术路线.md.md",
+      "codeBlock": {
+        "content": "第1-2周（配合Python基础）：\n├── 数组、字符串、哈希表\n├── 双指针、滑动窗口\n└── 基础题为主，建立信心\n\n第3-4周（配合FastAPI）：\n├── 链表、栈、队列\n├── 二叉树遍历\n└── 开始中等题\n\n第5-8周（配合LLM/LangGraph）：\n├── DFS/BFS、回溯\n├── 动态规划入门\n├── 排序、二分查找\n└── 中等题为主\n\n面试前2周：\n├── 高频题复盘\n├── 回顾错题本\n└── 模拟面试",
+        "startLine": 188,
+        "endLine": 209,
+        "hasLanguage": false
+      },
+      "detectedLanguage": "ini",
+      "confidence": 100,
+      "method": "vscode-ml",
+      "applied": true,
+      "id": "1781433629418-zopdw1cdy",
+      "timestamp": 1781433629418
+    },
+    {
+      "fileName": "技术路线.md.md",
+      "filePath": "自己瞎琢磨的技术路线/技术路线.md.md",
+      "codeBlock": {
+        "content": "Agent学习/\n├── ...\n├── LeetCode/\n│   ├── 每日打卡.md         ← 每天记录做了哪题\n│   ├── 算法模板.md         ← 背熟的模板代码\n│   ├── 错题本.md           ← 做错的题和原因\n│   └── 小红书选题.md       ← 发布记录",
+        "startLine": 213,
+        "endLine": 221,
+        "hasLanguage": false
+      },
+      "detectedLanguage": "ini",
+      "confidence": 99,
+      "method": "vscode-ml",
+      "applied": true,
+      "id": "1781433629418-9gkhdugic",
+      "timestamp": 1781433629418
+    },
+    {
+      "fileName": "技术路线.md.md",
+      "filePath": "自己瞎琢磨的技术路线/技术路线.md.md",
+      "codeBlock": {
+        "content": "1. 做题（15min）\n   → 选一道题，先自己想思路\n   → 写出能跑的代码\n\n2. 看懂（10min）\n   → 看题解，理解最优解法\n   → 用 Claude Code 问：\"这题为什么用滑动窗口？时间复杂度怎么算？\"\n\n3. 背熟（5min）\n   → 记住题型模板（滑动窗口、双指针、BFS 等）\n   → 写到 Obsidian 的\"算法模板\"笔记里\n\n4. 发小红书（5min）\n   → 拍代码截图 + 简单说明\n   → 标签：#LeetCode #算法刷题 #程序员日常 #AI学习",
+        "startLine": 152,
+        "endLine": 168,
+        "hasLanguage": false
+      },
+      "detectedLanguage": "ini",
+      "confidence": 100,
+      "method": "vscode-ml",
+      "applied": true,
+      "id": "1781433629417-fmrfj2b0y",
+      "timestamp": 1781433629417
+    },
+    {
+      "fileName": "技术路线.md.md",
+      "filePath": "自己瞎琢磨的技术路线/技术路线.md.md",
+      "codeBlock": {
+        "content": "标题：LeetCode Day XX | [题号] [题名] - [一句话解法]\n\n正文：\n📝 今日刷题：[题名]\n🔑 核心思路：[一句话]\n⏱️ 时间复杂度：O(?)\n💾 空间复杂度：O(?)\n\n💡 踩坑点：[自己做错的地方]\n\n#LeetCode #算法刷题 #程序员 #AI工程师 #Agent开发",
+        "startLine": 172,
+        "endLine": 184,
+        "hasLanguage": false
+      },
+      "detectedLanguage": "ini",
+      "confidence": 96,
+      "method": "vscode-ml",
+      "applied": true,
+      "id": "1781433629417-fc4d1heeu",
+      "timestamp": 1781433629417
+    },
+    {
+      "fileName": "技术路线.md.md",
+      "filePath": "自己瞎琢磨的技术路线/技术路线.md.md",
+      "codeBlock": {
+        "content": "State（状态管理）\nNode（节点）\nEdge（边）\nWorkflow（工作流）\nAgent（智能体）\nSupervisor（监督者）",
+        "startLine": 94,
+        "endLine": 101,
+        "hasLanguage": false
+      },
+      "detectedLanguage": "ini",
+      "confidence": 73,
+      "method": "vscode-ml",
+      "applied": true,
+      "id": "1781433629416-xwft6acug",
+      "timestamp": 1781433629416
+    },
+    {
+      "fileName": "技术路线.md.md",
+      "filePath": "自己瞎琢磨的技术路线/技术路线.md.md",
+      "codeBlock": {
+        "content": "语法手敲，框架抄作业，原理必须懂。\nLeetCode 每日一题，做懂背熟发小红书。",
+        "startLine": 11,
+        "endLine": 14,
+        "hasLanguage": false
+      },
+      "detectedLanguage": "ini",
+      "confidence": 83,
+      "method": "vscode-ml",
+      "applied": true,
+      "id": "1781433629415-05bxcmljx",
+      "timestamp": 1781433629415
+    },
+    {
+      "fileName": "Agent应用开发实践踩坑与经验分享.md",
+      "filePath": "hello-agent/extra/Agent应用开发实践踩坑与经验分享.md",
+      "codeBlock": {
+        "content": "如果 Edit 返回 CONFLICT，说明文件在你读取后被外部修改了。你必须：\n1. 重新调用 Read 读取最新内容\n2. 检查你的修改是否还适用\n3. 必要时调整修改内容以匹配新文件\n4. 再次尝试 Edit\n绝对禁止：用同样的参数重复调用 Edit。",
+        "startLine": 1144,
+        "endLine": 1151,
+        "hasLanguage": false
+      },
+      "detectedLanguage": "ini",
+      "confidence": 98,
+      "method": "vscode-ml",
+      "applied": true,
+      "id": "1781164059644-tfodkf2ut",
+      "timestamp": 1781164059644
+    },
+    {
+      "fileName": "Agent应用开发实践踩坑与经验分享.md",
+      "filePath": "hello-agent/extra/Agent应用开发实践踩坑与经验分享.md",
+      "codeBlock": {
+        "content": "[Step 3] Edit failed: CONFLICT (File changed since last read)\n[Step 4] Edit failed: CONFLICT (File changed since last read)",
+        "startLine": 1173,
+        "endLine": 1176,
+        "hasLanguage": false
+      },
+      "detectedLanguage": "pgsql",
+      "confidence": 100,
+      "method": "highlight-js",
+      "applied": true,
+      "id": "1781164059644-aba67hor3",
+      "timestamp": 1781164059644
+    },
+    {
+      "fileName": "Agent应用开发实践踩坑与经验分享.md",
+      "filePath": "hello-agent/extra/Agent应用开发实践踩坑与经验分享.md",
+      "codeBlock": {
+        "content": "在删除/修改之前，请先回答：\n1. 用户是否明确批准过这个操作？\n2. 这个操作是否超出了当前任务范围？\n3. 是否存在更安全的替代方案？\n如果以上任何一题的答案不确定，请暂停操作并向用户确认。",
+        "startLine": 995,
+        "endLine": 1001,
+        "hasLanguage": false
+      },
+      "detectedLanguage": "ini",
+      "confidence": 97,
+      "method": "vscode-ml",
+      "applied": true,
+      "id": "1781164059643-hlcwfvjm5",
+      "timestamp": 1781164059643
+    },
+    {
+      "fileName": "Agent应用开发实践踩坑与经验分享.md",
+      "filePath": "hello-agent/extra/Agent应用开发实践踩坑与经验分享.md",
+      "codeBlock": {
+        "content": "[Step 3] Action: Edit\n[Step 3] Result: tool failed\n[Step 4] Action: Edit\n[Step 4] Result: tool failed",
+        "startLine": 1052,
+        "endLine": 1057,
+        "hasLanguage": false
+      },
+      "detectedLanguage": "routeros",
+      "confidence": 100,
+      "method": "highlight-js",
+      "applied": true,
+      "id": "1781164059643-7wrktb5iw",
+      "timestamp": 1781164059643
+    },
+    {
+      "fileName": "Agent应用开发实践踩坑与经验分享.md",
+      "filePath": "hello-agent/extra/Agent应用开发实践踩坑与经验分享.md",
+      "codeBlock": {
+        "content": "Thought: 编辑失败，文件似乎被修改了。让我再试一次。\nAction: Edit (同样的参数)",
+        "startLine": 1113,
+        "endLine": 1116,
+        "hasLanguage": false
+      },
+      "detectedLanguage": "ini",
+      "confidence": 87,
+      "method": "vscode-ml",
+      "applied": true,
+      "id": "1781164059643-viclfuyn5",
+      "timestamp": 1781164059643
+    },
+    {
+      "fileName": "Agent应用开发实践踩坑与经验分享.md",
+      "filePath": "hello-agent/extra/Agent应用开发实践踩坑与经验分享.md",
+      "codeBlock": {
+        "content": "[2/5] In progress: 实现注册接口. Pending: 添加单元测试; 更新文档.",
+        "startLine": 885,
+        "endLine": 887,
+        "hasLanguage": false
+      },
+      "detectedLanguage": "ini",
+      "confidence": 76,
+      "method": "vscode-ml",
+      "applied": true,
+      "id": "1781164059642-k5yd9xsbc",
+      "timestamp": 1781164059642
+    },
+    {
+      "fileName": "Agent应用开发实践踩坑与经验分享.md",
+      "filePath": "hello-agent/extra/Agent应用开发实践踩坑与经验分享.md",
+      "codeBlock": {
+        "content": "User: @file:src/main.py 帮我分析一下这个文件\n[文件内容300行...]",
+        "startLine": 895,
+        "endLine": 898,
+        "hasLanguage": false
+      },
+      "detectedLanguage": "ini",
+      "confidence": 74,
+      "method": "vscode-ml",
+      "applied": true,
+      "id": "1781164059642-v8lhsfd4v",
+      "timestamp": 1781164059642
+    },
+    {
+      "fileName": "Agent应用开发实践踩坑与经验分享.md",
+      "filePath": "hello-agent/extra/Agent应用开发实践踩坑与经验分享.md",
+      "codeBlock": {
+        "content": "<system-reminder>\nThe user mentioned @core/llm.py, @agents/codeAgent.py.\nYou MUST read these files with the Read tool before answering.\n</system-reminder>",
+        "startLine": 904,
+        "endLine": 909,
+        "hasLanguage": false
+      },
+      "detectedLanguage": "livecodeserver",
+      "confidence": 70,
+      "method": "highlight-js",
+      "applied": true,
+      "id": "1781164059642-ktnac180e",
+      "timestamp": 1781164059642
+    },
+    {
+      "fileName": "Agent应用开发实践踩坑与经验分享.md",
+      "filePath": "hello-agent/extra/Agent应用开发实践踩坑与经验分享.md",
+      "codeBlock": {
+        "content": "TOOL_OUTPUT_MAX_LINES = 2000\nTOOL_OUTPUT_MAX_BYTES = 51200  # 50KB\nTOOL_OUTPUT_TRUNCATE_DIRECTION = \"head_tail\"  # 保留头尾\nTOOL_OUTPUT_HEAD_TAIL_LINES = 40",
+        "startLine": 809,
+        "endLine": 814,
+        "hasLanguage": false
+      },
+      "detectedLanguage": "ini",
+      "confidence": 100,
+      "method": "highlight-js",
+      "applied": true,
+      "id": "1781164059641-u6y3qtsxt",
+      "timestamp": 1781164059641
+    },
+    {
+      "fileName": "Agent应用开发实践踩坑与经验分享.md",
+      "filePath": "hello-agent/extra/Agent应用开发实践踩坑与经验分享.md",
+      "codeBlock": {
+        "content": "## Archived Session Summary\n(Contains context from [Start Time] to [Cutoff Time])\n\n### Objectives & Status\n- Original Goal: [用户最初想做什么]\n\n### Technical Context (Static)\n- Stack: [语言, 框架, 版本]\n\n### Completed Milestones\n- [已完成1]\n- [已完成2]\n\n### Key Insights & Decisions\n- Decisions: [关键技术选型]\n- Learnings: [特殊配置或坑]\n\n### File System State\n- src/utils/auth.ts: Implemented login logic.",
+        "startLine": 853,
+        "endLine": 873,
+        "hasLanguage": false
+      },
+      "detectedLanguage": "ini",
+      "confidence": 99,
+      "method": "vscode-ml",
+      "applied": true,
+      "id": "1781164059641-zan7dp1yv",
+      "timestamp": 1781164059641
+    },
+    {
+      "fileName": "Agent应用开发实践踩坑与经验分享.md",
+      "filePath": "hello-agent/extra/Agent应用开发实践踩坑与经验分享.md",
+      "codeBlock": {
+        "content": "Thought: 看来这个函数可能不存在，或者我搜错了目录。让我先列出目录结构。\nAction: find src/ -name \"*.py\" | xargs grep -l \"process_data\"",
+        "startLine": 125,
+        "endLine": 128,
+        "hasLanguage": false
+      },
+      "detectedLanguage": "ini",
+      "confidence": 88,
+      "method": "vscode-ml",
+      "applied": true,
+      "id": "1781164059640-baap58og2",
+      "timestamp": 1781164059640
+    },
+    {
+      "fileName": "Agent应用开发实践踩坑与经验分享.md",
+      "filePath": "hello-agent/extra/Agent应用开发实践踩坑与经验分享.md",
+      "codeBlock": {
+        "content": "如果 Edit 返回 CONFLICT，你应该：\n1. 重新 Read 该文件\n2. 对比你的改动和文件当前内容\n3. 如果需要，调整 old_string 以匹配新内容\n4. 再次尝试 Edit",
+        "startLine": 722,
+        "endLine": 728,
+        "hasLanguage": false
+      },
+      "detectedLanguage": "ini",
+      "confidence": 96,
+      "method": "vscode-ml",
+      "applied": true,
+      "id": "1781164059640-3swcktgdk",
+      "timestamp": 1781164059640
+    },
+    {
+      "fileName": "Agent应用开发实践踩坑与经验分享.md",
+      "filePath": "hello-agent/extra/Agent应用开发实践踩坑与经验分享.md",
+      "codeBlock": {
+        "content": "Thought: 看起来没找到，可能是搜索范围太窄了。让我扩大搜索范围。\nAction: rg -n \"process_data\" | head -100",
+        "startLine": 109,
+        "endLine": 112,
+        "hasLanguage": false
+      },
+      "detectedLanguage": "ini",
+      "confidence": 85,
+      "method": "vscode-ml",
+      "applied": true,
+      "id": "1781164059634-2lfuvrnlw",
+      "timestamp": 1781164059634
+    },
+    {
+      "fileName": "11 智能旅行助手.md",
+      "filePath": "hello-agent/11 智能旅行助手.md",
+      "codeBlock": {
+        "content": "frontend/\n├── src/\n│   ├── views/              # 页面组件\n│   │   ├── Home.vue        # 首页(表单)\n│   │   └── Result.vue      # 结果页\n│   ├── services/           # API服务\n│   │   └── api.ts\n│   ├── types/              # 类型定义\n│   │   └── index.ts\n│   ├── router/             # 路由配置\n│   │   └── index.ts\n│   ├── App.vue\n│   └── main.ts\n├── package.json\n├── vite.config.ts\n└── tsconfig.json",
+        "startLine": 926,
+        "endLine": 943,
+        "hasLanguage": false
+      },
+      "detectedLanguage": "ini",
+      "confidence": 100,
+      "method": "vscode-ml",
+      "applied": true,
+      "id": "1781110076601-bsjocaak8",
+      "timestamp": 1781110076601
+    },
+    {
+      "fileName": "11 智能旅行助手.md",
+      "filePath": "hello-agent/11 智能旅行助手.md",
+      "codeBlock": {
+        "content": "helloagents-trip-planner/\n├── backend/                    # 后端代码\n│   ├── app/\n│   │   ├── agents/            # 智能体实现\n│   │   ├── api/               # API路由\n│   │   ├── models/            # 数据模型\n│   │   ├── services/          # 服务层\n│   │   └── config.py          # 配置文件\n│   └── requirements.txt       # Python依赖\n│\n└── frontend/                   # 前端代码\n    ├── src/\n    │   ├── views/             # 页面组件\n    │   ├── services/          # API服务\n    │   ├── types/             # 类型定义\n    │   └── router/            # 路由配置\n    └── package.json           # npm依赖",
+        "startLine": 51,
+        "endLine": 69,
+        "hasLanguage": false
+      },
+      "detectedLanguage": "ini",
+      "confidence": 100,
+      "method": "vscode-ml",
+      "applied": true,
+      "id": "1781110076600-jfg4u729f",
+      "timestamp": 1781110076600
+    },
+    {
+      "fileName": "13 赛博小镇.md",
+      "filePath": "hello-agent/13 赛博小镇.md",
+      "codeBlock": {
+        "content": "Player (CharacterBody2D)  ← 根节点,负责物理移动\n├─ AnimatedSprite2D       ← 子节点,显示角色动画\n├─ CollisionShape2D       ← 子节点,定义碰撞形状\n└─ Camera2D               ← 子节点,摄像机跟随玩家",
+        "startLine": 1010,
+        "endLine": 1015,
+        "hasLanguage": false
+      },
+      "detectedLanguage": "ini",
+      "confidence": 98,
+      "method": "vscode-ml",
+      "applied": true,
+      "id": "1780980260130-g7xl8g2hs",
+      "timestamp": 1780980260130
+    },
+    {
+      "fileName": "13 赛博小镇.md",
+      "filePath": "hello-agent/13 赛博小镇.md",
+      "codeBlock": {
+        "content": "============================================================\n🎮 赛博小镇后端服务启动中...\n============================================================\n✅ 所有服务已启动!\n📡 API地址: http://0.0.0.0:8000\n📚 API文档: http://0.0.0.0:8000/docs\n============================================================",
+        "startLine": 119,
+        "endLine": 127,
+        "hasLanguage": false
+      },
+      "detectedLanguage": "ini",
+      "confidence": 99,
+      "method": "vscode-ml",
+      "applied": true,
+      "id": "1780980260129-uffizndbr",
+      "timestamp": 1780980260129
+    },
+    {
+      "fileName": "13 赛博小镇.md",
+      "filePath": "hello-agent/13 赛博小镇.md",
+      "codeBlock": {
+        "content": "Helloagents-AI-Town/\n├── helloagents-ai-town/           # Godot游戏项目\n│   ├── project.godot              # Godot项目配置\n│   ├── scenes/                    # 游戏场景\n│   │   ├── main.tscn              # 主场景(办公室)\n│   │   ├── player.tscn            # 玩家角色\n│   │   ├── npc.tscn               # NPC角色\n│   │   └── dialogue_ui.tscn       # 对话UI\n│   ├── scripts/                   # GDScript脚本\n│   │   ├── main.gd                # 主场景逻辑\n│   │   ├── player.gd              # 玩家控制\n│   │   ├── npc.gd                 # NPC行为\n│   │   ├── dialogue_ui.gd         # 对话UI逻辑\n│   │   ├── api_client.gd          # API客户端\n│   │   └── config.gd              # 配置管理\n│   └── assets/                    # 游戏资源\n│       ├── characters/            # 角色精灵图\n│       ├── interiors/             # 室内场景\n│       ├── ui/                    # UI素材\n│       └── audio/                 # 音效音乐\n│\n└── backend/                       # Python后端\n    ├── main.py                    # FastAPI主程序\n    ├── agents.py                  # NPC Agent系统\n    ├── relationship_manager.py    # 好感度管理\n    ├── state_manager.py           # 状态管理\n    ├── logger.py                  # 日志系统\n    ├── config.py                  # 配置管理\n    ├── models.py                  # 数据模型\n    ├── requirements.txt           # Python依赖\n    └── .env.example               # 环境变量示例",
+        "startLine": 50,
+        "endLine": 82,
+        "hasLanguage": false
+      },
+      "detectedLanguage": "ini",
+      "confidence": 100,
+      "method": "vscode-ml",
+      "applied": true,
+      "id": "1780980260128-r71ijarzr",
+      "timestamp": 1780980260128
+    },
+    {
+      "fileName": "常用指令.md",
+      "filePath": "常用指令.md",
+      "codeBlock": {
+        "content": "2) 编译目标（CMake target 名就是 nfc_menu_test）：\n  cd ~/rk3506_sdk/NeurboApp\n  env LD_LIBRARY_PATH=~/rk3506_sdk/buildroot/output/rockchip_rk3506_luckfox/host/lib \\\n    cmake --build build/hj-menu --target nfc_menu_test -- -j\"$(nproc)\"",
+        "startLine": 19,
+        "endLine": 25,
+        "hasLanguage": false
+      },
+      "detectedLanguage": "bash",
+      "confidence": 90,
+      "method": "highlight-js",
+      "applied": true,
+      "id": "1780637564008-7aq7imjpv",
+      "timestamp": 1780637564008
+    },
+    {
+      "fileName": "06 记忆与检索.md",
+      "filePath": "hello-agent/06 记忆与检索.md",
+      "codeBlock": {
+        "content": "任意格式文档 → MarkItDown转换 → Markdown文本 → 智能分块 → 向量化 → 存储检索",
+        "startLine": 1233,
+        "endLine": 1235,
+        "hasLanguage": false
+      },
+      "detectedLanguage": "ini",
+      "confidence": 89,
+      "method": "vscode-ml",
+      "applied": true,
+      "id": "1780629834937-k1r0to8ol",
+      "timestamp": 1780629834937
+    },
+    {
+      "fileName": "06 记忆与检索.md",
+      "filePath": "hello-agent/06 记忆与检索.md",
+      "codeBlock": {
+        "content": "标准Markdown文本 → 标题层次解析 → 段落语义分割 → Token计算分块 → 重叠策略优化 → 向量化准备\n       ↓                ↓              ↓            ↓           ↓            ↓\n   统一格式          #/##/###        语义边界      大小控制     信息连续性    嵌入向量\n   结构清晰          层次识别        完整性保证    检索优化     上下文保持    相似度匹配",
+        "startLine": 1285,
+        "endLine": 1290,
+        "hasLanguage": false
+      },
+      "detectedLanguage": "ini",
+      "confidence": 100,
+      "method": "vscode-ml",
+      "applied": true,
+      "id": "1780629834937-1u81r18eq",
+      "timestamp": 1780629834937
+    },
+    {
+      "fileName": "06 记忆与检索.md",
+      "filePath": "hello-agent/06 记忆与检索.md",
+      "codeBlock": {
+        "content": "`python\nclass PerceptualMemory(BaseMemory):\n    \"\"\"感知记忆实现\n    \n    特点：\n    - 支持多模态数据（文本、图像、音频等）\n    - 跨模态相似性搜索\n    - 感知数据的语义理解\n    - 支持内容生成和检索\n    \"\"\"\n    \n    def __init__(self, config: MemoryConfig, storage_backend=None):\n        super().__init__(config, storage_backend)\n        \n        # 多模态编码器\n        self.text_embedder = get_text_embedder()\n        self._clip_model = self._init_clip_model()  # 图像编码\n        self._clap_model = self._init_clap_model()  # 音频编码\n        \n        # 按模态分离的向量存储\n        self.vector_stores = {\n            \"text\": QdrantConnectionManager.get_instance(\n                collection_name=\"perceptual_text\",\n                vector_size=self.vector_dim\n            ),\n            \"image\": QdrantConnectionManager.get_instance(\n                collection_name=\"perceptual_image\", \n                vector_size=self._image_dim\n            ),\n            \"audio\": QdrantConnectionManager.get_instance(\n                collection_name=\"perceptual_audio\",\n                vector_size=self._audio_dim\n            )\n        }",
+        "startLine": 983,
+        "endLine": 1017,
+        "hasLanguage": false
+      },
+      "detectedLanguage": "ini",
+      "confidence": 100,
+      "method": "vscode-ml",
+      "applied": true,
+      "id": "1780629834936-ar81td9y2",
+      "timestamp": 1780629834936
+    },
+    {
+      "fileName": "06 记忆与检索.md",
+      "filePath": "hello-agent/06 记忆与检索.md",
+      "codeBlock": {
+        "content": "用户层：RAGTool统一接口\n  ↓\n应用层：智能问答、搜索、管理\n  ↓  \n处理层：文档解析、分块、向量化\n  ↓\n存储层：向量数据库、文档存储\n  ↓\n基础层：嵌入模型、LLM、数据库",
+        "startLine": 1186,
+        "endLine": 1196,
+        "hasLanguage": false
+      },
+      "detectedLanguage": "ini",
+      "confidence": 96,
+      "method": "vscode-ml",
+      "applied": true,
+      "id": "1780629834936-m6o7l95aw",
+      "timestamp": 1780629834936
+    },
+    {
+      "fileName": "06 记忆与检索.md",
+      "filePath": "hello-agent/06 记忆与检索.md",
+      "codeBlock": {
+        "content": "`python\nclass RAGTool(Tool):\n    \"\"\"RAG工具\n    \n    提供完整的 RAG 能力：\n    - 添加多格式文档（PDF、Office、图片、音频等）\n    - 智能检索与召回\n    - LLM 增强问答\n    - 知识库管理\n    \"\"\"\n    \n    def __init__(\n        self,\n        knowledge_base_path: str = \"./knowledge_base\",\n        qdrant_url: str = None,\n        qdrant_api_key: str = None,\n        collection_name: str = \"rag_knowledge_base\",\n        rag_namespace: str = \"default\"\n    ):\n        # 初始化RAG管道\n        self._pipelines: Dict[str, Dict[str, Any]] = {}\n        self.llm = HelloAgentsLLM()\n        \n        # 创建默认管道\n        default_pipeline = create_rag_pipeline(\n            qdrant_url=self.qdrant_url,\n            qdrant_api_key=self.qdrant_api_key,\n            collection_name=self.collection_name,\n            rag_namespace=self.rag_namespace\n        )\n        self._pipelines[self.rag_namespace] = default_pipeline",
+        "startLine": 1200,
+        "endLine": 1231,
+        "hasLanguage": false
+      },
+      "detectedLanguage": "ini",
+      "confidence": 100,
+      "method": "vscode-ml",
+      "applied": true,
+      "id": "1780629834936-9iay78r92",
+      "timestamp": 1780629834936
+    },
+    {
+      "fileName": "06 记忆与检索.md",
+      "filePath": "hello-agent/06 记忆与检索.md",
+      "codeBlock": {
+        "content": "`python\nclass WorkingMemory:\n    \"\"\"工作记忆实现\n    特点：\n    - 容量有限（默认50条）+ TTL自动清理\n    - 纯内存存储，访问速度极快\n    - 混合检索：TF-IDF向量化 + 关键词匹配\n    \"\"\"\n    \n    def __init__(self, config: MemoryConfig):\n        self.max_capacity = config.working_memory_capacity or 50\n        self.max_age_minutes = config.working_memory_ttl or 60\n        self.memories = []\n    \n    def add(self, memory_item: MemoryItem) -> str:\n        \"\"\"添加工作记忆\"\"\"\n        self._expire_old_memories()  # 过期清理\n        \n        if len(self.memories) >= self.max_capacity:\n            self._remove_lowest_priority_memory()  # 容量管理\n        \n        self.memories.append(memory_item)\n        return memory_item.id\n    \n    def retrieve(self, query: str, limit: int = 5, **kwargs) -> List[MemoryItem]:\n        \"\"\"混合检索：TF-IDF向量化 + 关键词匹配\"\"\"\n        self._expire_old_memories()\n        \n        # 尝试TF-IDF向量检索\n        vector_scores = self._try_tfidf_search(query)\n        \n        # 计算综合分数\n        scored_memories = []\n        for memory in self.memories:\n            vector_score = vector_scores.get(memory.id, 0.0)\n            keyword_score = self._calculate_keyword_score(query, memory.content)\n            \n            # 混合评分\n            base_relevance = vector_score * 0.7 + keyword_score * 0.3 if vector_score > 0 else keyword_score\n            time_decay = self._calculate_time_decay(memory.timestamp)\n            importance_weight = 0.8 + (memory.importance * 0.4)\n            \n            final_score = base_relevance * time_decay * importance_weight\n            if final_score > 0:\n                scored_memories.append((final_score, memory))\n        \n        scored_memories.sort(key=lambda x: x[0], reverse=True)\n        return [memory for _, memory in scored_memories[:limit]]",
+        "startLine": 712,
+        "endLine": 760,
+        "hasLanguage": false
+      },
+      "detectedLanguage": "ini",
+      "confidence": 100,
+      "method": "vscode-ml",
+      "applied": true,
+      "id": "1780629834935-pbz6ev30k",
+      "timestamp": 1780629834935
+    },
+    {
+      "fileName": "06 记忆与检索.md",
+      "filePath": "hello-agent/06 记忆与检索.md",
+      "codeBlock": {
+        "content": "`python\nclass EpisodicMemory:\n    \"\"\"情景记忆实现\n    特点：\n    - SQLite+Qdrant混合存储架构\n    - 支持时间序列和会话级检索\n    - 结构化过滤 + 语义向量检索\n    \"\"\"\n    \n    def __init__(self, config: MemoryConfig):\n        self.doc_store = SQLiteDocumentStore(config.database_path)\n        self.vector_store = QdrantVectorStore(config.qdrant_url, config.qdrant_api_key)\n        self.embedder = create_embedding_model_with_fallback()\n        self.sessions = {}  # 会话索引\n    \n    def add(self, memory_item: MemoryItem) -> str:\n        \"\"\"添加情景记忆\"\"\"\n        # 创建情景对象\n        episode = Episode(\n            episode_id=memory_item.id,\n            session_id=memory_item.metadata.get(\"session_id\", \"default\"),\n            timestamp=memory_item.timestamp,\n            content=memory_item.content,\n            context=memory_item.metadata\n        )\n        \n        # 更新会话索引\n        session_id = episode.session_id\n        if session_id not in self.sessions:\n            self.sessions[session_id] = []\n        self.sessions[session_id].append(episode.episode_id)\n        \n        # 持久化存储（SQLite + Qdrant）\n        self._persist_episode(episode)\n        return memory_item.id\n    \n    def retrieve(self, query: str, limit: int = 5, **kwargs) -> List[MemoryItem]:\n        \"\"\"混合检索：结构化过滤 + 语义向量检索\"\"\"\n        # 1. 结构化预过滤（时间范围、重要性等）\n        candidate_ids = self._structured_filter(**kwargs)\n        \n        # 2. 向量语义检索\n        hits = self._vector_search(query, limit * 5, kwargs.get(\"user_id\"))\n        \n        # 3. 综合评分与排序\n        results = []\n        for hit in hits:\n            if self._should_include(hit, candidate_ids, kwargs):\n                score = self._calculate_episode_score(hit)\n                memory_item = self._create_memory_item(hit)\n                results.append((score, memory_item))\n        \n        results.sort(key=lambda x: x[0], reverse=True)\n        return [item for _, item in results[:limit]]\n    \n    def _calculate_episode_score(self, hit) -> float:\n        \"\"\"情景记忆评分算法\"\"\"\n        vec_score = float(hit.get(\"score\", 0.0))\n        recency_score = self._calculate_recency(hit[\"metadata\"][\"timestamp\"])\n        importance = hit[\"metadata\"].get(\"importance\", 0.5)\n        \n        # 评分公式：(向量相似度 × 0.8 + 时间近因性 × 0.2) × 重要性权重\n        base_relevance = vec_score * 0.8 + recency_score * 0.2\n        importance_weight = 0.8 + (importance * 0.4)\n        \n        return base_relevance * importance_weight",
+        "startLine": 767,
+        "endLine": 833,
+        "hasLanguage": false
+      },
+      "detectedLanguage": "ini",
+      "confidence": 100,
+      "method": "vscode-ml",
+      "applied": true,
+      "id": "1780629834935-4jctzptax",
+      "timestamp": 1780629834935
+    },
+    {
+      "fileName": "06 记忆与检索.md",
+      "filePath": "hello-agent/06 记忆与检索.md",
+      "codeBlock": {
+        "content": "`python\nclass SemanticMemory(BaseMemory):\n    \"\"\"语义记忆实现\n    \n    特点：\n    - 使用HuggingFace中文预训练模型进行文本嵌入\n    - 向量检索进行快速相似度匹配\n    - 知识图谱存储实体和关系\n    - 混合检索策略：向量+图+语义推理\n    \"\"\"\n    \n    def __init__(self, config: MemoryConfig, storage_backend=None):\n        super().__init__(config, storage_backend)\n        \n        # 嵌入模型（统一提供）\n        self.embedding_model = get_text_embedder()\n        \n        # 专业数据库存储\n        self.vector_store = QdrantConnectionManager.get_instance(**qdrant_config)\n        self.graph_store = Neo4jGraphStore(**neo4j_config)\n        \n        # 实体和关系缓存\n        self.entities: Dict[str, Entity] = {}\n        self.relations: List[Relation] = []\n        \n        # NLP处理器（支持中英文）\n        self.nlp = self._init_nlp()",
+        "startLine": 840,
+        "endLine": 867,
+        "hasLanguage": false
+      },
+      "detectedLanguage": "ini",
+      "confidence": 100,
+      "method": "vscode-ml",
+      "applied": true,
+      "id": "1780629834935-f7r121rrr",
+      "timestamp": 1780629834935
+    },
+    {
+      "fileName": "06 记忆与检索.md",
+      "filePath": "hello-agent/06 记忆与检索.md",
+      "codeBlock": {
+        "content": "`python\nclass MemoryTool(Tool):\n    \"\"\"记忆工具 - 为Agent提供记忆功能\"\"\"\n    \n    def __init__(\n        self,\n        user_id: str = \"default_user\",\n        memory_config: MemoryConfig = None,\n        memory_types: List[str] = None\n    ):\n        super().__init__(\n            name=\"memory\",\n            description=\"记忆工具 - 可以存储和检索对话历史、知识和经验\"\n        )\n        \n        # 初始化记忆管理器\n        self.memory_config = memory_config or MemoryConfig()\n        self.memory_types = memory_types or [\"working\", \"episodic\", \"semantic\"]\n        \n        self.memory_manager = MemoryManager(\n            config=self.memory_config,\n            user_id=user_id,\n            enable_working=\"working\" in self.memory_types,\n            enable_episodic=\"episodic\" in self.memory_types,\n            enable_semantic=\"semantic\" in self.memory_types,\n            enable_perceptual=\"perceptual\" in self.memory_types\n        )",
+        "startLine": 636,
+        "endLine": 663,
+        "hasLanguage": false
+      },
+      "detectedLanguage": "ini",
+      "confidence": 98,
+      "method": "vscode-ml",
+      "applied": true,
+      "id": "1780629834934-kv4ti9voj",
+      "timestamp": 1780629834934
+    },
+    {
+      "fileName": "06 记忆与检索.md",
+      "filePath": "hello-agent/06 记忆与检索.md",
+      "codeBlock": {
+        "content": "`python\nclass MemoryManager:\n    \"\"\"记忆管理器 - 统一的记忆操作接口\"\"\"\n\n    def __init__(\n        self,\n        config: Optional[MemoryConfig] = None,\n        user_id: str = \"default_user\",\n        enable_working: bool = True,\n        enable_episodic: bool = True,\n        enable_semantic: bool = True,\n        enable_perceptual: bool = False\n    ):\n        self.config = config or MemoryConfig()\n        self.user_id = user_id\n\n        # 初始化存储和检索组件\n        self.store = MemoryStore(self.config)\n        self.retriever = MemoryRetriever(self.store, self.config)\n\n        # 初始化各类型记忆\n        self.memory_types = {}\n\n        if enable_working:\n            self.memory_types['working'] = WorkingMemory(self.config, self.store)\n\n        if enable_episodic:\n            self.memory_types['episodic'] = EpisodicMemory(self.config, self.store)\n\n        if enable_semantic:\n            self.memory_types['semantic'] = SemanticMemory(self.config, self.store)\n\n        if enable_perceptual:\n            self.memory_types['perceptual'] = PerceptualMemory(self.config, self.store)",
+        "startLine": 666,
+        "endLine": 700,
+        "hasLanguage": false
+      },
+      "detectedLanguage": "python",
+      "confidence": 100,
+      "method": "highlight-js",
+      "applied": true,
+      "id": "1780629834934-mfw28xjow",
+      "timestamp": 1780629834934
+    },
+    {
+      "fileName": "06 记忆与检索.md",
+      "filePath": "hello-agent/06 记忆与检索.md",
+      "codeBlock": {
+        "content": "`python\ndef _search_memory(\n    self,\n    query: str,\n    limit: int = 5,\n    memory_types: List[str] = None,\n    memory_type: str = None,\n    min_importance: float = 0.1\n) -> str:\n    \"\"\"搜索记忆\"\"\"\n    try:\n        # 参数标准化处理\n        if memory_type and not memory_types:\n            memory_types = [memory_type]\n\n        results = self.memory_manager.retrieve_memories(\n            query=query,\n            limit=limit,\n            memory_types=memory_types,\n            min_importance=min_importance\n        )\n\n        if not results:\n            return f\"🔍 未找到与 '{query}' 相关的记忆\"\n\n        # 格式化结果\n        formatted_results = []\n        formatted_results.append(f\"🔍 找到 {len(results)} 条相关记忆:\")\n\n        for i, memory in enumerate(results, 1):\n            memory_type_label = {\n                \"working\": \"工作记忆\",\n                \"episodic\": \"情景记忆\", \n                \"semantic\": \"语义记忆\",\n                \"perceptual\": \"感知记忆\"\n            }.get(memory.memory_type, memory.memory_type)\n\n            content_preview = memory.content[:80] + \"...\" if len(memory.content) > 80 else memory.content\n            formatted_results.append(\n                f\"{i}. [{memory_type_label}] {content_preview} (重要性: {memory.importance:.2f})\"\n            )\n\n        return \"\\n\".join(formatted_results)\n\n    except Exception as e:\n        return f\"❌ 搜索记忆失败: {str(e)}\"",
+        "startLine": 483,
+        "endLine": 529,
+        "hasLanguage": false
+      },
+      "detectedLanguage": "ini",
+      "confidence": 97,
+      "method": "vscode-ml",
+      "applied": true,
+      "id": "1780629834933-1f1dz0tof",
+      "timestamp": 1780629834933
+    },
+    {
+      "fileName": "06 记忆与检索.md",
+      "filePath": "hello-agent/06 记忆与检索.md",
+      "codeBlock": {
+        "content": "`python\ndef _forget(self, strategy: str = \"importance_based\", threshold: float = 0.1, max_age_days: int = 30) -> str:\n    \"\"\"遗忘记忆（支持多种策略）\"\"\"\n    try:\n        count = self.memory_manager.forget_memories(\n            strategy=strategy,\n            threshold=threshold,\n            max_age_days=max_age_days\n        )\n        return f\"🧹 已遗忘 {count} 条记忆（策略: {strategy}）\"\n    except Exception as e:\n        return f\"❌ 遗忘记忆失败: {str(e)}\"",
+        "startLine": 556,
+        "endLine": 568,
+        "hasLanguage": false
+      },
+      "detectedLanguage": "ini",
+      "confidence": 95,
+      "method": "vscode-ml",
+      "applied": true,
+      "id": "1780629834933-y7viqwx4a",
+      "timestamp": 1780629834933
+    },
+    {
+      "fileName": "06 记忆与检索.md",
+      "filePath": "hello-agent/06 记忆与检索.md",
+      "codeBlock": {
+        "content": "`python\ndef _consolidate(self, from_type: str = \"working\", to_type: str = \"episodic\", importance_threshold: float = 0.7) -> str:\n    \"\"\"整合记忆（将重要的短期记忆提升为长期记忆）\"\"\"\n    try:\n        count = self.memory_manager.consolidate_memories(\n            from_type=from_type,\n            to_type=to_type,\n            importance_threshold=importance_threshold,\n        )\n        return f\"🔄 已整合 {count} 条记忆为长期记忆（{from_type} → {to_type}，阈值={importance_threshold}）\"\n    except Exception as e:\n        return f\"❌ 整合记忆失败: {str(e)}\"",
+        "startLine": 594,
+        "endLine": 606,
+        "hasLanguage": false
+      },
+      "detectedLanguage": "ini",
+      "confidence": 99,
+      "method": "vscode-ml",
+      "applied": true,
+      "id": "1780629834933-n21a5o3yp",
+      "timestamp": 1780629834933
+    },
+    {
+      "fileName": "06 记忆与检索.md",
+      "filePath": "hello-agent/06 记忆与检索.md",
+      "codeBlock": {
+        "content": "hello-agents/\n├── hello_agents/\n│   ├── memory/                   # 记忆系统模块\n│   │   ├── base.py               # 基础数据结构（MemoryItem, MemoryConfig, BaseMemory）\n│   │   ├── manager.py            # 记忆管理器（统一协调调度）\n│   │   ├── embedding.py          # 统一嵌入服务（DashScope/Local/TFIDF）\n│   │   ├── types/                # 记忆类型实现\n│   │   │   ├── working.py        # 工作记忆（TTL管理，纯内存）\n│   │   │   ├── episodic.py       # 情景记忆（事件序列，SQLite+Qdrant）\n│   │   │   ├── semantic.py       # 语义记忆（知识图谱，Qdrant+Neo4j）\n│   │   │   └── perceptual.py     # 感知记忆（多模态，SQLite+Qdrant）\n│   │   ├── storage/              # 存储后端实现\n│   │   │   ├── qdrant_store.py   # Qdrant向量存储（高性能向量检索）\n│   │   │   ├── neo4j_store.py    # Neo4j图存储（知识图谱管理）\n│   │   │   └── document_store.py # SQLite文档存储（结构化持久化）\n│   │   └── rag/                  # RAG系统\n│   │       ├── pipeline.py       # RAG管道（端到端处理）\n│   │       └── document.py       # 文档处理器（多格式解析）\n│   └── tools/builtin/            # 扩展内置工具\n│       ├── memory_tool.py        # 记忆工具（Agent记忆能力）\n│       └── rag_tool.py           # RAG工具（智能问答能力）\n└──",
+        "startLine": 126,
+        "endLine": 149,
+        "hasLanguage": false
+      },
+      "detectedLanguage": "ini",
+      "confidence": 100,
+      "method": "vscode-ml",
+      "applied": true,
+      "id": "1780629834932-w9parqvsn",
+      "timestamp": 1780629834932
+    },
+    {
+      "fileName": "06 记忆与检索.md",
+      "filePath": "hello-agent/06 记忆与检索.md",
+      "codeBlock": {
+        "content": "`python\ndef execute(self, action: str, **kwargs) -> str:\n    \"\"\"执行记忆操作\n\n    支持的操作：\n    - add: 添加记忆（支持4种类型: working/episodic/semantic/perceptual）\n    - search: 搜索记忆\n    - summary: 获取记忆摘要\n    - stats: 获取统计信息\n    - update: 更新记忆\n    - remove: 删除记忆\n    - forget: 遗忘记忆（多种策略）\n    - consolidate: 整合记忆（短期→长期）\n    - clear_all: 清空所有记忆\n    \"\"\"\n\n    if action == \"add\":\n        return self._add_memory(**kwargs)\n    elif action == \"search\":\n        return self._search_memory(**kwargs)\n    elif action == \"summary\":\n        return self._get_summary(**kwargs)\n    # ... 其他操作",
+        "startLine": 367,
+        "endLine": 390,
+        "hasLanguage": false
+      },
+      "detectedLanguage": "ini",
+      "confidence": 100,
+      "method": "vscode-ml",
+      "applied": true,
+      "id": "1780629834932-9de04oy13",
+      "timestamp": 1780629834932
+    },
+    {
+      "fileName": "06 记忆与检索.md",
+      "filePath": "hello-agent/06 记忆与检索.md",
+      "codeBlock": {
+        "content": "`python\ndef _add_memory(\n    self,\n    content: str = \"\",\n    memory_type: str = \"working\",\n    importance: float = 0.5,\n    file_path: str = None,\n    modality: str = None,\n    **metadata\n) -> str:\n    \"\"\"添加记忆\"\"\"\n    try:\n        # 确保会话ID存在\n        if self.current_session_id is None:\n            self.current_session_id = f\"session_{datetime.now().strftime('%Y%m%d_%H%M%S')}\"\n\n        # 感知记忆文件支持\n        if memory_type == \"perceptual\" and file_path:\n            inferred = modality or self._infer_modality(file_path)\n            metadata.setdefault(\"modality\", inferred)\n            metadata.setdefault(\"raw_data\", file_path)\n\n        # 添加会话信息到元数据\n        metadata.update({\n            \"session_id\": self.current_session_id,\n            \"timestamp\": datetime.now().isoformat()\n        })\n\n        memory_id = self.memory_manager.add_memory(\n            content=content,\n            memory_type=memory_type,\n            importance=importance,\n            metadata=metadata,\n            auto_classify=False\n        )\n\n        return f\"✅ 记忆已添加 (ID: {memory_id[:8]}...)\"\n\n    except Exception as e:\n        return f\"❌ 添加记忆失败: {str(e)}\"",
+        "startLine": 398,
+        "endLine": 438,
+        "hasLanguage": false
+      },
+      "detectedLanguage": "python",
+      "confidence": 100,
+      "method": "highlight-js",
+      "applied": true,
+      "id": "1780629834932-mgxu3e486",
+      "timestamp": 1780629834932
+    },
+    {
+      "fileName": "06 记忆与检索.md",
+      "filePath": "hello-agent/06 记忆与检索.md",
+      "codeBlock": {
+        "content": "HelloAgents记忆系统\n├── 基础设施层 (Infrastructure Layer)\n│   ├── MemoryManager - 记忆管理器（统一调度和协调）\n│   ├── MemoryItem - 记忆数据结构（标准化记忆项）\n│   ├── MemoryConfig - 配置管理（系统参数设置）\n│   └── BaseMemory - 记忆基类（通用接口定义）\n├── 记忆类型层 (Memory Types Layer)\n│   ├── WorkingMemory - 工作记忆（临时信息，TTL管理）\n│   ├── EpisodicMemory - 情景记忆（具体事件，时间序列）\n│   ├── SemanticMemory - 语义记忆（抽象知识，图谱关系）\n│   └── PerceptualMemory - 感知记忆（多模态数据）\n├── 存储后端层 (Storage Backend Layer)\n│   ├── QdrantVectorStore - 向量存储（高性能语义检索）\n│   ├── Neo4jGraphStore - 图存储（知识图谱管理）\n│   └── SQLiteDocumentStore - 文档存储（结构化持久化）\n└── 嵌入服务层 (Embedding Service Layer)\n    ├── DashScopeEmbedding - 通义千问嵌入（云端API）\n    ├── LocalTransformerEmbedding - 本地嵌入（离线部署）\n    └── TFIDFEmbedding - TFIDF嵌入（轻量级兜底）",
+        "startLine": 82,
+        "endLine": 102,
+        "hasLanguage": false
+      },
+      "detectedLanguage": "ini",
+      "confidence": 100,
+      "method": "vscode-ml",
+      "applied": true,
+      "id": "1780629834931-x27pu6p5f",
+      "timestamp": 1780629834931
+    },
+    {
+      "fileName": "06 记忆与检索.md",
+      "filePath": "hello-agent/06 记忆与检索.md",
+      "codeBlock": {
+        "content": "HelloAgents RAG系统\n├── 文档处理层 (Document Processing Layer)\n│   ├── DocumentProcessor - 文档处理器（多格式解析）\n│   ├── Document - 文档对象（元数据管理）\n│   └── Pipeline - RAG管道（端到端处理）\n├── 嵌入表示层 (Embedding Layer)\n│   └── 统一嵌入接口 - 复用记忆系统的嵌入服务\n├── 向量存储层 (Vector Storage Layer)\n│   └── QdrantVectorStore - 向量数据库（命名空间隔离）\n└── 智能问答层 (Intelligent Q&A Layer)\n    ├── 多策略检索 - 向量检索 + MQE + HyDE\n    ├── 上下文构建 - 智能片段合并与截断\n    └── LLM增强生成 - 基于上下文的准确问答",
+        "startLine": 106,
+        "endLine": 120,
+        "hasLanguage": false
+      },
+      "detectedLanguage": "ini",
+      "confidence": 100,
+      "method": "vscode-ml",
+      "applied": true,
+      "id": "1780629834931-f7v9arqrv",
+      "timestamp": 1780629834931
+    },
+    {
+      "fileName": "分步阅读路线.md",
+      "filePath": "AIOT/NFC/分步阅读路线.md",
+      "codeBlock": {
+        "content": "// 本次读 UID 成功。\nif (result.status == nfc::ReadStatus::Ok) {\n    // 判断这次读到的卡，和上一次记录的卡是否不同。\n    // 以下任一情况都认为 changed=true：\n    // 1. 之前没有卡，现在读到了卡；\n    // 2. 卡类型变了；\n    // 3. UID 变了。\n    const bool changed = !card_present_ ||\n                         result.tag_type != last_tag_type_ ||\n                         result.uid != last_uid_;\n\n    // 更新当前卡状态缓存。\n    // 之后下一轮轮询会用这些值判断是否还是同一张卡。\n    card_present_ = true;\n    last_tag_type_ = result.tag_type;\n    last_uid_ = result.uid;\n\n    // 只有在“新卡 / 卡变化”时才上报，避免同一张卡一直贴着时每 500ms 回调一次。\n    if (changed) {\n        // 打印读到的 UID 和卡类型，便于调试。\n        log::Info(kComponent,\n                  \"UID \" + nfc::BytesToHex(result.uid) +\n                      \" tag=\" + nfc::ToString(result.tag_type));\n\n        // 把读卡结果交给外部注册的回调函数处理。\n        // 也就是触发 SetResultCallback(...) 里传进来的函数。\n        DeliverResult(result);\n    }\n}",
+        "startLine": 34,
+        "endLine": 64,
+        "hasLanguage": false
+      },
+      "detectedLanguage": "ini",
+      "confidence": 100,
+      "method": "vscode-ml",
+      "applied": true,
+      "id": "1780461610994-fcl6xkb08",
+      "timestamp": 1780461610994
+    },
+    {
+      "fileName": "分步阅读路线.md",
+      "filePath": "AIOT/NFC/分步阅读路线.md",
+      "codeBlock": {
+        "content": "cpp\nwhile (!stop_requested.load()) {\n\n        nfc::ReadResult result;\n\n        {\n\n            std::lock_guard<std::mutex> lk(io_mu_);\n\n            result = ReadUidOnceLocked();\n\n        }",
+        "startLine": 15,
+        "endLine": 27,
+        "hasLanguage": false
+      },
+      "detectedLanguage": "ini",
+      "confidence": 78,
+      "method": "vscode-ml",
+      "applied": true,
+      "id": "1780461194862-2mriyvctj",
+      "timestamp": 1780461194862
+    },
+    {
+      "fileName": "AIOT.md",
+      "filePath": "AIOT.md",
+      "codeBlock": {
+        "content": "case rgb::EffectType::Blink: {\n\n                const int dur = std::max(50, fx.period_ms / 2);\n\n                RenderFrame(fx.color_a);\n\n                std::this_thread::sleep_for(std::chrono::milliseconds(dur));\n\n                if (interrupted()) break;\n\n                RenderFrame(fx.color_b);\n\n                std::this_thread::sleep_for(std::chrono::milliseconds(dur));\n\n                break;\n\n            }\n\n        }\n\n    }\n\n  \n\n    WriteAll(rgb::colors::kOff);\n\n}",
+        "startLine": 191,
+        "endLine": 221,
+        "hasLanguage": false
+      },
+      "detectedLanguage": "ini",
+      "confidence": 100,
+      "method": "vscode-ml",
+      "applied": true,
+      "id": "1780387565195-mghyeu71i",
+      "timestamp": 1780387565195
+    },
+    {
+      "fileName": "AIOT.md",
+      "filePath": "AIOT.md",
+      "codeBlock": {
+        "content": "case rgb::EffectType::Breath: {\n\n                const int half     = std::max(40, fx.period_ms / 2);\n\n                const int step_ms  = 25;\n\n                const int steps    = std::max(1, half / step_ms);\n\n  \n\n                for (int i = 0; i <= steps && !stop_requested.load(); ++i) {\n\n                    auto br = static_cast<std::uint8_t>(255 * i / steps);\n\n                    RenderFrame(fx.color_a.Scaled(br));\n\n                    std::this_thread::sleep_for(std::chrono::milliseconds(step_ms));\n\n                    if (interrupted()) break;\n\n                }\n\n                if (interrupted()) break;\n\n  \n\n                for (int i = steps; i >= 0 && !stop_requested.load(); --i) {\n\n                    auto br = static_cast<std::uint8_t>(255 * i / steps);\n\n                    RenderFrame(fx.color_a.Scaled(br));\n\n                    std::this_thread::sleep_for(std::chrono::milliseconds(step_ms));\n\n                    if (interrupted()) break;\n\n                }\n\n                break;\n\n            }\n\n  \n\n            case rgb::EffectType::Blink: {\n\n                const int dur = std::max(50, fx.period_ms / 2);\n\n                RenderFrame(fx.color_a);\n\n                std::this_thread::sleep_for(std::chrono::milliseconds(dur));\n\n                if (interrupted()) break;\n\n                RenderFrame(fx.color_b);\n\n                std::this_thread::sleep_for(std::chrono::milliseconds(dur));\n\n                break;\n\n            }\n\n        }\n\n    }\n\n  \n\n    WriteAll(rgb::colors::kOff);\n\n}",
+        "startLine": 144,
+        "endLine": 218,
+        "hasLanguage": false
+      },
+      "detectedLanguage": "ini",
+      "confidence": 100,
+      "method": "vscode-ml",
+      "applied": true,
+      "id": "1780387541860-bcbnmj53e",
+      "timestamp": 1780387541860
+    },
+    {
+      "fileName": "AIOT.md",
+      "filePath": "AIOT.md",
+      "codeBlock": {
+        "content": "case rgb::EffectType::Solid:\n\n                RenderFrame(fx.color_a);\n\n                {\n\n                    std::unique_lock<std::mutex> lk(mu_);\n\n                    cv_.wait_for(lk, std::chrono::seconds(1), [&]{\n\n                        return stop_requested.load() || version_ != seen || !pulses_.empty();\n\n                    });\n\n                }\n\n                break;\n\n  \n\n            case rgb::EffectType::Breath: {\n\n                const int half     = std::max(40, fx.period_ms / 2);\n\n                const int step_ms  = 25;\n\n                const int steps    = std::max(1, half / step_ms);\n\n  \n\n                for (int i = 0; i <= steps && !stop_requested.load(); ++i) {\n\n                    auto br = static_cast<std::uint8_t>(255 * i / steps);\n\n                    RenderFrame(fx.color_a.Scaled(br));\n\n                    std::this_thread::sleep_for(std::chrono::milliseconds(step_ms));\n\n                    if (interrupted()) break;\n\n                }\n\n                if (interrupted()) break;\n\n  \n\n                for (int i = steps; i >= 0 && !stop_requested.load(); --i) {\n\n                    auto br = static_cast<std::uint8_t>(255 * i / steps);\n\n                    RenderFrame(fx.color_a.Scaled(br));\n\n                    std::this_thread::sleep_for(std::chrono::milliseconds(step_ms));\n\n                    if (interrupted()) break;\n\n                }\n\n                break;\n\n            }\n\n  \n\n            case rgb::EffectType::Blink: {\n\n                const int dur = std::max(50, fx.period_ms / 2);\n\n                RenderFrame(fx.color_a);\n\n                std::this_thread::sleep_for(std::chrono::milliseconds(dur));\n\n                if (interrupted()) break;\n\n                RenderFrame(fx.color_b);\n\n                std::this_thread::sleep_for(std::chrono::milliseconds(dur));\n\n                break;\n\n            }\n\n        }\n\n    }\n\n  \n\n    WriteAll(rgb::colors::kOff);\n\n}",
+        "startLine": 99,
+        "endLine": 193,
+        "hasLanguage": false
+      },
+      "detectedLanguage": "ini",
+      "confidence": 100,
+      "method": "vscode-ml",
+      "applied": true,
+      "id": "1780386937677-o0y00154k",
+      "timestamp": 1780386937677
+    },
+    {
+      "fileName": "AIOT.md",
+      "filePath": "AIOT.md",
+      "codeBlock": {
+        "content": "// 2) 按当前灯效渲染\n\n        switch (fx.type) {\n\n            case rgb::EffectType::Off:\n\n                RenderFrame(rgb::colors::kOff);\n\n                {\n\n                    std::unique_lock<std::mutex> lk(mu_);\n\n                    cv_.wait_for(lk, std::chrono::seconds(1), [&]{\n\n                        return stop_requested.load() || version_ != seen || !pulses_.empty();\n\n                    });\n\n                }\n\n                break;\n\n  \n\n            case rgb::EffectType::Solid:\n\n                RenderFrame(fx.color_a);\n\n                {\n\n                    std::unique_lock<std::mutex> lk(mu_);\n\n                    cv_.wait_for(lk, std::chrono::seconds(1), [&]{\n\n                        return stop_requested.load() || version_ != seen || !pulses_.empty();\n\n                    });\n\n                }\n\n                break;\n\n  \n\n            case rgb::EffectType::Breath: {\n\n                const int half     = std::max(40, fx.period_ms / 2);\n\n                const int step_ms  = 25;\n\n                const int steps    = std::max(1, half / step_ms);\n\n  \n\n                for (int i = 0; i <= steps && !stop_requested.load(); ++i) {\n\n                    auto br = static_cast<std::uint8_t>(255 * i / steps);\n\n                    RenderFrame(fx.color_a.Scaled(br));\n\n                    std::this_thread::sleep_for(std::chrono::milliseconds(step_ms));\n\n                    if (interrupted()) break;\n\n                }\n\n                if (interrupted()) break;\n\n  \n\n                for (int i = steps; i >= 0 && !stop_requested.load(); --i) {\n\n                    auto br = static_cast<std::uint8_t>(255 * i / steps);\n\n                    RenderFrame(fx.color_a.Scaled(br));\n\n                    std::this_thread::sleep_for(std::chrono::milliseconds(step_ms));\n\n                    if (interrupted()) break;\n\n                }\n\n                break;\n\n            }\n\n  \n\n            case rgb::EffectType::Blink: {\n\n                const int dur = std::max(50, fx.period_ms / 2);\n\n                RenderFrame(fx.color_a);\n\n                std::this_thread::sleep_for(std::chrono::milliseconds(dur));\n\n                if (interrupted()) break;\n\n                RenderFrame(fx.color_b);\n\n                std::this_thread::sleep_for(std::chrono::milliseconds(dur));\n\n                break;\n\n            }\n\n        }\n\n    }\n\n  \n\n    WriteAll(rgb::colors::kOff);\n\n}",
+        "startLine": 76,
+        "endLine": 194,
+        "hasLanguage": false
+      },
+      "detectedLanguage": "ini",
+      "confidence": 100,
+      "method": "vscode-ml",
+      "applied": true,
+      "id": "1780380156236-gxzwqpsju",
+      "timestamp": 1780380156236
+    },
+    {
+      "fileName": "AIOT.md",
+      "filePath": "AIOT.md",
+      "codeBlock": {
+        "content": "// 2) 按当前灯效渲染\n\n        switch (fx.type) {\n\n            case rgb::EffectType::Off:\n\n                RenderFrame(rgb::colors::kOff);\n\n                {\n\n                    std::unique_lock<std::mutex> lk(mu_);\n\n                    cv_.wait_for(lk, std::chrono::seconds(1), [&]{\n\n                        return stop_requested.load() || version_ != seen || !pulses_.empty();\n\n                    });\n\n                }\n\n                break;\n\n  \n\n            case rgb::EffectType::Solid:\n\n                RenderFrame(fx.color_a);\n\n                {\n\n                    std::unique_lock<std::mutex> lk(mu_);\n\n                    cv_.wait_for(lk, std::chrono::seconds(1), [&]{\n\n                        return stop_requested.load() || version_ != seen || !pulses_.empty();\n\n                    });\n\n                }\n\n                break;\n\n  \n\n            case rgb::EffectType::Breath: {\n\n                const int half     = std::max(40, fx.period_ms / 2);\n\n                const int step_ms  = 25;\n\n                const int steps    = std::max(1, half / step_ms);\n\n  \n\n                for (int i = 0; i <= steps && !stop_requested.load(); ++i) {\n\n                    auto br = static_cast<std::uint8_t>(255 * i / steps);\n\n                    RenderFrame(fx.color_a.Scaled(br));\n\n                    std::this_thread::sleep_for(std::chrono::milliseconds(step_ms));\n\n                    if (interrupted()) break;\n\n                }\n\n                if (interrupted()) break;\n\n  \n\n                for (int i = steps; i >= 0 && !stop_requested.load(); --i) {\n\n                    auto br = static_cast<std::uint8_t>(255 * i / steps);\n\n                    RenderFrame(fx.color_a.Scaled(br));\n\n                    std::this_thread::sleep_for(std::chrono::milliseconds(step_ms));\n\n                    if (interrupted()) break;\n\n                }\n\n                break;\n\n            }\n\n  \n\n            case rgb::EffectType::Blink: {\n\n                const int dur = std::max(50, fx.period_ms / 2);\n\n                RenderFrame(fx.color_a);\n\n                std::this_thread::sleep_for(std::chrono::milliseconds(dur));\n\n                if (interrupted()) break;\n\n                RenderFrame(fx.color_b);\n\n                std::this_thread::sleep_for(std::chrono::milliseconds(dur));\n\n                break;\n\n            }\n\n        }\n\n    }\n\n  \n\n    WriteAll(rgb::colors::kOff);\n\n}",
+        "startLine": 76,
+        "endLine": 192,
+        "hasLanguage": false
+      },
+      "detectedLanguage": "ini",
+      "confidence": 100,
+      "method": "vscode-ml",
+      "applied": true,
+      "id": "1780379823657-jcndlpynn",
+      "timestamp": 1780379823657
+    },
+    {
+      "fileName": "AIOT.md",
+      "filePath": "AIOT.md",
+      "codeBlock": {
+        "content": "// 2) 按当前灯效渲染\n\n        switch (fx.type) {\n\n            case rgb::EffectType::Off:\n\n                RenderFrame(rgb::colors::kOff);\n\n                {\n\n                    std::unique_lock<std::mutex> lk(mu_);\n\n                    cv_.wait_for(lk, std::chrono::seconds(1), [&]{\n\n                        return stop_requested.load() || version_ != seen || !pulses_.empty();\n\n                    });\n\n                }\n\n                break;\n\n  \n\n            case rgb::EffectType::Solid:\n\n                RenderFrame(fx.color_a);\n\n                {\n\n                    std::unique_lock<std::mutex> lk(mu_);\n\n                    cv_.wait_for(lk, std::chrono::seconds(1), [&]{\n\n                        return stop_requested.load() || version_ != seen || !pulses_.empty();\n\n                    });\n\n                }\n\n                break;\n\n  \n\n            case rgb::EffectType::Breath: {\n\n                const int half     = std::max(40, fx.period_ms / 2);\n\n                const int step_ms  = 25;\n\n                const int steps    = std::max(1, half / step_ms);\n\n  \n\n                for (int i = 0; i <= steps && !stop_requested.load(); ++i) {\n\n                    auto br = static_cast<std::uint8_t>(255 * i / steps);\n\n                    RenderFrame(fx.color_a.Scaled(br));\n\n                    std::this_thread::sleep_for(std::chrono::milliseconds(step_ms));\n\n                    if (interrupted()) break;\n\n                }\n\n                if (interrupted()) break;\n\n  \n\n                for (int i = steps; i >= 0 && !stop_requested.load(); --i) {\n\n                    auto br = static_cast<std::uint8_t>(255 * i / steps);\n\n                    RenderFrame(fx.color_a.Scaled(br));\n\n                    std::this_thread::sleep_for(std::chrono::milliseconds(step_ms));\n\n                    if (interrupted()) break;\n\n                }\n\n                break;\n\n            }\n\n  \n\n            case rgb::EffectType::Blink: {\n\n                const int dur = std::max(50, fx.period_ms / 2);\n\n                RenderFrame(fx.color_a);\n\n                std::this_thread::sleep_for(std::chrono::milliseconds(dur));\n\n                if (interrupted()) break;\n\n                RenderFrame(fx.color_b);\n\n                std::this_thread::sleep_for(std::chrono::milliseconds(dur));\n\n                break;\n\n            }\n\n        }\n\n    }\n\n  \n\n    WriteAll(rgb::colors::kOff);\n\n}",
+        "startLine": 194,
+        "endLine": 310,
+        "hasLanguage": false
+      },
+      "detectedLanguage": "ini",
+      "confidence": 100,
+      "method": "vscode-ml",
+      "applied": true,
+      "id": "1780379823657-0a8nplgfz",
+      "timestamp": 1780379823657
+    },
+    {
+      "fileName": "AIOT.md",
+      "filePath": "AIOT.md",
+      "codeBlock": {
+        "content": "// 2) 按当前灯效渲染\n\n        switch (fx.type) {\n\n            case rgb::EffectType::Off:\n\n                RenderFrame(rgb::colors::kOff);\n\n                {\n\n                    std::unique_lock<std::mutex> lk(mu_);\n\n                    cv_.wait_for(lk, std::chrono::seconds(1), [&]{\n\n                        return stop_requested.load() || version_ != seen || !pulses_.empty();\n\n                    });\n\n                }\n\n                break;\n\n  \n\n            case rgb::EffectType::Solid:\n\n                RenderFrame(fx.color_a);\n\n                {\n\n                    std::unique_lock<std::mutex> lk(mu_);\n\n                    cv_.wait_for(lk, std::chrono::seconds(1), [&]{\n\n                        return stop_requested.load() || version_ != seen || !pulses_.empty();\n\n                    });\n\n                }\n\n                break;\n\n  \n\n            case rgb::EffectType::Breath: {\n\n                const int half     = std::max(40, fx.period_ms / 2);\n\n                const int step_ms  = 25;\n\n                const int steps    = std::max(1, half / step_ms);\n\n  \n\n                for (int i = 0; i <= steps && !stop_requested.load(); ++i) {\n\n                    auto br = static_cast<std::uint8_t>(255 * i / steps);\n\n                    RenderFrame(fx.color_a.Scaled(br));\n\n                    std::this_thread::sleep_for(std::chrono::milliseconds(step_ms));\n\n                    if (interrupted()) break;\n\n                }\n\n                if (interrupted()) break;\n\n  \n\n                for (int i = steps; i >= 0 && !stop_requested.load(); --i) {\n\n                    auto br = static_cast<std::uint8_t>(255 * i / steps);\n\n                    RenderFrame(fx.color_a.Scaled(br));\n\n                    std::this_thread::sleep_for(std::chrono::milliseconds(step_ms));\n\n                    if (interrupted()) break;\n\n                }\n\n                break;\n\n            }\n\n  \n\n            case rgb::EffectType::Blink: {\n\n                const int dur = std::max(50, fx.period_ms / 2);\n\n                RenderFrame(fx.color_a);\n\n                std::this_thread::sleep_for(std::chrono::milliseconds(dur));\n\n                if (interrupted()) break;\n\n                RenderFrame(fx.color_b);\n\n                std::this_thread::sleep_for(std::chrono::milliseconds(dur));\n\n                break;\n\n            }\n\n        }\n\n    }\n\n  \n\n    WriteAll(rgb::colors::kOff);\n\n}",
+        "startLine": 76,
+        "endLine": 192,
+        "hasLanguage": false
+      },
+      "detectedLanguage": "ini",
+      "confidence": 100,
+      "method": "vscode-ml",
+      "applied": true,
+      "id": "1780379767144-5iy3kfkd7",
+      "timestamp": 1780379767144
+    },
+    {
+      "fileName": "AIOT.md",
+      "filePath": "AIOT.md",
+      "codeBlock": {
+        "content": "// 2) 按当前灯效渲染\n\n        switch (fx.type) {\n\n            case rgb::EffectType::Off:\n\n                RenderFrame(rgb::colors::kOff);\n\n                {\n\n                    std::unique_lock<std::mutex> lk(mu_);\n\n                    cv_.wait_for(lk, std::chrono::seconds(1), [&]{\n\n                        return stop_requested.load() || version_ != seen || !pulses_.empty();\n\n                    });\n\n                }\n\n                break;\n\n  \n\n            case rgb::EffectType::Solid:\n\n                RenderFrame(fx.color_a);\n\n                {\n\n                    std::unique_lock<std::mutex> lk(mu_);\n\n                    cv_.wait_for(lk, std::chrono::seconds(1), [&]{\n\n                        return stop_requested.load() || version_ != seen || !pulses_.empty();\n\n                    });\n\n                }\n\n                break;\n\n  \n\n            case rgb::EffectType::Breath: {\n\n                const int half     = std::max(40, fx.period_ms / 2);\n\n                const int step_ms  = 25;\n\n                const int steps    = std::max(1, half / step_ms);\n\n  \n\n                for (int i = 0; i <= steps && !stop_requested.load(); ++i) {\n\n                    auto br = static_cast<std::uint8_t>(255 * i / steps);\n\n                    RenderFrame(fx.color_a.Scaled(br));\n\n                    std::this_thread::sleep_for(std::chrono::milliseconds(step_ms));\n\n                    if (interrupted()) break;\n\n                }\n\n                if (interrupted()) break;\n\n  \n\n                for (int i = steps; i >= 0 && !stop_requested.load(); --i) {\n\n                    auto br = static_cast<std::uint8_t>(255 * i / steps);\n\n                    RenderFrame(fx.color_a.Scaled(br));\n\n                    std::this_thread::sleep_for(std::chrono::milliseconds(step_ms));\n\n                    if (interrupted()) break;\n\n                }\n\n                break;\n\n            }\n\n  \n\n            case rgb::EffectType::Blink: {\n\n                const int dur = std::max(50, fx.period_ms / 2);\n\n                RenderFrame(fx.color_a);\n\n                std::this_thread::sleep_for(std::chrono::milliseconds(dur));\n\n                if (interrupted()) break;\n\n                RenderFrame(fx.color_b);\n\n                std::this_thread::sleep_for(std::chrono::milliseconds(dur));\n\n                break;\n\n            }\n\n        }\n\n    }\n\n  \n\n    WriteAll(rgb::colors::kOff);\n\n}",
+        "startLine": 76,
+        "endLine": 192,
+        "hasLanguage": false
+      },
+      "detectedLanguage": "ini",
+      "confidence": 100,
+      "method": "vscode-ml",
+      "applied": true,
+      "id": "1780379760882-1x04xdpdb",
+      "timestamp": 1780379760882
+    },
+    {
+      "fileName": "AIOT.md",
+      "filePath": "AIOT.md",
+      "codeBlock": {
+        "content": "// 2) 按当前灯效渲染\n\n        switch (fx.type) {\n\n            case rgb::EffectType::Off:\n\n                RenderFrame(rgb::colors::kOff);\n\n                {\n\n                    std::unique_lock<std::mutex> lk(mu_);\n\n                    cv_.wait_for(lk, std::chrono::seconds(1), [&]{\n\n                        return stop_requested.load() || version_ != seen || !pulses_.empty();\n\n                    });\n\n                }\n\n                break;\n\n  \n\n            case rgb::EffectType::Solid:\n\n                RenderFrame(fx.color_a);\n\n                {\n\n                    std::unique_lock<std::mutex> lk(mu_);\n\n                    cv_.wait_for(lk, std::chrono::seconds(1), [&]{\n\n                        return stop_requested.load() || version_ != seen || !pulses_.empty();\n\n                    });\n\n                }\n\n                break;\n\n  \n\n            case rgb::EffectType::Breath: {\n\n                const int half     = std::max(40, fx.period_ms / 2);\n\n                const int step_ms  = 25;\n\n                const int steps    = std::max(1, half / step_ms);\n\n  \n\n                for (int i = 0; i <= steps && !stop_requested.load(); ++i) {\n\n                    auto br = static_cast<std::uint8_t>(255 * i / steps);\n\n                    RenderFrame(fx.color_a.Scaled(br));\n\n                    std::this_thread::sleep_for(std::chrono::milliseconds(step_ms));\n\n                    if (interrupted()) break;\n\n                }\n\n                if (interrupted()) break;\n\n  \n\n                for (int i = steps; i >= 0 && !stop_requested.load(); --i) {\n\n                    auto br = static_cast<std::uint8_t>(255 * i / steps);\n\n                    RenderFrame(fx.color_a.Scaled(br));\n\n                    std::this_thread::sleep_for(std::chrono::milliseconds(step_ms));\n\n                    if (interrupted()) break;\n\n                }\n\n                break;\n\n            }\n\n  \n\n            case rgb::EffectType::Blink: {\n\n                const int dur = std::max(50, fx.period_ms / 2);\n\n                RenderFrame(fx.color_a);\n\n                std::this_thread::sleep_for(std::chrono::milliseconds(dur));\n\n                if (interrupted()) break;\n\n                RenderFrame(fx.color_b);\n\n                std::this_thread::sleep_for(std::chrono::milliseconds(dur));\n\n                break;\n\n            }\n\n        }\n\n    }\n\n  \n\n    WriteAll(rgb::colors::kOff);\n\n}",
+        "startLine": 76,
+        "endLine": 192,
+        "hasLanguage": false
+      },
+      "detectedLanguage": "ini",
+      "confidence": 100,
+      "method": "vscode-ml",
+      "applied": true,
+      "id": "1780379746940-m4f1f0lv7",
+      "timestamp": 1780379746940
+    }
+  ],
+  "uiState": {
+    "expandedDetectorCards": {}
+  }
+}
