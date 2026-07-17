@@ -1,9 +1,10 @@
-﻿# OS junk
+# OS junk
 .DS_Store
 Thumbs.db
 desktop.ini
 
 # Obsidian device-specific state
+.trash/
 .obsidian/workspace.json
 .obsidian/workspace-mobile.json
 .obsidian/cache/
