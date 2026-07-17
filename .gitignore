@@ -1,0 +1,70 @@
+﻿# OS junk
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Obsidian device-specific state
+.obsidian/workspace.json
+.obsidian/workspace-mobile.json
+.obsidian/cache/
+.obsidian/.trash/
+
+# Syncthing metadata, if this vault was/ is synced by Syncthing
+.stfolder/
+.stversions/
+
+# Local AI/editor/session folders
+.claude/
+.claudian/
+.trae/
+
+# Temporary files
+*.tmp
+*.temp
+*.bak
+*.swp
+~$*
+tmp_*
+
+# Development / dependency folders
+.venv/
+venv/
+env/
+node_modules/
+__pycache__/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Secrets / local environment
+.env
+.env.*
+!.env.example
+
+# Cached cloned repositories
+repos_cache/
+
+# Disabled nested Git metadata backups
+**/.git_disabled_backup/
+**/.git_disabled_backup_*/
+
+# Common build/cache directories anywhere in the vault
+**/.venv/
+**/venv/
+**/env/
+**/node_modules/
+**/__pycache__/
+**/.pytest_cache/
+**/.mypy_cache/
+**/.ruff_cache/
+**/.ipynb_checkpoints/
+**/dist/
+**/build/
+**/.next/
+**/.vite/
+
+# Nested Git metadata backups anywhere
+.git_disabled_backup/
+.git_disabled_backup_*/
+**/.git_disabled_backup/
+**/.git_disabled_backup_*/

@@ -1,0 +1,8 @@
+{
+  "raw": "==== validate-social-deck ====\ntarget:   social-card-github-trending-2026-06-11\\index.html\nstyle:    swiss\nsections: 8  ·  1 clean  ·  0 fails  ·  11 warns\nrules:    R5=11\n\n[WARN]  xhs-01  · xhs\n  WARN · R5  density 27% (bands 55% / 52% / 0% / 0%)\n         fix: expand copy or switch recipe — see qa-checklist.md 4-band density\n  WARN · R5  bands 3+4 both under-filled (0% / 0%) — >25% void mid-poster\n[WARN]  xhs-02  · xhs\n  WARN · R5  density 26% (bands 55% / 50% / 0% / 0%)\n  WARN · R5  bands 3+4 both under-filled (0% / 0%) — >25% void mid-poster\n[WARN]  xhs-03  · xhs\n  WARN · R5  density 29% (bands 55% / 51% / 11% / 0%)\n  WARN · R5  bands 3+4 both under-filled (11% / 0%) — >25% void mid-poster\n[WARN]  xhs-04  · xhs\n  WARN · R5  density 73% (bands 55% / 85% / 100% / 52%)\n[PASS]  xhs-05  · xhs\n[WARN]  xhs-06  · xhs\n  WARN · R5  density 74% (bands 55% / 85% / 100% / 56%)\n[WARN]  xhs-07  · xhs\n  WARN · R5  density 53% (bands 55% / 87% / 71% / 0%)\n[WARN]  xhs-08  · xhs\n  WARN · R5  density 26% (bands 55% / 51% / 0% / 0%)\n  WARN · R5  bands 3+4 both under-filled (0% / 0%) — >25% void mid-poster\n\nLegend: R1 overflow · R2 footer collision · R3 swiss bold display · R4 min font · R5 4-band density · R6 h-xl cap · R7 figure margin drift\nExit code 1 only on FAIL. Warnings are advisory.\n",
+  "has_fail": false,
+  "fail_count": 0,
+  "warn_count": 11,
+  "exit_code": 0,
+  "stderr": ""
+}
