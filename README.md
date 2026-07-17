@@ -1,4 +1,4 @@
-﻿# Agent Note
+# Agent Note
 
 这是我的 Obsidian 笔记仓库，用于在多台设备之间同步个人学习笔记、算法刷题记录、AI Agent 学习资料和项目文档。
 
