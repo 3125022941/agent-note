@@ -2,18 +2,15 @@
   "tabManagerState": {
     "openTabs": [
       {
+        "draftModel": "gpt-5.6-sol",
         "tabId": "tab-1781770187188-bqa8aed",
-        "conversationId": "conv-1784609176935-qdq55kzd4"
-      },
-      {
-        "tabId": "tab-1784627596904-lm8zd8n",
-        "conversationId": "conv-1784789606415-cp965th9r"
+        "conversationId": null
       },
       {
         "tabId": "tab-1784789704401-y979cpj",
         "conversationId": "conv-1784789742861-z3bvbzo6f"
       }
     ],
-    "activeTabId": "tab-1784627596904-lm8zd8n"
+    "activeTabId": "tab-1784789704401-y979cpj"
   }
 }
