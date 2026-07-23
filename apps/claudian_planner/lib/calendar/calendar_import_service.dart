@@ -68,9 +68,7 @@ class CalendarImportService {
       final key = '${connector.sourceId}:${event.id}';
       seenKeys.add(key);
       final index = items.indexWhere((item) => item.externalKey == key);
-      final duration = event.endsAt == null
-          ? null
-          : event.endsAt!.difference(event.startsAt);
+      final duration = event.endsAt?.difference(event.startsAt);
       if (index == -1) {
         added += 1;
         items.add(
