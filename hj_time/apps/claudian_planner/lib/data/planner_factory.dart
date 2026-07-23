@@ -15,7 +15,7 @@ import '../application/planner_service.dart';
 import 'encrypted_file_repository.dart';
 import '../calendar/calendar_import_service.dart';
 import 'flutter_notification_gateway.dart';
-import 'openai_responses_client.dart';
+import 'deepseek_chat_client.dart';
 import 'unavailable_calendar_connector.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 
@@ -36,9 +36,9 @@ Future<PlannerController> createPlannerController() async {
   await gateway.initialize();
   final localInterpreter = LocalRuleInterpreter(parser: DraftParser());
   final modelInterpreter = OpenAiConversationInterpreter(
-    client: OpenAiResponsesClient(
-      apiKeyProvider: () async => Platform.environment['OPENAI_API_KEY'],
-      model: 'gpt-5.6-terra',
+    client: DeepSeekChatClient(
+      apiKeyProvider: () async => Platform.environment['DEEPSEEK_API_KEY'],
+      model: DeepSeekChatClient.modelFromEnvironment(Platform.environment),
     ),
   );
   final controller = PlannerController(

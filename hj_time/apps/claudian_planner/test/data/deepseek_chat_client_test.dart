@@ -2,6 +2,16 @@ import 'package:claudian_planner/data/deepseek_chat_client.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
+  test('uses flash model by default and accepts environment override', () {
+    expect(DeepSeekChatClient.modelFromEnvironment({}), 'deepseek-v4-flash');
+    expect(
+      DeepSeekChatClient.modelFromEnvironment({
+        'DEEPSEEK_MODEL': '  deepseek-v4-pro  ',
+      }),
+      'deepseek-v4-pro',
+    );
+  });
+
   test('posts a DeepSeek JSON chat completion request', () async {
     Uri? postedUri;
     Map<String, String>? postedHeaders;
