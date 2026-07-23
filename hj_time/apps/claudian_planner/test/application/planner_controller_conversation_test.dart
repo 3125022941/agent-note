@@ -61,12 +61,50 @@ void main() {
     expect(controller.pendingDraft, same(draft));
   });
 
+  test('new message clears older confirmation cards', () async {
+    final secondDraft = DraftReady(
+      draft.item.copyWith(title: '买药', updatedAt: DateTime(2026, 7, 23, 9)),
+    );
+    controller = PlannerController(
+      service: PlannerService(
+        repository: repository,
+        now: () => DateTime(2026, 7, 23, 9),
+        nextOperationId: () => 'op-1',
+      ),
+      parser: DraftParser(),
+      interpreter: QueueInterpreter([
+        ConversationInterpretation(
+          assistantText: '我理解为：待办「买菜」。请确认。',
+          draft: draft,
+        ),
+        ConversationInterpretation(
+          assistantText: '我理解为：待办「买药」。请确认。',
+          draft: secondDraft,
+        ),
+      ]),
+      now: () => DateTime(2026, 7, 23, 9),
+      timeZone: () => 'Asia/Shanghai',
+    );
+
+    await controller.submitMessage('买菜');
+    await controller.submitMessage('买药');
+
+    expect(controller.pendingDraft, same(secondDraft));
+    expect(controller.messages.where((message) => message.draft != null), [
+      controller.messages.last,
+    ]);
+  });
+
   test('confirm draft appends saved assistant reply', () async {
     await controller.submitMessage('买菜');
     await controller.confirmDraft();
 
     expect((await repository.load()).items.single.title, '买菜');
     expect(controller.pendingDraft, isNull);
+    expect(
+      controller.messages.where((message) => message.draft != null),
+      isEmpty,
+    );
     expect(controller.messages.last.text, '已加入你的计划。');
   });
 
@@ -75,6 +113,10 @@ void main() {
     controller.cancelDraft();
 
     expect(controller.pendingDraft, isNull);
+    expect(
+      controller.messages.where((message) => message.draft != null),
+      isEmpty,
+    );
     expect(controller.messages.last.text, '已取消，没有写入计划。');
   });
 
@@ -95,6 +137,19 @@ class FakeInterpreter implements ConversationInterpreter {
     required DateTime now,
     required String timeZone,
   }) async => result;
+}
+
+class QueueInterpreter implements ConversationInterpreter {
+  QueueInterpreter(this.results);
+  final List<ConversationInterpretation> results;
+  int _index = 0;
+
+  @override
+  Future<ConversationInterpretation> interpret({
+    required String userText,
+    required DateTime now,
+    required String timeZone,
+  }) async => results[_index++];
 }
 
 class MemoryRepository implements PlannerRepository {

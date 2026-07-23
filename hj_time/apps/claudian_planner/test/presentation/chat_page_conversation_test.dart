@@ -38,6 +38,36 @@ void main() {
     expect(find.widgetWithText(TextButton, '取消'), findsOneWidget);
   });
 
+  testWidgets('keeps only the newest confirmation card visible', (
+    tester,
+  ) async {
+    final repository = MemoryRepository();
+    final controller = PlannerController(
+      service: PlannerService(
+        repository: repository,
+        now: () => DateTime(2026, 7, 23, 9),
+        nextOperationId: () => 'op-1',
+      ),
+      parser: DraftParser(),
+      interpreter: LocalRuleInterpreter(parser: DraftParser()),
+      now: () => DateTime(2026, 7, 23, 9),
+      timeZone: () => 'Asia/Shanghai',
+    );
+
+    await tester.pumpWidget(
+      MaterialApp(home: ChatPage(controller: controller)),
+    );
+    await tester.enterText(find.byType(TextField), '买菜');
+    await tester.tap(find.text('发送'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField), '买药');
+    await tester.tap(find.text('发送'));
+    await tester.pumpAndSettle();
+
+    expect(find.widgetWithText(FilledButton, '确认'), findsOneWidget);
+    expect(find.widgetWithText(TextButton, '取消'), findsOneWidget);
+  });
+
   testWidgets('confirmation success appears as assistant message', (
     tester,
   ) async {

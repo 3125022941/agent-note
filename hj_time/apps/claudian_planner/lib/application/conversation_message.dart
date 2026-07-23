@@ -19,4 +19,19 @@ class ConversationMessage {
 
   bool get isUser => role == ConversationRole.user;
   bool get isAssistant => role == ConversationRole.assistant;
+
+  ConversationMessage copyWith({
+    String? id,
+    ConversationRole? role,
+    String? text,
+    DateTime? createdAt,
+    DraftReady? draft,
+    bool clearDraft = false,
+  }) => ConversationMessage(
+    id: id ?? this.id,
+    role: role ?? this.role,
+    text: text ?? this.text,
+    createdAt: createdAt ?? this.createdAt,
+    draft: clearDraft ? null : draft ?? this.draft,
+  );
 }

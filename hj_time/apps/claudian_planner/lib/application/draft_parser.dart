@@ -164,6 +164,19 @@ class DraftParser {
       }
     }
 
+    final vagueTomorrowPeriod = RegExp(
+      r'^明天(上午|下午|晚上)\s*(?:我(?:要|想)|想|要)\s*(.+)$',
+    ).firstMatch(text);
+    if (vagueTomorrowPeriod != null) {
+      final period = vagueTomorrowPeriod.group(1)!;
+      final action = vagueTomorrowPeriod.group(2)!.trim();
+      if (action.isNotEmpty) {
+        return DraftReady(
+          _item('明天$period$action', ItemType.todo, null, null, now),
+        );
+      }
+    }
+
     if (RegExp(r'^明天(?:上午|下午|晚上).+').hasMatch(text)) {
       return const NeedsClarification('请告诉我是几点，例如“明天上午 9 点开会”。');
     }
