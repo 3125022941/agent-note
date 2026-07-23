@@ -82,8 +82,9 @@ Expected: FAIL because the application has not been created.
 Run:
 
 ```bash
-flutter create --platforms=android,ios,windows,macos,linux --org com.claudian claudian_planner
-cd claudian_planner
+mkdir -p apps
+flutter create --platforms=android,ios,windows,macos,linux --org com.claudian apps/claudian_planner
+cd apps/claudian_planner
 flutter pub add provider go_router cryptography flutter_secure_storage path_provider flutter_local_notifications intl
 ```
 
