@@ -2,6 +2,8 @@ import 'package:flutter/foundation.dart';
 
 import '../calendar/calendar_import_service.dart';
 import '../domain/planner_repository.dart';
+import 'conversation_interpreter.dart';
+import 'conversation_message.dart';
 import 'draft_parser.dart';
 import 'planner_service.dart';
 
@@ -9,6 +11,7 @@ class PlannerController extends ChangeNotifier {
   PlannerController({
     required this.service,
     required this.parser,
+    required this.interpreter,
     required this.now,
     required this.timeZone,
     this.calendarImportService,
@@ -16,6 +19,7 @@ class PlannerController extends ChangeNotifier {
 
   final PlannerService service;
   final DraftParser parser;
+  final ConversationInterpreter interpreter;
   final DateTime Function() now;
   final String Function() timeZone;
   final CalendarImportService? calendarImportService;
@@ -24,6 +28,10 @@ class PlannerController extends ChangeNotifier {
   String? lastImportMessage;
   bool _isConfirmingDraft = false;
   bool get isConfirmingDraft => _isConfirmingDraft;
+  bool _isSendingMessage = false;
+  bool get isSendingMessage => _isSendingMessage;
+  final List<ConversationMessage> _messages = [];
+  List<ConversationMessage> get messages => List.unmodifiable(_messages);
   PlannerSnapshot _snapshot = PlannerSnapshot.empty();
   PlannerSnapshot get snapshot => _snapshot;
 
@@ -33,8 +41,33 @@ class PlannerController extends ChangeNotifier {
   }
 
   Future<void> submitMessage(String message) async {
-    pendingDraft = parser.parse(message, now(), timeZone());
+    final text = message.trim();
+    if (text.isEmpty || _isSendingMessage) return;
+    _appendMessage(role: ConversationRole.user, text: text);
+    _isSendingMessage = true;
     notifyListeners();
+    try {
+      final interpretation = await interpreter.interpret(
+        userText: text,
+        now: now(),
+        timeZone: timeZone(),
+      );
+      pendingDraft = interpretation.draft;
+      _appendMessage(
+        role: ConversationRole.assistant,
+        text: interpretation.assistantText,
+        draft: interpretation.draft,
+      );
+    } catch (_) {
+      pendingDraft = null;
+      _appendMessage(
+        role: ConversationRole.assistant,
+        text: '我刚才没有处理成功，请换个说法再试一次。',
+      );
+    } finally {
+      _isSendingMessage = false;
+      notifyListeners();
+    }
   }
 
   Future<void> confirmDraft() async {
@@ -46,6 +79,7 @@ class PlannerController extends ChangeNotifier {
     try {
       _snapshot = await service.create(draft.item);
       pendingDraft = null;
+      _appendMessage(role: ConversationRole.assistant, text: '已加入你的计划。');
     } on StateError catch (error) {
       if (!error.message.contains('already exists')) rethrow;
       final snapshot = await service.snapshot();
@@ -55,6 +89,10 @@ class PlannerController extends ChangeNotifier {
       if (!alreadyCreated) rethrow;
       _snapshot = snapshot;
       pendingDraft = null;
+      _appendMessage(
+        role: ConversationRole.assistant,
+        text: '这条计划已经存在，我没有重复创建。',
+      );
     } finally {
       _isConfirmingDraft = false;
       notifyListeners();
@@ -62,7 +100,9 @@ class PlannerController extends ChangeNotifier {
   }
 
   void cancelDraft() {
+    if (pendingDraft == null) return;
     pendingDraft = null;
+    _appendMessage(role: ConversationRole.assistant, text: '已取消，没有写入计划。');
     notifyListeners();
   }
 
@@ -96,5 +136,24 @@ class PlannerController extends ChangeNotifier {
       lastImportMessage = summary.errorMessage;
     }
     notifyListeners();
+  }
+
+  String _nextMessageId() =>
+      'message-${now().microsecondsSinceEpoch}-${_messages.length}';
+
+  void _appendMessage({
+    required ConversationRole role,
+    required String text,
+    DraftReady? draft,
+  }) {
+    _messages.add(
+      ConversationMessage(
+        id: _nextMessageId(),
+        role: role,
+        text: text,
+        createdAt: now(),
+        draft: draft,
+      ),
+    );
   }
 }
