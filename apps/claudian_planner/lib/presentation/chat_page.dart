@@ -1,0 +1,115 @@
+import 'package:flutter/material.dart';
+
+import '../application/draft_parser.dart';
+import '../application/planner_controller.dart';
+
+class ChatPage extends StatefulWidget {
+  const ChatPage({super.key, required this.controller});
+  final PlannerController controller;
+
+  @override
+  State<ChatPage> createState() => _ChatPageState();
+}
+
+class _ChatPageState extends State<ChatPage> {
+  final _message = TextEditingController();
+
+  @override
+  void dispose() {
+    _message.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => AnimatedBuilder(
+    animation: widget.controller,
+    builder: (context, _) {
+      final draft = widget.controller.pendingDraft;
+      return Scaffold(
+        appBar: AppBar(title: const Text('对话计划')),
+        body: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            children: [
+              Expanded(
+                child: draft is DraftReady
+                    ? _ConfirmationCard(
+                        draft: draft,
+                        onConfirm: widget.controller.confirmDraft,
+                        onCancel: widget.controller.cancelDraft,
+                      )
+                    : draft is NeedsClarification
+                    ? Align(
+                        alignment: Alignment.topLeft,
+                        child: Text(draft.question),
+                      )
+                    : const Align(
+                        alignment: Alignment.topLeft,
+                        child: Text('告诉我你的日程、待办或备忘。'),
+                      ),
+              ),
+              Row(
+                children: [
+                  Expanded(
+                    child: TextField(
+                      controller: _message,
+                      decoration: const InputDecoration(
+                        hintText: '例如：明晚 8 点健身',
+                      ),
+                      onSubmitted: (_) => _send(),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  FilledButton(onPressed: _send, child: const Text('发送')),
+                ],
+              ),
+            ],
+          ),
+        ),
+      );
+    },
+  );
+
+  Future<void> _send() async {
+    await widget.controller.submitMessage(_message.text);
+    _message.clear();
+  }
+}
+
+class _ConfirmationCard extends StatelessWidget {
+  const _ConfirmationCard({
+    required this.draft,
+    required this.onConfirm,
+    required this.onCancel,
+  });
+  final DraftReady draft;
+  final Future<void> Function() onConfirm;
+  final VoidCallback onCancel;
+
+  @override
+  Widget build(BuildContext context) {
+    final item = draft.item;
+    final time = item.scheduledAt;
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Text('请确认', style: TextStyle(fontWeight: FontWeight.bold)),
+            Text(item.title),
+            if (time != null) Text('${time.toLocal()} · ${item.timeZone}'),
+            const SizedBox(height: 12),
+            Row(
+              children: [
+                FilledButton(onPressed: onConfirm, child: const Text('确认')),
+                const SizedBox(width: 8),
+                TextButton(onPressed: onCancel, child: const Text('取消')),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
