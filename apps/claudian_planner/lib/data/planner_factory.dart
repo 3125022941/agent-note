@@ -5,11 +5,13 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:path_provider/path_provider.dart';
 
 import '../application/draft_parser.dart';
+import '../application/notification_scheduler.dart';
 import '../application/planner_controller.dart';
 import '../application/planner_service.dart';
 import 'encrypted_file_repository.dart';
+import '../calendar/calendar_import_service.dart';
 import 'flutter_notification_gateway.dart';
-import '../application/notification_scheduler.dart';
+import 'unavailable_calendar_connector.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 
 Future<PlannerController> createPlannerController() async {
@@ -37,6 +39,13 @@ Future<PlannerController> createPlannerController() async {
     parser: DraftParser(),
     now: DateTime.now,
     timeZone: () => DateTime.now().timeZoneName,
+    calendarImportService: CalendarImportService(
+      repository: repository,
+      connector: const UnavailableCalendarConnector(),
+      now: DateTime.now,
+      nextOperationId: () =>
+          'calendar-import-${DateTime.now().microsecondsSinceEpoch}',
+    ),
   );
   await controller.refresh();
   return controller;
