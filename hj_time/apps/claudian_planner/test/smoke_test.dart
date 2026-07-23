@@ -4,6 +4,6 @@ import 'package:flutter_test/flutter_test.dart';
 void main() {
   testWidgets('renders the Claudian Planner application', (tester) async {
     await tester.pumpWidget(const ClaudianPlannerApp());
-    expect(find.text('Today'), findsOneWidget);
+    expect(find.text('今日'), findsOneWidget);
   });
 }

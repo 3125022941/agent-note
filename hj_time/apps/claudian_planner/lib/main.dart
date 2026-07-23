@@ -20,7 +20,7 @@ class ClaudianPlannerApp extends StatelessWidget {
     title: 'Claudian Planner',
     theme: buildClaudianTheme(),
     home: controller == null
-        ? const Scaffold(body: Center(child: Text('Today')))
+        ? const Scaffold(body: Center(child: Text('今日')))
         : PlannerShell(controller: controller!),
   );
 }
