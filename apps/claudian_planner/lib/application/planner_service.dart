@@ -34,16 +34,22 @@ class PlannerService {
 
   Future<PlannerSnapshot> update(PlannerItem item) async {
     final before = await repository.load();
-    if (!before.items.any((existing) => existing.id == item.id)) {
+    final existing = before.items
+        .where((candidate) => candidate.id == item.id)
+        .firstOrNull;
+    if (existing == null) {
       throw StateError('No item exists with id ${item.id}.');
+    }
+    if (existing.isReadOnly) {
+      throw StateError('Cannot update read-only external item ${item.id}.');
     }
     final updated = item.copyWith(updatedAt: now());
     return _saveMutation(
       before,
       before.copyWith(
         items: [
-          for (final existing in before.items)
-            if (existing.id == item.id) updated else existing,
+          for (final current in before.items)
+            if (current.id == item.id) updated else current,
         ],
       ),
       OperationKind.update,
@@ -56,6 +62,9 @@ class PlannerService {
         .where((candidate) => candidate.id == itemId)
         .firstOrNull;
     if (item == null) throw StateError('No item exists with id $itemId.');
+    if (item.isReadOnly) {
+      throw StateError('Cannot complete read-only external item $itemId.');
+    }
     if (item.status == ItemStatus.completed) return before;
 
     final completed = item.copyWith(
