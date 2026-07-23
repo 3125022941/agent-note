@@ -46,7 +46,7 @@ void main() {
     final client = OpenAiResponsesClient(
       apiKeyProvider: () async => 'test-key',
       model: 'gpt-5.6-terra',
-      postJson: (_, __, ___) async => {
+      postJson: (_, _, _) async => {
         'output': [
           {
             'type': 'message',
@@ -72,7 +72,7 @@ void main() {
     final client = OpenAiResponsesClient(
       apiKeyProvider: () async => '  ',
       model: 'gpt-5.6-terra',
-      postJson: (_, __, ___) async {
+      postJson: (_, _, _) async {
         posted = true;
         return {'output_text': '{}'};
       },

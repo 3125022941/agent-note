@@ -16,16 +16,15 @@ class OpenAiResponsesClient implements ModelJsonClient {
     required this.apiKeyProvider,
     required this.model,
     Uri? endpoint,
-    JsonPost? postJson,
+    this.postJson,
     this.timeout = const Duration(seconds: 20),
-  }) : endpoint = endpoint ?? Uri.parse('https://api.openai.com/v1/responses'),
-       _postJson = postJson;
+  }) : endpoint = endpoint ?? Uri.parse('https://api.openai.com/v1/responses');
 
   final Future<String?> Function() apiKeyProvider;
   final String model;
   final Uri endpoint;
   final Duration timeout;
-  final JsonPost? _postJson;
+  final JsonPost? postJson;
 
   @override
   Future<String> completeJson({
@@ -58,7 +57,7 @@ class OpenAiResponsesClient implements ModelJsonClient {
       'Authorization': 'Bearer $key',
       'Content-Type': 'application/json',
     };
-    final json = await (_postJson ?? _defaultPostJson)(
+    final json = await (postJson ?? _defaultPostJson)(
       endpoint,
       headers,
       body,
