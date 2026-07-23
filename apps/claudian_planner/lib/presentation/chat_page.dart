@@ -48,6 +48,22 @@ class _ChatPageState extends State<ChatPage> {
                         child: Text('告诉我你的日程、待办或备忘。'),
                       ),
               ),
+              if (widget.controller.lastImportMessage != null)
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: Padding(
+                    padding: const EdgeInsets.only(bottom: 8),
+                    child: Text(widget.controller.lastImportMessage!),
+                  ),
+                ),
+              Align(
+                alignment: Alignment.centerLeft,
+                child: TextButton.icon(
+                  onPressed: widget.controller.importCalendar,
+                  icon: const Icon(Icons.calendar_month),
+                  label: const Text('导入日历'),
+                ),
+              ),
               Row(
                 children: [
                   Expanded(
