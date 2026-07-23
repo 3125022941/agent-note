@@ -95,10 +95,12 @@ class _ChatPageState extends State<ChatPage> {
 class _ConfirmationCard extends StatelessWidget {
   const _ConfirmationCard({
     required this.draft,
+    required this.isConfirming,
     required this.onConfirm,
     required this.onCancel,
   });
   final DraftReady draft;
+  final bool isConfirming;
   final Future<void> Function() onConfirm;
   final VoidCallback onCancel;
 
@@ -118,7 +120,10 @@ class _ConfirmationCard extends StatelessWidget {
             const SizedBox(height: 12),
             Row(
               children: [
-                FilledButton(onPressed: onConfirm, child: const Text('确认')),
+                FilledButton(
+                  onPressed: isConfirming ? null : onConfirm,
+                  child: Text(isConfirming ? '保存中...' : '确认'),
+                ),
                 const SizedBox(width: 8),
                 TextButton(onPressed: onCancel, child: const Text('取消')),
               ],

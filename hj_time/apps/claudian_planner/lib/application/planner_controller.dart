@@ -46,6 +46,15 @@ class PlannerController extends ChangeNotifier {
     try {
       _snapshot = await service.create(draft.item);
       pendingDraft = null;
+    } on StateError catch (error) {
+      if (!error.message.contains('already exists')) rethrow;
+      final snapshot = await service.snapshot();
+      final alreadyCreated = snapshot.items.any(
+        (item) => item.id == draft.item.id,
+      );
+      if (!alreadyCreated) rethrow;
+      _snapshot = snapshot;
+      pendingDraft = null;
     } finally {
       _isConfirmingDraft = false;
       notifyListeners();
