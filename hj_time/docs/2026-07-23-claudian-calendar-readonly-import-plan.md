@@ -25,59 +25,59 @@
 ## File Structure
 
 ```text
-apps/claudian_planner/lib/domain/item.dart
+hj_time/apps/claudian_planner/lib/domain/item.dart
   Add external-source metadata fields to PlannerItem serialization and copyWith.
 
-apps/claudian_planner/lib/domain/operation.dart
+hj_time/apps/claudian_planner/lib/domain/operation.dart
   Add `OperationKind.importCalendar` so calendar imports remain auditable and undoable.
 
-apps/claudian_planner/lib/calendar/calendar_event.dart
+hj_time/apps/claudian_planner/lib/calendar/calendar_event.dart
   Pure data model returned by calendar connectors.
 
-apps/claudian_planner/lib/calendar/calendar_connector.dart
+hj_time/apps/claudian_planner/lib/calendar/calendar_connector.dart
   CalendarConnector interface plus CalendarConnectorException.
 
-apps/claudian_planner/lib/calendar/calendar_import_service.dart
+hj_time/apps/claudian_planner/lib/calendar/calendar_import_service.dart
   Import orchestration: map external events to PlannerItem, upsert, mark external removals, return ImportSummary.
 
-apps/claudian_planner/lib/data/ics_calendar_connector.dart
+hj_time/apps/claudian_planner/lib/data/ics_calendar_connector.dart
   Verifiable local connector that reads a local .ics file and emits concrete CalendarEvent instances.
 
-apps/claudian_planner/lib/data/unavailable_calendar_connector.dart
+hj_time/apps/claudian_planner/lib/data/unavailable_calendar_connector.dart
   Safe default app connector that reports calendar import is unavailable on the current platform/configuration.
 
-apps/claudian_planner/lib/application/planner_service.dart
+hj_time/apps/claudian_planner/lib/application/planner_service.dart
   Enforce read-only write protection for update and complete.
 
-apps/claudian_planner/lib/application/planner_controller.dart
+hj_time/apps/claudian_planner/lib/application/planner_controller.dart
   Add calendar import action and last import message for UI.
 
-apps/claudian_planner/lib/application/cli_runner.dart
+hj_time/apps/claudian_planner/lib/application/cli_runner.dart
   Add `claudian calendar import --ics <path>` command.
 
-apps/claudian_planner/lib/data/planner_factory.dart
+hj_time/apps/claudian_planner/lib/data/planner_factory.dart
   Wire the default unavailable connector into PlannerController.
 
-apps/claudian_planner/lib/presentation/board_page.dart
+hj_time/apps/claudian_planner/lib/presentation/board_page.dart
   Display external/read-only badges and hide complete button for imported events.
 
-apps/claudian_planner/lib/presentation/chat_page.dart
+hj_time/apps/claudian_planner/lib/presentation/chat_page.dart
   Add a small import button/message area.
 
-apps/claudian_planner/test/domain/item_external_fields_test.dart
-apps/claudian_planner/test/calendar/calendar_import_service_test.dart
-apps/claudian_planner/test/data/ics_calendar_connector_test.dart
-apps/claudian_planner/test/application/planner_service_readonly_test.dart
-apps/claudian_planner/test/cli_calendar_import_test.dart
-apps/claudian_planner/test/presentation/board_external_event_test.dart
+hj_time/apps/claudian_planner/test/domain/item_external_fields_test.dart
+hj_time/apps/claudian_planner/test/calendar/calendar_import_service_test.dart
+hj_time/apps/claudian_planner/test/data/ics_calendar_connector_test.dart
+hj_time/apps/claudian_planner/test/application/planner_service_readonly_test.dart
+hj_time/apps/claudian_planner/test/cli_calendar_import_test.dart
+hj_time/apps/claudian_planner/test/presentation/board_external_event_test.dart
   Focused regression coverage for this feature.
 ```
 
 ## Task 1: Add external-source metadata to PlannerItem
 
 **Files:**
-- Modify: `apps/claudian_planner/lib/domain/item.dart`
-- Test: `apps/claudian_planner/test/domain/item_external_fields_test.dart`
+- Modify: `hj_time/apps/claudian_planner/lib/domain/item.dart`
+- Test: `hj_time/apps/claudian_planner/test/domain/item_external_fields_test.dart`
 
 **Interfaces:**
 - Consumes: existing `PlannerItem`, `ItemType`, `ItemStatus`.
@@ -85,7 +85,7 @@ apps/claudian_planner/test/presentation/board_external_event_test.dart
 
 - [ ] **Step 1: Write the failing serialization test**
 
-Create `apps/claudian_planner/test/domain/item_external_fields_test.dart`:
+Create `hj_time/apps/claudian_planner/test/domain/item_external_fields_test.dart`:
 
 ```dart
 import 'package:claudian_planner/domain/item.dart';
@@ -154,14 +154,14 @@ void main() {
 Run:
 
 ```bash
-cd apps/claudian_planner && flutter test test/domain/item_external_fields_test.dart
+cd hj_time/apps/claudian_planner && flutter test test/domain/item_external_fields_test.dart
 ```
 
 Expected: FAIL because the new constructor parameters and getter do not exist.
 
 - [ ] **Step 3: Extend PlannerItem**
 
-In `apps/claudian_planner/lib/domain/item.dart`, add these fields to the class:
+In `hj_time/apps/claudian_planner/lib/domain/item.dart`, add these fields to the class:
 
 ```dart
   final String? externalSourceId;
@@ -245,7 +245,7 @@ Extend `fromJson()`:
 Run:
 
 ```bash
-cd apps/claudian_planner && dart format lib/domain/item.dart test/domain/item_external_fields_test.dart && flutter test test/domain/item_external_fields_test.dart
+cd hj_time/apps/claudian_planner && dart format lib/domain/item.dart test/domain/item_external_fields_test.dart && flutter test test/domain/item_external_fields_test.dart
 ```
 
 Expected: PASS.
@@ -253,15 +253,15 @@ Expected: PASS.
 - [ ] **Step 5: Commit**
 
 ```bash
-git add apps/claudian_planner/lib/domain/item.dart apps/claudian_planner/test/domain/item_external_fields_test.dart
+git add hj_time/apps/claudian_planner/lib/domain/item.dart hj_time/apps/claudian_planner/test/domain/item_external_fields_test.dart
 git commit -m "feat: add planner item external metadata"
 ```
 
 ## Task 2: Enforce read-only protection in PlannerService
 
 **Files:**
-- Modify: `apps/claudian_planner/lib/application/planner_service.dart`
-- Test: `apps/claudian_planner/test/application/planner_service_readonly_test.dart`
+- Modify: `hj_time/apps/claudian_planner/lib/application/planner_service.dart`
+- Test: `hj_time/apps/claudian_planner/test/application/planner_service_readonly_test.dart`
 
 **Interfaces:**
 - Consumes: `PlannerItem.isReadOnly` from Task 1.
@@ -269,7 +269,7 @@ git commit -m "feat: add planner item external metadata"
 
 - [ ] **Step 1: Write failing read-only tests**
 
-Create `apps/claudian_planner/test/application/planner_service_readonly_test.dart`:
+Create `hj_time/apps/claudian_planner/test/application/planner_service_readonly_test.dart`:
 
 ```dart
 import 'package:claudian_planner/application/planner_service.dart';
@@ -362,14 +362,14 @@ class MemoryRepository implements PlannerRepository {
 - [ ] **Step 2: Run the test and verify it fails**
 
 ```bash
-cd apps/claudian_planner && flutter test test/application/planner_service_readonly_test.dart
+cd hj_time/apps/claudian_planner && flutter test test/application/planner_service_readonly_test.dart
 ```
 
 Expected: FAIL because update and complete currently mutate imported items.
 
 - [ ] **Step 3: Add persisted-item read-only checks**
 
-In `apps/claudian_planner/lib/application/planner_service.dart`, change `update()` to find the existing item first and reject read-only state:
+In `hj_time/apps/claudian_planner/lib/application/planner_service.dart`, change `update()` to find the existing item first and reject read-only state:
 
 ```dart
   Future<PlannerSnapshot> update(PlannerItem item) async {
@@ -408,7 +408,7 @@ Add this guard in `complete()` immediately after the missing-item check:
 - [ ] **Step 4: Run focused verification**
 
 ```bash
-cd apps/claudian_planner && dart format lib/application/planner_service.dart test/application/planner_service_readonly_test.dart && flutter test test/application/planner_service_readonly_test.dart test/application/planner_service_test.dart
+cd hj_time/apps/claudian_planner && dart format lib/application/planner_service.dart test/application/planner_service_readonly_test.dart && flutter test test/application/planner_service_readonly_test.dart test/application/planner_service_test.dart
 ```
 
 Expected: PASS.
@@ -416,18 +416,18 @@ Expected: PASS.
 - [ ] **Step 5: Commit**
 
 ```bash
-git add apps/claudian_planner/lib/application/planner_service.dart apps/claudian_planner/test/application/planner_service_readonly_test.dart
+git add hj_time/apps/claudian_planner/lib/application/planner_service.dart hj_time/apps/claudian_planner/test/application/planner_service_readonly_test.dart
 git commit -m "feat: protect readonly calendar imports"
 ```
 
 ## Task 3: Add CalendarConnector and CalendarImportService
 
 **Files:**
-- Create: `apps/claudian_planner/lib/calendar/calendar_event.dart`
-- Create: `apps/claudian_planner/lib/calendar/calendar_connector.dart`
-- Create: `apps/claudian_planner/lib/calendar/calendar_import_service.dart`
-- Modify: `apps/claudian_planner/lib/domain/operation.dart`
-- Test: `apps/claudian_planner/test/calendar/calendar_import_service_test.dart`
+- Create: `hj_time/apps/claudian_planner/lib/calendar/calendar_event.dart`
+- Create: `hj_time/apps/claudian_planner/lib/calendar/calendar_connector.dart`
+- Create: `hj_time/apps/claudian_planner/lib/calendar/calendar_import_service.dart`
+- Modify: `hj_time/apps/claudian_planner/lib/domain/operation.dart`
+- Test: `hj_time/apps/claudian_planner/test/calendar/calendar_import_service_test.dart`
 
 **Interfaces:**
 - Consumes: `PlannerRepository`, `PlannerSnapshot`, `PlannerItem` external fields.
@@ -440,7 +440,7 @@ git commit -m "feat: protect readonly calendar imports"
 
 - [ ] **Step 1: Write failing import service tests**
 
-Create `apps/claudian_planner/test/calendar/calendar_import_service_test.dart`:
+Create `hj_time/apps/claudian_planner/test/calendar/calendar_import_service_test.dart`:
 
 ```dart
 import 'package:claudian_planner/calendar/calendar_connector.dart';
@@ -633,14 +633,14 @@ class MemoryRepository implements PlannerRepository {
 - [ ] **Step 2: Run the test and verify it fails**
 
 ```bash
-cd apps/claudian_planner && flutter test test/calendar/calendar_import_service_test.dart
+cd hj_time/apps/claudian_planner && flutter test test/calendar/calendar_import_service_test.dart
 ```
 
 Expected: FAIL because the calendar files do not exist.
 
 - [ ] **Step 3: Implement calendar event and connector types**
 
-Create `apps/claudian_planner/lib/calendar/calendar_event.dart`:
+Create `hj_time/apps/claudian_planner/lib/calendar/calendar_event.dart`:
 
 ```dart
 class CalendarEvent {
@@ -660,7 +660,7 @@ class CalendarEvent {
 }
 ```
 
-Create `apps/claudian_planner/lib/calendar/calendar_connector.dart`:
+Create `hj_time/apps/claudian_planner/lib/calendar/calendar_connector.dart`:
 
 ```dart
 import 'calendar_event.dart';
@@ -685,13 +685,13 @@ class CalendarConnectorException implements Exception {
 
 - [ ] **Step 4: Implement import service**
 
-First update `apps/claudian_planner/lib/domain/operation.dart`:
+First update `hj_time/apps/claudian_planner/lib/domain/operation.dart`:
 
 ```dart
 enum OperationKind { create, update, complete, importCalendar }
 ```
 
-Then create `apps/claudian_planner/lib/calendar/calendar_import_service.dart`:
+Then create `hj_time/apps/claudian_planner/lib/calendar/calendar_import_service.dart`:
 
 ```dart
 import '../domain/item.dart';
@@ -855,7 +855,7 @@ class CalendarImportService {
 - [ ] **Step 5: Run focused verification**
 
 ```bash
-cd apps/claudian_planner && dart format lib/calendar test/calendar/calendar_import_service_test.dart && flutter test test/calendar/calendar_import_service_test.dart
+cd hj_time/apps/claudian_planner && dart format lib/calendar test/calendar/calendar_import_service_test.dart && flutter test test/calendar/calendar_import_service_test.dart
 ```
 
 Expected: PASS.
@@ -863,15 +863,15 @@ Expected: PASS.
 - [ ] **Step 6: Commit**
 
 ```bash
-git add apps/claudian_planner/lib/calendar apps/claudian_planner/lib/domain/operation.dart apps/claudian_planner/test/calendar/calendar_import_service_test.dart
+git add hj_time/apps/claudian_planner/lib/calendar hj_time/apps/claudian_planner/lib/domain/operation.dart hj_time/apps/claudian_planner/test/calendar/calendar_import_service_test.dart
 git commit -m "feat: import readonly calendar events"
 ```
 
 ## Task 4: Add a verifiable local ICS connector
 
 **Files:**
-- Create: `apps/claudian_planner/lib/data/ics_calendar_connector.dart`
-- Test: `apps/claudian_planner/test/data/ics_calendar_connector_test.dart`
+- Create: `hj_time/apps/claudian_planner/lib/data/ics_calendar_connector.dart`
+- Test: `hj_time/apps/claudian_planner/test/data/ics_calendar_connector_test.dart`
 
 **Interfaces:**
 - Consumes: `CalendarConnector`, `CalendarEvent`.
@@ -879,7 +879,7 @@ git commit -m "feat: import readonly calendar events"
 
 - [ ] **Step 1: Write failing ICS connector tests**
 
-Create `apps/claudian_planner/test/data/ics_calendar_connector_test.dart`:
+Create `hj_time/apps/claudian_planner/test/data/ics_calendar_connector_test.dart`:
 
 ```dart
 import 'dart:io';
@@ -953,14 +953,14 @@ END:VCALENDAR
 - [ ] **Step 2: Run the test and verify it fails**
 
 ```bash
-cd apps/claudian_planner && flutter test test/data/ics_calendar_connector_test.dart
+cd hj_time/apps/claudian_planner && flutter test test/data/ics_calendar_connector_test.dart
 ```
 
 Expected: FAIL because `IcsCalendarConnector` does not exist.
 
 - [ ] **Step 3: Implement minimal ICS parsing**
 
-Create `apps/claudian_planner/lib/data/ics_calendar_connector.dart`:
+Create `hj_time/apps/claudian_planner/lib/data/ics_calendar_connector.dart`:
 
 ```dart
 import 'dart:io';
@@ -1071,7 +1071,7 @@ class IcsCalendarConnector implements CalendarConnector {
 - [ ] **Step 4: Run focused verification**
 
 ```bash
-cd apps/claudian_planner && dart format lib/data/ics_calendar_connector.dart test/data/ics_calendar_connector_test.dart && flutter test test/data/ics_calendar_connector_test.dart
+cd hj_time/apps/claudian_planner && dart format lib/data/ics_calendar_connector.dart test/data/ics_calendar_connector_test.dart && flutter test test/data/ics_calendar_connector_test.dart
 ```
 
 Expected: PASS.
@@ -1079,18 +1079,18 @@ Expected: PASS.
 - [ ] **Step 5: Commit**
 
 ```bash
-git add apps/claudian_planner/lib/data/ics_calendar_connector.dart apps/claudian_planner/test/data/ics_calendar_connector_test.dart
+git add hj_time/apps/claudian_planner/lib/data/ics_calendar_connector.dart hj_time/apps/claudian_planner/test/data/ics_calendar_connector_test.dart
 git commit -m "feat: read local ics calendar events"
 ```
 
 ## Task 5: Wire calendar import into controller and CLI
 
 **Files:**
-- Create: `apps/claudian_planner/lib/data/unavailable_calendar_connector.dart`
-- Modify: `apps/claudian_planner/lib/application/planner_controller.dart`
-- Modify: `apps/claudian_planner/lib/application/cli_runner.dart`
-- Modify: `apps/claudian_planner/lib/data/planner_factory.dart`
-- Test: `apps/claudian_planner/test/cli_calendar_import_test.dart`
+- Create: `hj_time/apps/claudian_planner/lib/data/unavailable_calendar_connector.dart`
+- Modify: `hj_time/apps/claudian_planner/lib/application/planner_controller.dart`
+- Modify: `hj_time/apps/claudian_planner/lib/application/cli_runner.dart`
+- Modify: `hj_time/apps/claudian_planner/lib/data/planner_factory.dart`
+- Test: `hj_time/apps/claudian_planner/test/cli_calendar_import_test.dart`
 
 **Interfaces:**
 - Consumes: `CalendarImportService`, `IcsCalendarConnector`.
@@ -1101,7 +1101,7 @@ git commit -m "feat: read local ics calendar events"
 
 - [ ] **Step 1: Write failing CLI import test**
 
-Create `apps/claudian_planner/test/cli_calendar_import_test.dart`:
+Create `hj_time/apps/claudian_planner/test/cli_calendar_import_test.dart`:
 
 ```dart
 import 'dart:io';
@@ -1169,14 +1169,14 @@ class MemoryRepository implements PlannerRepository {
 - [ ] **Step 2: Run the test and verify it fails**
 
 ```bash
-cd apps/claudian_planner && flutter test test/cli_calendar_import_test.dart
+cd hj_time/apps/claudian_planner && flutter test test/cli_calendar_import_test.dart
 ```
 
 Expected: FAIL because the CLI command is not implemented.
 
 - [ ] **Step 3: Add unavailable app connector**
 
-Create `apps/claudian_planner/lib/data/unavailable_calendar_connector.dart`:
+Create `hj_time/apps/claudian_planner/lib/data/unavailable_calendar_connector.dart`:
 
 ```dart
 import '../calendar/calendar_connector.dart';
@@ -1204,7 +1204,7 @@ class UnavailableCalendarConnector implements CalendarConnector {
 
 - [ ] **Step 4: Extend PlannerController**
 
-Modify constructor in `apps/claudian_planner/lib/application/planner_controller.dart` to accept an optional import service:
+Modify constructor in `hj_time/apps/claudian_planner/lib/application/planner_controller.dart` to accept an optional import service:
 
 ```dart
 import '../calendar/calendar_import_service.dart';
@@ -1250,7 +1250,7 @@ Add method:
 
 - [ ] **Step 5: Extend CLI**
 
-In `apps/claudian_planner/lib/application/cli_runner.dart`, add imports:
+In `hj_time/apps/claudian_planner/lib/application/cli_runner.dart`, add imports:
 
 ```dart
 import 'dart:io';
@@ -1299,7 +1299,7 @@ Add a `calendar` case before `default`:
 
 - [ ] **Step 6: Wire default app importer**
 
-In `apps/claudian_planner/lib/data/planner_factory.dart`, import:
+In `hj_time/apps/claudian_planner/lib/data/planner_factory.dart`, import:
 
 ```dart
 import '../calendar/calendar_import_service.dart';
@@ -1321,7 +1321,7 @@ calendarImportService: CalendarImportService(
 - [ ] **Step 7: Run focused verification**
 
 ```bash
-cd apps/claudian_planner && dart format lib/application lib/data test/cli_calendar_import_test.dart && flutter test test/cli_calendar_import_test.dart test/application/planner_controller_test.dart test/cli_test.dart
+cd hj_time/apps/claudian_planner && dart format lib/application lib/data test/cli_calendar_import_test.dart && flutter test test/cli_calendar_import_test.dart test/application/planner_controller_test.dart test/cli_test.dart
 ```
 
 Expected: PASS.
@@ -1329,16 +1329,16 @@ Expected: PASS.
 - [ ] **Step 8: Commit**
 
 ```bash
-git add apps/claudian_planner/lib/application/planner_controller.dart apps/claudian_planner/lib/application/cli_runner.dart apps/claudian_planner/lib/data/planner_factory.dart apps/claudian_planner/lib/data/unavailable_calendar_connector.dart apps/claudian_planner/test/cli_calendar_import_test.dart
+git add hj_time/apps/claudian_planner/lib/application/planner_controller.dart hj_time/apps/claudian_planner/lib/application/cli_runner.dart hj_time/apps/claudian_planner/lib/data/planner_factory.dart hj_time/apps/claudian_planner/lib/data/unavailable_calendar_connector.dart hj_time/apps/claudian_planner/test/cli_calendar_import_test.dart
 git commit -m "feat: wire calendar import actions"
 ```
 
 ## Task 6: Show imported events safely in board and chat UI
 
 **Files:**
-- Modify: `apps/claudian_planner/lib/presentation/board_page.dart`
-- Modify: `apps/claudian_planner/lib/presentation/chat_page.dart`
-- Test: `apps/claudian_planner/test/presentation/board_external_event_test.dart`
+- Modify: `hj_time/apps/claudian_planner/lib/presentation/board_page.dart`
+- Modify: `hj_time/apps/claudian_planner/lib/presentation/chat_page.dart`
+- Test: `hj_time/apps/claudian_planner/test/presentation/board_external_event_test.dart`
 
 **Interfaces:**
 - Consumes: `PlannerItem.isReadOnly`, `externalSourceId`, `externalRemovedAt`, `PlannerController.importCalendar()`, `PlannerController.lastImportMessage`.
@@ -1346,7 +1346,7 @@ git commit -m "feat: wire calendar import actions"
 
 - [ ] **Step 1: Write failing board widget test**
 
-Create `apps/claudian_planner/test/presentation/board_external_event_test.dart`:
+Create `hj_time/apps/claudian_planner/test/presentation/board_external_event_test.dart`:
 
 ```dart
 import 'package:claudian_planner/application/draft_parser.dart';
@@ -1420,14 +1420,14 @@ class MemoryRepository implements PlannerRepository {
 - [ ] **Step 2: Run the test and verify it fails**
 
 ```bash
-cd apps/claudian_planner && flutter test test/presentation/board_external_event_test.dart
+cd hj_time/apps/claudian_planner && flutter test test/presentation/board_external_event_test.dart
 ```
 
 Expected: FAIL because badges are not displayed and completion button is still shown.
 
 - [ ] **Step 3: Update board item rendering**
 
-In `apps/claudian_planner/lib/presentation/board_page.dart`, replace the `ListTile` inside `_section()` with:
+In `hj_time/apps/claudian_planner/lib/presentation/board_page.dart`, replace the `ListTile` inside `_section()` with:
 
 ```dart
         ListTile(
@@ -1455,7 +1455,7 @@ In `apps/claudian_planner/lib/presentation/board_page.dart`, replace the `ListTi
 
 - [ ] **Step 4: Add chat import button and message**
 
-In `apps/claudian_planner/lib/presentation/chat_page.dart`, add this widget above the text input `Row`:
+In `hj_time/apps/claudian_planner/lib/presentation/chat_page.dart`, add this widget above the text input `Row`:
 
 ```dart
               if (widget.controller.lastImportMessage != null)
@@ -1481,7 +1481,7 @@ Place it after `Expanded(...)` and before the existing message input row.
 - [ ] **Step 5: Run focused verification**
 
 ```bash
-cd apps/claudian_planner && dart format lib/presentation test/presentation/board_external_event_test.dart && flutter test test/presentation/board_external_event_test.dart test/presentation/chat_page_test.dart test/smoke_test.dart
+cd hj_time/apps/claudian_planner && dart format lib/presentation test/presentation/board_external_event_test.dart && flutter test test/presentation/board_external_event_test.dart test/presentation/chat_page_test.dart test/smoke_test.dart
 ```
 
 Expected: PASS.
@@ -1489,7 +1489,7 @@ Expected: PASS.
 - [ ] **Step 6: Commit**
 
 ```bash
-git add apps/claudian_planner/lib/presentation/board_page.dart apps/claudian_planner/lib/presentation/chat_page.dart apps/claudian_planner/test/presentation/board_external_event_test.dart
+git add hj_time/apps/claudian_planner/lib/presentation/board_page.dart hj_time/apps/claudian_planner/lib/presentation/chat_page.dart hj_time/apps/claudian_planner/test/presentation/board_external_event_test.dart
 git commit -m "feat: show readonly calendar imports"
 ```
 
@@ -1506,7 +1506,7 @@ git commit -m "feat: show readonly calendar imports"
 - [ ] **Step 1: Run full tests**
 
 ```bash
-cd apps/claudian_planner && flutter test
+cd hj_time/apps/claudian_planner && flutter test
 ```
 
 Expected: all tests PASS.
@@ -1514,7 +1514,7 @@ Expected: all tests PASS.
 - [ ] **Step 2: Run static analysis**
 
 ```bash
-cd apps/claudian_planner && dart analyze
+cd hj_time/apps/claudian_planner && dart analyze
 ```
 
 Expected: `No issues found!`
@@ -1522,7 +1522,7 @@ Expected: `No issues found!`
 - [ ] **Step 3: Build Linux bundle using the known working CMake prefix**
 
 ```bash
-cd apps/claudian_planner
+cd hj_time/apps/claudian_planner
 build_dir="$PWD/build/linux/x64/debug"
 cmake -S linux -B "$build_dir" -DCMAKE_BUILD_TYPE=Debug -DCMAKE_INSTALL_PREFIX="$build_dir/bundle"
 cmake --build "$build_dir"
