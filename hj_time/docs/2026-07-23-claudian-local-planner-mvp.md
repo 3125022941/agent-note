@@ -4,7 +4,7 @@
 
 **Goal:** Build an offline-first Flutter application and reusable Claudian CLI core that lets one person confirm, manage, complete, undo, and view calendar events, tasks, and memos, with positive farm growth on completion.
 
-**Architecture:** Create one Flutter workspace at `apps/claudian_planner`. A pure-Dart domain and use-case layer owns every mutation and is used by both Flutter UI and `bin/claudian.dart`; an encrypted JSON repository is the sole local persistence boundary. The first delivery is intentionally local-only: calendar sync and cloud sync remain separate integration releases because they introduce independent permission and conflict-resolution systems.
+**Architecture:** Create one Flutter workspace at `hj_time/apps/claudian_planner`. A pure-Dart domain and use-case layer owns every mutation and is used by both Flutter UI and `bin/claudian.dart`; an encrypted JSON repository is the sole local persistence boundary. The first delivery is intentionally local-only: calendar sync and cloud sync remain separate integration releases because they introduce independent permission and conflict-resolution systems.
 
 **Tech Stack:** Flutter/Dart, `provider`, `go_router`, `cryptography`, `flutter_secure_storage`, `path_provider`, `flutter_local_notifications`, `intl`, Dart `test`, Flutter `flutter_test`.
 
@@ -23,7 +23,7 @@
 ## File Structure
 
 ```text
-apps/claudian_planner/
+hj_time/apps/claudian_planner/
   pubspec.yaml                         Flutter dependencies and executable declaration
   lib/main.dart                         App bootstrap, DI and notification initialization
   lib/domain/item.dart                  Immutable planner item model and serialization
@@ -50,9 +50,9 @@ apps/claudian_planner/
 ## Task 1: Create the Flutter workspace and enforce supported targets
 
 **Files:**
-- Create: `apps/claudian_planner/` using `flutter create`
-- Modify: `apps/claudian_planner/pubspec.yaml`
-- Create: `apps/claudian_planner/test/smoke_test.dart`
+- Create: `hj_time/apps/claudian_planner/` using `flutter create`
+- Modify: `hj_time/apps/claudian_planner/pubspec.yaml`
+- Create: `hj_time/apps/claudian_planner/test/smoke_test.dart`
 
 **Interfaces:**
 - Produces the application root used by all later tasks.
@@ -73,7 +73,7 @@ void main() {
 
 - [ ] **Step 2: Run the test and verify it fails**
 
-Run: `cd apps/claudian_planner && flutter test test/smoke_test.dart`
+Run: `cd hj_time/apps/claudian_planner && flutter test test/smoke_test.dart`
 
 Expected: FAIL because the application has not been created.
 
@@ -83,8 +83,8 @@ Run:
 
 ```bash
 mkdir -p apps
-flutter create --platforms=android,ios,windows,macos,linux --org com.claudian apps/claudian_planner
-cd apps/claudian_planner
+flutter create --platforms=android,ios,windows,macos,linux --org com.claudian hj_time/apps/claudian_planner
+cd hj_time/apps/claudian_planner
 flutter pub add provider go_router cryptography flutter_secure_storage path_provider flutter_local_notifications intl
 ```
 
@@ -107,25 +107,25 @@ class ClaudianPlannerApp extends StatelessWidget {
 
 - [ ] **Step 4: Run formatting, analysis and the smoke test**
 
-Run: `cd apps/claudian_planner && dart format lib test && flutter analyze && flutter test test/smoke_test.dart`
+Run: `cd hj_time/apps/claudian_planner && dart format lib test && flutter analyze && flutter test test/smoke_test.dart`
 
 Expected: analysis succeeds and the smoke test passes.
 
 - [ ] **Step 5: Commit**
 
 ```bash
-git add apps/claudian_planner
+git add hj_time/apps/claudian_planner
 git commit -m "feat: scaffold Claudian planner app"
 ```
 
 ## Task 2: Define planner, farm, operation and repository contracts
 
 **Files:**
-- Create: `apps/claudian_planner/lib/domain/item.dart`
-- Create: `apps/claudian_planner/lib/domain/farm.dart`
-- Create: `apps/claudian_planner/lib/domain/operation.dart`
-- Create: `apps/claudian_planner/lib/domain/planner_repository.dart`
-- Test: `apps/claudian_planner/test/domain/farm_test.dart`
+- Create: `hj_time/apps/claudian_planner/lib/domain/item.dart`
+- Create: `hj_time/apps/claudian_planner/lib/domain/farm.dart`
+- Create: `hj_time/apps/claudian_planner/lib/domain/operation.dart`
+- Create: `hj_time/apps/claudian_planner/lib/domain/planner_repository.dart`
+- Test: `hj_time/apps/claudian_planner/test/domain/farm_test.dart`
 
 **Interfaces:**
 - Produces `PlannerItem`, `ItemType`, `ItemStatus`, `FarmState`, `FarmState.rewardForCompletion`, `OperationRecord`, and `PlannerRepository`.
@@ -153,7 +153,7 @@ void main() {
 
 - [ ] **Step 2: Run the test and verify it fails**
 
-Run: `cd apps/claudian_planner && flutter test test/domain/farm_test.dart`
+Run: `cd hj_time/apps/claudian_planner && flutter test test/domain/farm_test.dart`
 
 Expected: FAIL because `farm.dart` does not exist.
 
@@ -181,22 +181,22 @@ Define `PlannerItem` with `id`, `type`, `title`, `scheduledAt`, `duration`, `tim
 
 - [ ] **Step 4: Run the focused test**
 
-Run: `cd apps/claudian_planner && flutter test test/domain/farm_test.dart`
+Run: `cd hj_time/apps/claudian_planner && flutter test test/domain/farm_test.dart`
 
 Expected: PASS.
 
 - [ ] **Step 5: Commit**
 
 ```bash
-git add apps/claudian_planner/lib/domain apps/claudian_planner/test/domain/farm_test.dart
+git add hj_time/apps/claudian_planner/lib/domain hj_time/apps/claudian_planner/test/domain/farm_test.dart
 git commit -m "feat: add planner domain contracts"
 ```
 
 ## Task 3: Implement encrypted local persistence
 
 **Files:**
-- Create: `apps/claudian_planner/lib/data/encrypted_file_repository.dart`
-- Test: `apps/claudian_planner/test/data/encrypted_file_repository_test.dart`
+- Create: `hj_time/apps/claudian_planner/lib/data/encrypted_file_repository.dart`
+- Test: `hj_time/apps/claudian_planner/test/data/encrypted_file_repository_test.dart`
 
 **Interfaces:**
 - Consumes `PlannerRepository` and `PlannerSnapshot`.
@@ -216,7 +216,7 @@ test('round-trips a snapshot without plaintext in the file', () async {
 
 - [ ] **Step 2: Run it and verify it fails**
 
-Run: `cd apps/claudian_planner && flutter test test/data/encrypted_file_repository_test.dart`
+Run: `cd hj_time/apps/claudian_planner && flutter test test/data/encrypted_file_repository_test.dart`
 
 Expected: FAIL because `EncryptedFileRepository` is undefined.
 
@@ -226,22 +226,22 @@ Use `AesGcm.with256bits()` from `cryptography`. Serialize `PlannerSnapshot` to U
 
 - [ ] **Step 4: Run tests and static analysis**
 
-Run: `cd apps/claudian_planner && flutter test test/data/encrypted_file_repository_test.dart && flutter analyze`
+Run: `cd hj_time/apps/claudian_planner && flutter test test/data/encrypted_file_repository_test.dart && flutter analyze`
 
 Expected: both commands succeed.
 
 - [ ] **Step 5: Commit**
 
 ```bash
-git add apps/claudian_planner/lib/data apps/claudian_planner/test/data
+git add hj_time/apps/claudian_planner/lib/data hj_time/apps/claudian_planner/test/data
 git commit -m "feat: persist planner data in encrypted local storage"
 ```
 
 ## Task 4: Add transactional planner operations and undo
 
 **Files:**
-- Create: `apps/claudian_planner/lib/application/planner_service.dart`
-- Test: `apps/claudian_planner/test/application/planner_service_test.dart`
+- Create: `hj_time/apps/claudian_planner/lib/application/planner_service.dart`
+- Test: `hj_time/apps/claudian_planner/test/application/planner_service_test.dart`
 
 **Interfaces:**
 - Consumes `PlannerRepository`, `PlannerItem`, `FarmState`, and `OperationRecord`.
@@ -269,7 +269,7 @@ test('undo restores both the item and farm state', () async {
 
 - [ ] **Step 2: Run the tests and verify they fail**
 
-Run: `cd apps/claudian_planner && flutter test test/application/planner_service_test.dart`
+Run: `cd hj_time/apps/claudian_planner && flutter test test/application/planner_service_test.dart`
 
 Expected: FAIL because `PlannerService` is undefined.
 
@@ -279,23 +279,23 @@ Expected: FAIL because `PlannerService` is undefined.
 
 - [ ] **Step 4: Run the focused suite**
 
-Run: `cd apps/claudian_planner && flutter test test/application/planner_service_test.dart`
+Run: `cd hj_time/apps/claudian_planner && flutter test test/application/planner_service_test.dart`
 
 Expected: PASS.
 
 - [ ] **Step 5: Commit**
 
 ```bash
-git add apps/claudian_planner/lib/application/planner_service.dart apps/claudian_planner/test/application/planner_service_test.dart
+git add hj_time/apps/claudian_planner/lib/application/planner_service.dart hj_time/apps/claudian_planner/test/application/planner_service_test.dart
 git commit -m "feat: add planner mutations and undo"
 ```
 
 ## Task 5: Parse deterministic first-release chat drafts and require confirmation
 
 **Files:**
-- Create: `apps/claudian_planner/lib/application/draft_parser.dart`
-- Create: `apps/claudian_planner/lib/application/planner_controller.dart`
-- Test: `apps/claudian_planner/test/application/draft_parser_test.dart`
+- Create: `hj_time/apps/claudian_planner/lib/application/draft_parser.dart`
+- Create: `hj_time/apps/claudian_planner/lib/application/planner_controller.dart`
+- Test: `hj_time/apps/claudian_planner/test/application/draft_parser_test.dart`
 
 **Interfaces:**
 - Produces `DraftParser.parse(String message, DateTime now, String timezone): DraftParseResult` and `PlannerController.submitMessage(String)`, `confirmDraft()`, `cancelDraft()`.
@@ -319,7 +319,7 @@ test('asks instead of guessing when time is absent', () {
 
 - [ ] **Step 2: Run parser tests and verify they fail**
 
-Run: `cd apps/claudian_planner && flutter test test/application/draft_parser_test.dart`
+Run: `cd hj_time/apps/claudian_planner && flutter test test/application/draft_parser_test.dart`
 
 Expected: FAIL because `DraftParser` is undefined.
 
@@ -329,26 +329,26 @@ Support only these patterns in this release: `明天/明晚 HH 点`, `YYYY-MM-DD
 
 - [ ] **Step 4: Run the focused tests**
 
-Run: `cd apps/claudian_planner && flutter test test/application/draft_parser_test.dart`
+Run: `cd hj_time/apps/claudian_planner && flutter test test/application/draft_parser_test.dart`
 
 Expected: PASS.
 
 - [ ] **Step 5: Commit**
 
 ```bash
-git add apps/claudian_planner/lib/application apps/claudian_planner/test/application/draft_parser_test.dart
+git add hj_time/apps/claudian_planner/lib/application hj_time/apps/claudian_planner/test/application/draft_parser_test.dart
 git commit -m "feat: add confirmed conversation drafts"
 ```
 
 ## Task 6: Build the board, chat confirmation and farm views
 
 **Files:**
-- Modify: `apps/claudian_planner/lib/main.dart`
-- Create: `apps/claudian_planner/lib/presentation/app_router.dart`
-- Create: `apps/claudian_planner/lib/presentation/board_page.dart`
-- Create: `apps/claudian_planner/lib/presentation/chat_page.dart`
-- Create: `apps/claudian_planner/lib/presentation/farm_page.dart`
-- Test: `apps/claudian_planner/test/presentation/chat_page_test.dart`
+- Modify: `hj_time/apps/claudian_planner/lib/main.dart`
+- Create: `hj_time/apps/claudian_planner/lib/presentation/app_router.dart`
+- Create: `hj_time/apps/claudian_planner/lib/presentation/board_page.dart`
+- Create: `hj_time/apps/claudian_planner/lib/presentation/chat_page.dart`
+- Create: `hj_time/apps/claudian_planner/lib/presentation/farm_page.dart`
+- Test: `hj_time/apps/claudian_planner/test/presentation/chat_page_test.dart`
 
 **Interfaces:**
 - Consumes `PlannerController` via `ChangeNotifierProvider` and the service interfaces from Tasks 4–5.
@@ -372,7 +372,7 @@ testWidgets('sending a message displays a confirmation card before creating an i
 
 - [ ] **Step 2: Run it and verify it fails**
 
-Run: `cd apps/claudian_planner && flutter test test/presentation/chat_page_test.dart`
+Run: `cd hj_time/apps/claudian_planner && flutter test test/presentation/chat_page_test.dart`
 
 Expected: FAIL because the chat page has not been implemented.
 
@@ -385,7 +385,7 @@ Use `go_router` with a bottom navigation destination for Board, Chat and Farm. T
 Run:
 
 ```bash
-cd apps/claudian_planner
+cd hj_time/apps/claudian_planner
 flutter test test/presentation/chat_page_test.dart
 flutter analyze
 flutter run -d linux
@@ -396,16 +396,16 @@ Expected: tests and analysis pass; the desktop app opens with Board, Chat and Fa
 - [ ] **Step 5: Commit**
 
 ```bash
-git add apps/claudian_planner/lib/main.dart apps/claudian_planner/lib/presentation apps/claudian_planner/test/presentation
+git add hj_time/apps/claudian_planner/lib/main.dart hj_time/apps/claudian_planner/lib/presentation hj_time/apps/claudian_planner/test/presentation
 git commit -m "feat: add planner board chat and farm UI"
 ```
 
 ## Task 7: Expose the same core through Claudian CLI
 
 **Files:**
-- Create: `apps/claudian_planner/bin/claudian.dart`
-- Modify: `apps/claudian_planner/pubspec.yaml`
-- Create: `apps/claudian_planner/test/cli_test.dart`
+- Create: `hj_time/apps/claudian_planner/bin/claudian.dart`
+- Modify: `hj_time/apps/claudian_planner/pubspec.yaml`
+- Create: `hj_time/apps/claudian_planner/test/cli_test.dart`
 
 **Interfaces:**
 - Consumes `DraftParser`, `PlannerService`, and encrypted repository bootstrap.
@@ -425,7 +425,7 @@ test('add prints a draft and does not persist until --confirm is present', () as
 
 - [ ] **Step 2: Run it and verify it fails**
 
-Run: `cd apps/claudian_planner && flutter test test/cli_test.dart`
+Run: `cd hj_time/apps/claudian_planner && flutter test test/cli_test.dart`
 
 Expected: FAIL because `runCli` and the CLI executable do not exist.
 
@@ -438,7 +438,7 @@ Add `executables: { claudian: claudian }` to `pubspec.yaml`. `add` calls `DraftP
 Run:
 
 ```bash
-cd apps/claudian_planner
+cd hj_time/apps/claudian_planner
 flutter test test/cli_test.dart
  dart run claudian:claudian
 ```
@@ -448,16 +448,16 @@ Expected: tests pass; the command prints usage and exits with code 2.
 - [ ] **Step 5: Commit**
 
 ```bash
-git add apps/claudian_planner/bin apps/claudian_planner/pubspec.yaml apps/claudian_planner/test/cli_test.dart
+git add hj_time/apps/claudian_planner/bin hj_time/apps/claudian_planner/pubspec.yaml hj_time/apps/claudian_planner/test/cli_test.dart
 git commit -m "feat: expose planner core through Claudian CLI"
 ```
 
 ## Task 8: Add local notifications and an end-to-end regression test
 
 **Files:**
-- Create: `apps/claudian_planner/lib/application/notification_scheduler.dart`
-- Modify: `apps/claudian_planner/lib/main.dart`
-- Test: `apps/claudian_planner/integration_test/planner_flow_test.dart`
+- Create: `hj_time/apps/claudian_planner/lib/application/notification_scheduler.dart`
+- Modify: `hj_time/apps/claudian_planner/lib/main.dart`
+- Test: `hj_time/apps/claudian_planner/integration_test/planner_flow_test.dart`
 
 **Interfaces:**
 - Consumes confirmed `PlannerItem` values.
@@ -481,7 +481,7 @@ testWidgets('create, confirm, complete and undo preserves planner consistency', 
 
 - [ ] **Step 2: Run the integration test and verify it fails**
 
-Run: `cd apps/claudian_planner && flutter test integration_test/planner_flow_test.dart`
+Run: `cd hj_time/apps/claudian_planner && flutter test integration_test/planner_flow_test.dart`
 
 Expected: FAIL because no notification scheduler and end-to-end harness exist.
 
@@ -494,7 +494,7 @@ Initialize `FlutterLocalNotificationsPlugin` in `main.dart` after permission han
 Run:
 
 ```bash
-cd apps/claudian_planner
+cd hj_time/apps/claudian_planner
 flutter test
 flutter analyze
 flutter build linux --debug
@@ -505,7 +505,7 @@ Expected: all tests and analysis pass; Linux debug build completes.
 - [ ] **Step 5: Commit**
 
 ```bash
-git add apps/claudian_planner/lib/application/notification_scheduler.dart apps/claudian_planner/lib/main.dart apps/claudian_planner/integration_test
+git add hj_time/apps/claudian_planner/lib/application/notification_scheduler.dart hj_time/apps/claudian_planner/lib/main.dart hj_time/apps/claudian_planner/integration_test
 git commit -m "feat: add local reminders and planner flow coverage"
 ```
 
