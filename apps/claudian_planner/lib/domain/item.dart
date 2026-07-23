@@ -16,6 +16,11 @@ class PlannerItem {
   final DateTime createdAt;
   final DateTime updatedAt;
   final String? sourceConversationId;
+  final String? externalSourceId;
+  final String? externalEventId;
+  final bool isReadOnly;
+  final DateTime? lastImportedAt;
+  final DateTime? externalRemovedAt;
 
   const PlannerItem({
     required this.id,
@@ -31,7 +36,16 @@ class PlannerItem {
     required this.createdAt,
     required this.updatedAt,
     required this.sourceConversationId,
+    this.externalSourceId,
+    this.externalEventId,
+    this.isReadOnly = false,
+    this.lastImportedAt,
+    this.externalRemovedAt,
   });
+
+  String? get externalKey => externalSourceId == null || externalEventId == null
+      ? null
+      : '$externalSourceId:$externalEventId';
 
   PlannerItem copyWith({
     ItemType? type,
@@ -51,6 +65,15 @@ class PlannerItem {
     DateTime? updatedAt,
     String? sourceConversationId,
     bool clearSourceConversationId = false,
+    String? externalSourceId,
+    bool clearExternalSourceId = false,
+    String? externalEventId,
+    bool clearExternalEventId = false,
+    bool? isReadOnly,
+    DateTime? lastImportedAt,
+    bool clearLastImportedAt = false,
+    DateTime? externalRemovedAt,
+    bool clearExternalRemovedAt = false,
   }) => PlannerItem(
     id: id,
     type: type ?? this.type,
@@ -67,6 +90,19 @@ class PlannerItem {
     sourceConversationId: clearSourceConversationId
         ? null
         : sourceConversationId ?? this.sourceConversationId,
+    externalSourceId: clearExternalSourceId
+        ? null
+        : externalSourceId ?? this.externalSourceId,
+    externalEventId: clearExternalEventId
+        ? null
+        : externalEventId ?? this.externalEventId,
+    isReadOnly: isReadOnly ?? this.isReadOnly,
+    lastImportedAt: clearLastImportedAt
+        ? null
+        : lastImportedAt ?? this.lastImportedAt,
+    externalRemovedAt: clearExternalRemovedAt
+        ? null
+        : externalRemovedAt ?? this.externalRemovedAt,
   );
 
   Map<String, dynamic> toJson() => {
@@ -83,6 +119,11 @@ class PlannerItem {
     'createdAt': createdAt.toIso8601String(),
     'updatedAt': updatedAt.toIso8601String(),
     'sourceConversationId': sourceConversationId,
+    'externalSourceId': externalSourceId,
+    'externalEventId': externalEventId,
+    'isReadOnly': isReadOnly,
+    'lastImportedAt': lastImportedAt?.toIso8601String(),
+    'externalRemovedAt': externalRemovedAt?.toIso8601String(),
   };
 
   factory PlannerItem.fromJson(Map<String, dynamic> json) => PlannerItem(
@@ -101,6 +142,11 @@ class PlannerItem {
     createdAt: DateTime.parse(json['createdAt'] as String),
     updatedAt: DateTime.parse(json['updatedAt'] as String),
     sourceConversationId: json['sourceConversationId'] as String?,
+    externalSourceId: json['externalSourceId'] as String?,
+    externalEventId: json['externalEventId'] as String?,
+    isReadOnly: json['isReadOnly'] as bool? ?? false,
+    lastImportedAt: _date(json['lastImportedAt']),
+    externalRemovedAt: _date(json['externalRemovedAt']),
   );
 
   static DateTime? _date(Object? value) =>
