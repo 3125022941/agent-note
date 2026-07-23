@@ -1,4 +1,4 @@
-enum OperationKind { create, update, complete }
+enum OperationKind { create, update, complete, importCalendar }
 
 class OperationRecord {
   final String id;
