@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'application/planner_controller.dart';
 import 'data/planner_factory.dart';
 import 'presentation/planner_shell.dart';
+import 'presentation/theme.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -17,7 +18,7 @@ class ClaudianPlannerApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) => MaterialApp(
     title: 'Claudian Planner',
-    theme: ThemeData(colorSchemeSeed: Colors.green, useMaterial3: true),
+    theme: buildClaudianTheme(),
     home: controller == null
         ? const Scaffold(body: Center(child: Text('Today')))
         : PlannerShell(controller: controller!),
