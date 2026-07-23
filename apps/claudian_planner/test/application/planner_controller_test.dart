@@ -1,0 +1,39 @@
+import 'package:claudian_planner/application/draft_parser.dart';
+import 'package:claudian_planner/application/planner_controller.dart';
+import 'package:claudian_planner/application/planner_service.dart';
+import 'package:claudian_planner/domain/planner_repository.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+void main() {
+  test('does not persist a parsed draft until it is confirmed', () async {
+    final repository = _MemoryRepository();
+    final controller = PlannerController(
+      service: PlannerService(
+        repository: repository,
+        now: () => DateTime(2026, 7, 23, 9),
+        nextOperationId: () => 'op-1',
+      ),
+      parser: DraftParser(),
+      now: () => DateTime(2026, 7, 23, 9),
+      timeZone: () => 'Asia/Shanghai',
+    );
+
+    await controller.submitMessage('明晚 8 点健身');
+    expect(controller.pendingDraft, isA<DraftReady>());
+    expect((await repository.load()).items, isEmpty);
+
+    await controller.confirmDraft();
+    expect((await repository.load()).items, hasLength(1));
+    expect(controller.pendingDraft, isNull);
+  });
+}
+
+class _MemoryRepository implements PlannerRepository {
+  PlannerSnapshot _value = PlannerSnapshot.empty();
+  @override
+  Future<void> clear() async => _value = PlannerSnapshot.empty();
+  @override
+  Future<PlannerSnapshot> load() async => _value;
+  @override
+  Future<void> save(PlannerSnapshot snapshot) async => _value = snapshot;
+}
