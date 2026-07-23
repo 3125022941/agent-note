@@ -22,6 +22,8 @@ class PlannerController extends ChangeNotifier {
 
   DraftParseResult? pendingDraft;
   String? lastImportMessage;
+  bool _isConfirmingDraft = false;
+  bool get isConfirmingDraft => _isConfirmingDraft;
   PlannerSnapshot _snapshot = PlannerSnapshot.empty();
   PlannerSnapshot get snapshot => _snapshot;
 
@@ -36,11 +38,18 @@ class PlannerController extends ChangeNotifier {
   }
 
   Future<void> confirmDraft() async {
+    if (_isConfirmingDraft) return;
     final draft = pendingDraft;
     if (draft is! DraftReady) return;
-    _snapshot = await service.create(draft.item);
-    pendingDraft = null;
+    _isConfirmingDraft = true;
     notifyListeners();
+    try {
+      _snapshot = await service.create(draft.item);
+      pendingDraft = null;
+    } finally {
+      _isConfirmingDraft = false;
+      notifyListeners();
+    }
   }
 
   void cancelDraft() {
