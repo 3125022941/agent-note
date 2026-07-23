@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 
+import '../calendar/calendar_import_service.dart';
 import '../domain/planner_repository.dart';
 import 'draft_parser.dart';
 import 'planner_service.dart';
@@ -10,14 +11,17 @@ class PlannerController extends ChangeNotifier {
     required this.parser,
     required this.now,
     required this.timeZone,
+    this.calendarImportService,
   });
 
   final PlannerService service;
   final DraftParser parser;
   final DateTime Function() now;
   final String Function() timeZone;
+  final CalendarImportService? calendarImportService;
 
   DraftParseResult? pendingDraft;
+  String? lastImportMessage;
   PlannerSnapshot _snapshot = PlannerSnapshot.empty();
   PlannerSnapshot get snapshot => _snapshot;
 
@@ -51,6 +55,28 @@ class PlannerController extends ChangeNotifier {
 
   Future<void> undoLast() async {
     _snapshot = await service.undoLast();
+    notifyListeners();
+  }
+
+  Future<void> importCalendar() async {
+    final importer = calendarImportService;
+    if (importer == null) {
+      lastImportMessage = '当前平台暂未启用系统日历读取，你仍可手动创建日程。';
+      notifyListeners();
+      return;
+    }
+    final current = now();
+    final summary = await importer.importRange(
+      from: current.subtract(const Duration(days: 7)),
+      to: current.add(const Duration(days: 30)),
+    );
+    if (summary.succeeded) {
+      _snapshot = await service.snapshot();
+      lastImportMessage =
+          '已导入系统日历：新增 ${summary.added} 个，更新 ${summary.updated} 个，外部移除 ${summary.removed} 个。';
+    } else {
+      lastImportMessage = summary.errorMessage;
+    }
     notifyListeners();
   }
 }
