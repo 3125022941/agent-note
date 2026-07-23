@@ -1,17 +1,21 @@
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:cryptography/cryptography.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:path_provider/path_provider.dart';
 
 import '../application/draft_parser.dart';
+import '../application/fallback_conversation_interpreter.dart';
 import '../application/local_rule_interpreter.dart';
+import '../application/openai_conversation_interpreter.dart';
 import '../application/notification_scheduler.dart';
 import '../application/planner_controller.dart';
 import '../application/planner_service.dart';
 import 'encrypted_file_repository.dart';
 import '../calendar/calendar_import_service.dart';
 import 'flutter_notification_gateway.dart';
+import 'openai_responses_client.dart';
 import 'unavailable_calendar_connector.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 
@@ -30,6 +34,13 @@ Future<PlannerController> createPlannerController() async {
   );
   final gateway = FlutterNotificationGateway(FlutterLocalNotificationsPlugin());
   await gateway.initialize();
+  final localInterpreter = LocalRuleInterpreter(parser: DraftParser());
+  final modelInterpreter = OpenAiConversationInterpreter(
+    client: OpenAiResponsesClient(
+      apiKeyProvider: () async => Platform.environment['OPENAI_API_KEY'],
+      model: 'gpt-5.6-terra',
+    ),
+  );
   final controller = PlannerController(
     service: PlannerService(
       repository: repository,
@@ -38,7 +49,10 @@ Future<PlannerController> createPlannerController() async {
       notifications: NotificationScheduler(gateway: gateway, now: DateTime.now),
     ),
     parser: DraftParser(),
-    interpreter: LocalRuleInterpreter(parser: DraftParser()),
+    interpreter: FallbackConversationInterpreter(
+      primary: modelInterpreter,
+      fallback: localInterpreter,
+    ),
     now: DateTime.now,
     timeZone: () => DateTime.now().timeZoneName,
     calendarImportService: CalendarImportService(
