@@ -35,6 +35,7 @@ class _ChatPageState extends State<ChatPage> {
                 child: draft is DraftReady
                     ? _ConfirmationCard(
                         draft: draft,
+                        isConfirming: widget.controller.isConfirmingDraft,
                         onConfirm: widget.controller.confirmDraft,
                         onCancel: widget.controller.cancelDraft,
                       )
