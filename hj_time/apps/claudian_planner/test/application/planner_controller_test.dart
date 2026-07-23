@@ -5,6 +5,30 @@ import 'package:claudian_planner/domain/planner_repository.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
+  test('double confirmation of the same draft only creates one item', () async {
+    final repository = _MemoryRepository();
+    final controller = PlannerController(
+      service: PlannerService(
+        repository: repository,
+        now: () => DateTime(2026, 7, 23, 9),
+        nextOperationId: () => 'op-1',
+      ),
+      parser: DraftParser(),
+      now: () => DateTime(2026, 7, 23, 9),
+      timeZone: () => 'Asia/Shanghai',
+    );
+
+    await controller.submitMessage('明晚 8 点健身');
+
+    await expectLater(
+      Future.wait([controller.confirmDraft(), controller.confirmDraft()]),
+      completes,
+    );
+
+    expect((await repository.load()).items, hasLength(1));
+    expect(controller.pendingDraft, isNull);
+  });
+
   test('does not persist a parsed draft until it is confirmed', () async {
     final repository = _MemoryRepository();
     final controller = PlannerController(
