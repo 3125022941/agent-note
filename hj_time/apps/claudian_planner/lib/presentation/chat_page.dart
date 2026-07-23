@@ -14,80 +14,102 @@ class ChatPage extends StatefulWidget {
 
 class _ChatPageState extends State<ChatPage> {
   final _message = TextEditingController();
+  final _scroll = ScrollController();
 
   @override
   void dispose() {
     _message.dispose();
+    _scroll.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) => AnimatedBuilder(
     animation: widget.controller,
-    builder: (context, _) => Scaffold(
-      appBar: AppBar(title: const Text('对话计划')),
-      body: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          children: [
-            Expanded(
-              child: widget.controller.messages.isEmpty
-                  ? const Align(
-                      alignment: Alignment.topLeft,
-                      child: Text('告诉我你的日程、待办或备忘。'),
-                    )
-                  : ListView.builder(
-                      itemCount: widget.controller.messages.length,
-                      itemBuilder: (context, index) {
-                        final message = widget.controller.messages[index];
-                        return _MessageBubble(
-                          message: message,
-                          isConfirming: widget.controller.isConfirmingDraft,
-                          onConfirm: widget.controller.confirmDraft,
-                          onCancel: widget.controller.cancelDraft,
-                        );
-                      },
-                    ),
-            ),
-            if (widget.controller.lastImportMessage != null)
+    builder: (context, _) {
+      _scheduleScrollToBottom();
+      return Scaffold(
+        appBar: AppBar(title: const Text('对话计划')),
+        body: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            children: [
+              Expanded(
+                child: widget.controller.messages.isEmpty
+                    ? const Align(
+                        alignment: Alignment.topLeft,
+                        child: Text('告诉我你的日程、待办或备忘。'),
+                      )
+                    : ListView.builder(
+                        controller: _scroll,
+                        itemCount: widget.controller.messages.length,
+                        itemBuilder: (context, index) {
+                          final message = widget.controller.messages[index];
+                          return _MessageBubble(
+                            message: message,
+                            isConfirming: widget.controller.isConfirmingDraft,
+                            onConfirm: widget.controller.confirmDraft,
+                            onCancel: widget.controller.cancelDraft,
+                          );
+                        },
+                      ),
+              ),
+              if (widget.controller.lastImportMessage != null)
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: Padding(
+                    padding: const EdgeInsets.only(bottom: 8),
+                    child: Text(widget.controller.lastImportMessage!),
+                  ),
+                ),
               Align(
                 alignment: Alignment.centerLeft,
-                child: Padding(
-                  padding: const EdgeInsets.only(bottom: 8),
-                  child: Text(widget.controller.lastImportMessage!),
+                child: TextButton.icon(
+                  onPressed: widget.controller.importCalendar,
+                  icon: const Icon(Icons.calendar_month),
+                  label: const Text('导入日历'),
                 ),
               ),
-            Align(
-              alignment: Alignment.centerLeft,
-              child: TextButton.icon(
-                onPressed: widget.controller.importCalendar,
-                icon: const Icon(Icons.calendar_month),
-                label: const Text('导入日历'),
+              Row(
+                children: [
+                  Expanded(
+                    child: TextField(
+                      controller: _message,
+                      decoration: const InputDecoration(
+                        hintText: '例如：明晚 8 点健身',
+                      ),
+                      onSubmitted: (_) => _send(),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  FilledButton(
+                    onPressed: widget.controller.isSendingMessage
+                        ? null
+                        : _send,
+                    child: Text(
+                      widget.controller.isSendingMessage ? '理解中...' : '发送',
+                    ),
+                  ),
+                ],
               ),
-            ),
-            Row(
-              children: [
-                Expanded(
-                  child: TextField(
-                    controller: _message,
-                    decoration: const InputDecoration(hintText: '例如：明晚 8 点健身'),
-                    onSubmitted: (_) => _send(),
-                  ),
-                ),
-                const SizedBox(width: 8),
-                FilledButton(
-                  onPressed: widget.controller.isSendingMessage ? null : _send,
-                  child: Text(
-                    widget.controller.isSendingMessage ? '理解中...' : '发送',
-                  ),
-                ),
-              ],
-            ),
-          ],
+            ],
+          ),
         ),
-      ),
-    ),
+      );
+    },
   );
+
+  void _scheduleScrollToBottom() {
+    if (widget.controller.messages.isEmpty) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || !_scroll.hasClients) return;
+      _scroll.animateTo(
+        _scroll.position.maxScrollExtent,
+        duration: const Duration(milliseconds: 160),
+        curve: Curves.easeOut,
+      );
+    });
+  }
 
   Future<void> _send() async {
     final text = _message.text.trim();

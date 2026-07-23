@@ -63,4 +63,14 @@ void main() {
     expect(result, isA<NeedsClarification>());
     expect((result as NeedsClarification).question, contains('几点'));
   });
+
+  test('keeps vague tomorrow afternoon message as actionable todo', () {
+    final result = parser.parse('明天下午我要浇花', now, 'Asia/Shanghai');
+
+    expect(result, isA<DraftReady>());
+    final item = (result as DraftReady).item;
+    expect(item.type, ItemType.todo);
+    expect(item.title, '明天下午浇花');
+    expect(item.scheduledAt, isNull);
+  });
 }

@@ -43,6 +43,8 @@ class PlannerController extends ChangeNotifier {
   Future<void> submitMessage(String message) async {
     final text = message.trim();
     if (text.isEmpty || _isSendingMessage) return;
+    pendingDraft = null;
+    _clearDraftCards();
     _appendMessage(role: ConversationRole.user, text: text);
     _isSendingMessage = true;
     notifyListeners();
@@ -79,6 +81,7 @@ class PlannerController extends ChangeNotifier {
     try {
       _snapshot = await service.create(draft.item);
       pendingDraft = null;
+      _clearDraftCards();
       _appendMessage(role: ConversationRole.assistant, text: '已加入你的计划。');
     } on StateError catch (error) {
       if (!error.message.contains('already exists')) rethrow;
@@ -89,6 +92,7 @@ class PlannerController extends ChangeNotifier {
       if (!alreadyCreated) rethrow;
       _snapshot = snapshot;
       pendingDraft = null;
+      _clearDraftCards();
       _appendMessage(
         role: ConversationRole.assistant,
         text: '这条计划已经存在，我没有重复创建。',
@@ -102,6 +106,7 @@ class PlannerController extends ChangeNotifier {
   void cancelDraft() {
     if (pendingDraft == null) return;
     pendingDraft = null;
+    _clearDraftCards();
     _appendMessage(role: ConversationRole.assistant, text: '已取消，没有写入计划。');
     notifyListeners();
   }
@@ -136,6 +141,14 @@ class PlannerController extends ChangeNotifier {
       lastImportMessage = summary.errorMessage;
     }
     notifyListeners();
+  }
+
+  void _clearDraftCards() {
+    for (var index = 0; index < _messages.length; index += 1) {
+      if (_messages[index].draft != null) {
+        _messages[index] = _messages[index].copyWith(clearDraft: true);
+      }
+    }
   }
 
   String _nextMessageId() =>
