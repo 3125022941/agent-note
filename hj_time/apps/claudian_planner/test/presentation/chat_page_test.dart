@@ -64,7 +64,7 @@ void main() {
     await tester.pump();
 
     final button = tester.widget<FilledButton>(
-      find.widgetWithText(FilledButton, '确认'),
+      find.widgetWithText(FilledButton, '保存中...'),
     );
     expect(button.onPressed, isNull);
 
