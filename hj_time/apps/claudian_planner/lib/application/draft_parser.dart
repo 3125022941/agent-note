@@ -86,8 +86,146 @@ class DraftParser {
       );
     }
 
+    final remember = RegExp(r'^(?:帮我)?记一下(.+)$').firstMatch(text);
+    if (remember != null) {
+      final title = remember.group(1)!.trim();
+      if (title.isNotEmpty) {
+        return DraftReady(_item(title, ItemType.memo, null, null, now));
+      }
+    }
+
+    final tomorrowPeriod = RegExp(
+      r'^明天(上午|下午|晚上)?([一二两三四五六七八九十]{1,2}|\d{1,2})点?(.+)$',
+    ).firstMatch(text);
+    if (tomorrowPeriod != null) {
+      final period = tomorrowPeriod.group(1) ?? '';
+      final parsedHour = _parseChineseHour(tomorrowPeriod.group(2)!);
+      final title = tomorrowPeriod.group(3)!.trim();
+      if (parsedHour != null && title.isNotEmpty) {
+        final hour = _applyPeriod(period, parsedHour);
+        if (hour <= 23) {
+          final date = _dateOnly(now).add(const Duration(days: 1));
+          return DraftReady(
+            _item(
+              title,
+              ItemType.calendar,
+              DateTime(date.year, date.month, date.day, hour),
+              timeZone,
+              now,
+            ),
+          );
+        }
+      }
+    }
+
+    final tonight = RegExp(
+      r'^今晚\s*([一二两三四五六七八九十]{1,2}|\d{1,2})\s*点\s*(.+)$',
+    ).firstMatch(text);
+    if (tonight != null) {
+      final parsedHour = _parseChineseHour(tonight.group(1)!);
+      final title = tonight.group(2)!.trim();
+      if (parsedHour != null && title.isNotEmpty) {
+        final hour = _applyPeriod('今晚', parsedHour);
+        if (hour <= 23) {
+          return DraftReady(
+            _item(
+              title,
+              ItemType.calendar,
+              DateTime(now.year, now.month, now.day, hour),
+              timeZone,
+              now,
+            ),
+          );
+        }
+      }
+    }
+
+    final nextWeek = RegExp(
+      r'^下周([一二三四五六日天])\s*([一二两三四五六七八九十]{1,2}|\d{1,2})\s*点\s*(.+)$',
+    ).firstMatch(text);
+    if (nextWeek != null) {
+      final targetWeekday = _weekdayIndex(nextWeek.group(1)!)!;
+      final parsedHour = _parseChineseHour(nextWeek.group(2)!);
+      final title = nextWeek.group(3)!.trim();
+      if (parsedHour != null && title.isNotEmpty) {
+        final daysUntil = (targetWeekday - now.weekday + 7) % 7;
+        final date = _dateOnly(
+          now,
+        ).add(Duration(days: daysUntil == 0 ? 7 : daysUntil));
+        return DraftReady(
+          _item(
+            title,
+            ItemType.calendar,
+            DateTime(date.year, date.month, date.day, parsedHour),
+            timeZone,
+            now,
+          ),
+        );
+      }
+    }
+
+    if (RegExp(r'^明天(?:上午|下午|晚上).+').hasMatch(text)) {
+      return const NeedsClarification('请告诉我是几点，例如“明天上午 9 点开会”。');
+    }
+
+    if (RegExp(r'^提醒我明天.+').hasMatch(text)) {
+      return const NeedsClarification('请告诉我提醒的具体时间，例如“明天 9 点提醒我交房租”。');
+    }
+
+    if (RegExp(r'^提醒我?.+').hasMatch(text)) {
+      return const NeedsClarification('请告诉我提醒的具体日期和时间。');
+    }
+
+    if (!text.contains(' ') && text.length <= 20) {
+      return DraftReady(_item(text, ItemType.todo, null, null, now));
+    }
+
     return const NeedsClarification('请告诉我提醒的具体日期和时间。');
   }
+
+  int? _parseChineseHour(String raw) {
+    final normalized = raw.trim();
+    final numeric = RegExp(r'^\d{1,2}$').firstMatch(normalized);
+    if (numeric != null) return int.parse(normalized);
+    const map = {
+      '零': 0,
+      '一': 1,
+      '二': 2,
+      '两': 2,
+      '三': 3,
+      '四': 4,
+      '五': 5,
+      '六': 6,
+      '七': 7,
+      '八': 8,
+      '九': 9,
+      '十': 10,
+      '十一': 11,
+      '十二': 12,
+    };
+    return map[normalized];
+  }
+
+  int _applyPeriod(String period, int hour) {
+    if ((period == '下午' || period == '晚上' || period == '今晚') && hour < 12) {
+      return hour + 12;
+    }
+    return hour;
+  }
+
+  DateTime _dateOnly(DateTime value) =>
+      DateTime(value.year, value.month, value.day);
+
+  int? _weekdayIndex(String chinese) => const {
+    '一': DateTime.monday,
+    '二': DateTime.tuesday,
+    '三': DateTime.wednesday,
+    '四': DateTime.thursday,
+    '五': DateTime.friday,
+    '六': DateTime.saturday,
+    '日': DateTime.sunday,
+    '天': DateTime.sunday,
+  }[chinese];
 
   PlannerItem _item(
     String title,

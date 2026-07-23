@@ -1,4 +1,5 @@
 import 'package:claudian_planner/application/draft_parser.dart';
+import 'package:claudian_planner/application/local_rule_interpreter.dart';
 import 'package:claudian_planner/application/planner_controller.dart';
 import 'package:claudian_planner/application/planner_service.dart';
 import 'package:claudian_planner/domain/item.dart';
@@ -39,6 +40,7 @@ void main() {
         nextOperationId: () => 'operation-ui',
       ),
       parser: DraftParser(),
+      interpreter: LocalRuleInterpreter(parser: DraftParser()),
       now: () => DateTime.utc(2026, 7, 23),
       timeZone: () => 'Asia/Shanghai',
     );
