@@ -5,7 +5,7 @@ Claudian Planner 是一个本地优先的对话式个人计划应用。它支持
 ## 功能概览
 
 - **聊天式反馈**：发送后会显示用户消息、Agent 回复、确认卡、保存成功或失败提示；新消息会清理旧确认卡，避免误点历史草稿。
-- **模型理解 v0**：如果启动环境里配置了 `OPENAI_API_KEY`，应用会优先使用 OpenAI Responses API 和 `gpt-5.6-terra` 理解自然语言；没有配置或调用失败时自动回退本地规则。
+- **模型理解 v0**：如果启动环境里配置了 `DEEPSEEK_API_KEY`，应用会优先使用 DeepSeek Chat Completions API 和 `deepseek-v4-flash` 理解自然语言；没有配置或调用失败时自动回退本地规则。
 - **对话创建计划**：输入“明晚 8 点健身”“明天下午我要浇花”“待办：买菜”等自然语言，生成结构化确认卡。
 - **确认后写入**：新增计划前必须确认，避免误操作。
 - **计划看板**：按 Today、Upcoming、Inbox、Completed 查看事项。
@@ -43,14 +43,21 @@ flutter pub get
 flutter run -d linux
 ```
 
-如果要启用模型理解，在同一个终端先设置 OpenAI API Key，再启动：
+如果要启用 DeepSeek 模型理解，在同一个终端先设置 API Key，再启动：
 
 ```bash
-export OPENAI_API_KEY="你的 API Key"
+export DEEPSEEK_API_KEY="你的 DeepSeek API Key"
 flutter run -d linux
 ```
 
-如果不设置 `OPENAI_API_KEY`，应用仍会正常运行，只是使用本地规则解析。
+默认模型是 `deepseek-v4-flash`。如需切换到其他 DeepSeek 模型，例如 `deepseek-v4-pro`：
+
+```bash
+export DEEPSEEK_MODEL="deepseek-v4-pro"
+flutter run -d linux
+```
+
+如果不设置 `DEEPSEEK_API_KEY`，应用仍会正常运行，只是使用本地规则解析。
 
 也可以先构建再运行：
 
