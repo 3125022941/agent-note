@@ -31,6 +31,33 @@ void main() {
     expect(controller.pendingDraft, isNull);
   });
 
+  test(
+    'confirming a draft that already exists clears it without crashing',
+    () async {
+      final repository = _MemoryRepository();
+      final service = PlannerService(
+        repository: repository,
+        now: () => DateTime(2026, 7, 23, 9),
+        nextOperationId: () => 'op-1',
+      );
+      final controller = PlannerController(
+        service: service,
+        parser: DraftParser(),
+        now: () => DateTime(2026, 7, 23, 9),
+        timeZone: () => 'Asia/Shanghai',
+      );
+
+      await controller.submitMessage('明晚 8 点健身');
+      final draft = controller.pendingDraft as DraftReady;
+      await service.create(draft.item);
+
+      await expectLater(controller.confirmDraft(), completes);
+
+      expect((await repository.load()).items, hasLength(1));
+      expect(controller.pendingDraft, isNull);
+    },
+  );
+
   test('does not persist a parsed draft until it is confirmed', () async {
     final repository = _MemoryRepository();
     final controller = PlannerController(
