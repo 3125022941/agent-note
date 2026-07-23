@@ -179,3 +179,6 @@ DraftParser / PlannerService / PlannerRepository
 - 模型结构化输出 schema。
 - 模型不可用时回退到 `LocalRuleInterpreter`。
 - 隐私提示：用户明确开启前不把计划内容发送到远端。
+## 11. Implementation Note
+
+Conversation v1 is implemented with `LocalRuleInterpreter`; it provides visible chat feedback and broader deterministic Chinese parsing, but it does not call a remote model. Future model support should implement the same `ConversationInterpreter` interface and preserve confirmation-before-write behavior.
