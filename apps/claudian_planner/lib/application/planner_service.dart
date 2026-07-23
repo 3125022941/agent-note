@@ -1,17 +1,20 @@
 import '../domain/item.dart';
 import '../domain/operation.dart';
 import '../domain/planner_repository.dart';
+import 'notification_scheduler.dart';
 
 class PlannerService {
   PlannerService({
     required this.repository,
     required this.now,
     required this.nextOperationId,
+    this.notifications,
   });
 
   final PlannerRepository repository;
   final DateTime Function() now;
   final String Function() nextOperationId;
+  final NotificationScheduler? notifications;
 
   Future<PlannerSnapshot> snapshot() => repository.load();
 
@@ -20,11 +23,13 @@ class PlannerService {
     if (before.items.any((existing) => existing.id == item.id)) {
       throw StateError('An item with id ${item.id} already exists.');
     }
-    return _saveMutation(
+    final next = await _saveMutation(
       before,
       before.copyWith(items: [...before.items, item]),
       OperationKind.create,
     );
+    await notifications?.schedule(item);
+    return next;
   }
 
   Future<PlannerSnapshot> update(PlannerItem item) async {
@@ -57,7 +62,7 @@ class PlannerService {
       status: ItemStatus.completed,
       updatedAt: now(),
     );
-    return _saveMutation(
+    final next = await _saveMutation(
       before,
       before.copyWith(
         items: [
@@ -68,6 +73,8 @@ class PlannerService {
       ),
       OperationKind.complete,
     );
+    await notifications?.cancel(itemId);
+    return next;
   }
 
   Future<PlannerSnapshot> undoLast() async {
