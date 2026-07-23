@@ -69,3 +69,6 @@ repos_cache/
 .git_disabled_backup_*/
 **/.git_disabled_backup/
 **/.git_disabled_backup_*/
+
+# Local git worktrees
+.worktrees/
