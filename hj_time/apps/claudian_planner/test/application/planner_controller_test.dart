@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:claudian_planner/application/draft_parser.dart';
+import 'package:claudian_planner/application/local_rule_interpreter.dart';
 import 'package:claudian_planner/application/planner_controller.dart';
 import 'package:claudian_planner/application/planner_service.dart';
 import 'package:claudian_planner/domain/planner_repository.dart';
@@ -16,6 +17,7 @@ void main() {
         nextOperationId: () => 'op-1',
       ),
       parser: DraftParser(),
+      interpreter: LocalRuleInterpreter(parser: DraftParser()),
       now: () => DateTime(2026, 7, 23, 9),
       timeZone: () => 'Asia/Shanghai',
     );
@@ -43,6 +45,7 @@ void main() {
       final controller = PlannerController(
         service: service,
         parser: DraftParser(),
+        interpreter: LocalRuleInterpreter(parser: DraftParser()),
         now: () => DateTime(2026, 7, 23, 9),
         timeZone: () => 'Asia/Shanghai',
       );
@@ -67,6 +70,7 @@ void main() {
         nextOperationId: () => 'op-1',
       ),
       parser: DraftParser(),
+      interpreter: LocalRuleInterpreter(parser: DraftParser()),
       now: () => DateTime(2026, 7, 23, 9),
       timeZone: () => 'Asia/Shanghai',
     );

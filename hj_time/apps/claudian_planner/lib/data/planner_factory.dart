@@ -5,6 +5,7 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:path_provider/path_provider.dart';
 
 import '../application/draft_parser.dart';
+import '../application/local_rule_interpreter.dart';
 import '../application/notification_scheduler.dart';
 import '../application/planner_controller.dart';
 import '../application/planner_service.dart';
@@ -37,6 +38,7 @@ Future<PlannerController> createPlannerController() async {
       notifications: NotificationScheduler(gateway: gateway, now: DateTime.now),
     ),
     parser: DraftParser(),
+    interpreter: LocalRuleInterpreter(parser: DraftParser()),
     now: DateTime.now,
     timeZone: () => DateTime.now().timeZoneName,
     calendarImportService: CalendarImportService(
