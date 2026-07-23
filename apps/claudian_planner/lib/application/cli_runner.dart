@@ -1,3 +1,7 @@
+import 'dart:io';
+
+import '../calendar/calendar_import_service.dart';
+import '../data/ics_calendar_connector.dart';
 import 'draft_parser.dart';
 import 'planner_service.dart';
 
@@ -25,7 +29,10 @@ Future<CliResult> runCli(
   CliDependencies dependencies,
 ) async {
   if (arguments.isEmpty) {
-    return const CliResult(2, 'Usage: claudian <add|list|complete|undo>');
+    return const CliResult(
+      2,
+      'Usage: claudian <add|list|complete|undo|calendar import --ics <path>>',
+    );
   }
   switch (arguments.first) {
     case 'add':
@@ -66,7 +73,38 @@ Future<CliResult> runCli(
     case 'undo':
       await dependencies.service.undoLast();
       return const CliResult(0, 'Undone');
+    case 'calendar':
+      if (arguments.length != 4 ||
+          arguments[1] != 'import' ||
+          arguments[2] != '--ics') {
+        return const CliResult(
+          2,
+          'Usage: claudian calendar import --ics <path>',
+        );
+      }
+      final importer = CalendarImportService(
+        repository: dependencies.service.repository,
+        connector: IcsCalendarConnector(file: File(arguments[3])),
+        now: dependencies.now,
+        nextOperationId: () =>
+            'calendar-import-${DateTime.now().microsecondsSinceEpoch}',
+      );
+      final current = dependencies.now();
+      final summary = await importer.importRange(
+        from: current.subtract(const Duration(days: 7)),
+        to: current.add(const Duration(days: 30)),
+      );
+      if (!summary.succeeded) {
+        return CliResult(1, summary.errorMessage!);
+      }
+      return CliResult(
+        0,
+        '已导入系统日历：新增 ${summary.added} 个，更新 ${summary.updated} 个，外部移除 ${summary.removed} 个，跳过 ${summary.skipped} 个。',
+      );
     default:
-      return const CliResult(2, 'Usage: claudian <add|list|complete|undo>');
+      return const CliResult(
+        2,
+        'Usage: claudian <add|list|complete|undo|calendar import --ics <path>>',
+      );
   }
 }

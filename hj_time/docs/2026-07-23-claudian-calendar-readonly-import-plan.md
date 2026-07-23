@@ -1557,3 +1557,7 @@ git log --oneline -8
 ```
 
 Expected: working tree has no source changes from the feature branch except unrelated Obsidian plugin state if it existed before execution.
+
+## Execution Note
+
+During execution, Linux bundle verification used `flutter build linux --debug --no-pub` after moving an old manual CMake cache aside. This generated `linux/flutter/ephemeral/generated_config.cmake` and produced `build/linux/x64/debug/bundle/claudian_planner`. An additional independent manual CMake build was not used as the acceptance signal because Flutter 3.44's generated backend command requires the exact Flutter tool invocation context.

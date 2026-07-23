@@ -57,8 +57,19 @@ class BoardPage extends StatelessWidget {
       for (final item in items)
         ListTile(
           title: Text(item.title),
-          subtitle: Text(item.type.name),
-          trailing: item.status == ItemStatus.open
+          subtitle: Wrap(
+            spacing: 6,
+            runSpacing: 4,
+            children: [
+              Text(item.type.name),
+              if (item.externalSourceId != null)
+                const Chip(label: Text('外部日历')),
+              if (item.isReadOnly) const Chip(label: Text('只读')),
+              if (item.externalRemovedAt != null)
+                const Chip(label: Text('外部已移除')),
+            ],
+          ),
+          trailing: item.status == ItemStatus.open && !item.isReadOnly
               ? TextButton(
                   onPressed: () => controller.complete(item.id),
                   child: const Text('完成'),
