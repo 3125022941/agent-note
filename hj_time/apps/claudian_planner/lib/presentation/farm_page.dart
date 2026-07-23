@@ -6,17 +6,55 @@ import '../application/planner_controller.dart';
 import '../domain/item.dart';
 import 'theme.dart';
 
-class FarmPage extends StatelessWidget {
+class FarmPage extends StatefulWidget {
   const FarmPage({super.key, required this.controller});
   final PlannerController controller;
 
   @override
+  State<FarmPage> createState() => _FarmPageState();
+}
+
+class _FarmPageState extends State<FarmPage> {
+  int? _previousStage;
+
+  @override
+  void initState() {
+    super.initState();
+    widget.controller.addListener(_onFarmChanged);
+  }
+
+  @override
+  void dispose() {
+    widget.controller.removeListener(_onFarmChanged);
+    super.dispose();
+  }
+
+  void _onFarmChanged() {
+    if (!mounted) return;
+    final stage = widget.controller.snapshot.farm.growthStage;
+    if (_previousStage != null && stage > _previousStage!) {
+      final stageName = ClaudianEmojis.farmStageName[stage > 4 ? 4 : stage] ?? '向日葵';
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('🎉 $stageName 升级啦！'),
+          duration: const Duration(seconds: 2),
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
+    }
+    _previousStage = stage;
+  }
+
+  @override
   Widget build(BuildContext context) => AnimatedBuilder(
-    animation: controller,
+    animation: widget.controller,
     builder: (context, _) {
-      final snapshot = controller.snapshot;
+      final snapshot = widget.controller.snapshot;
       final farm = snapshot.farm;
       final isEmpty = !farm.isVisible || (farm.growthStage == 0 && farm.nutrients == 0);
+
+      // 初始化 _previousStage（首次 build）
+      _previousStage ??= farm.growthStage;
 
       // 派生三属性（不改 FarmState 模型）
       final sunlight = snapshot.items

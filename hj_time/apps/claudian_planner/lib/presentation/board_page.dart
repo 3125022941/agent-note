@@ -496,17 +496,7 @@ class _PlannerCard extends StatelessWidget {
           ),
           // 右侧操作
           if (canComplete)
-            GestureDetector(
-              onTap: () => onComplete(item.id),
-              child: Container(
-                width: 22,
-                height: 22,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  border: Border.all(color: ClaudianColors.primaryLight, width: 2),
-                ),
-              ),
-            )
+            _CompleteButton(onTap: () => onComplete(item.id))
           else if (item.isReadOnly && !isCompleted)
             const _SourceChip(label: '只读', background: Color(0xFFFCE7F3), textColor: Color(0xFFDB2777))
           else if (isCompleted)
@@ -587,6 +577,44 @@ class _SourceChip extends StatelessWidget {
       child: Text(
         label,
         style: TextStyle(fontSize: 10, fontWeight: FontWeight.w600, color: textColor),
+      ),
+    );
+  }
+}
+
+/// 完成圆圈按钮，带按下缩放反馈
+class _CompleteButton extends StatefulWidget {
+  const _CompleteButton({required this.onTap});
+  final VoidCallback onTap;
+
+  @override
+  State<_CompleteButton> createState() => _CompleteButtonState();
+}
+
+class _CompleteButtonState extends State<_CompleteButton> {
+  bool _pressed = false;
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTapDown: (_) => setState(() => _pressed = true),
+      onTapCancel: () => setState(() => _pressed = false),
+      onTapUp: (_) {
+        setState(() => _pressed = false);
+        widget.onTap();
+      },
+      child: AnimatedScale(
+        scale: _pressed ? 0.8 : 1.0,
+        duration: const Duration(milliseconds: 120),
+        curve: Curves.easeOut,
+        child: Container(
+          width: 22,
+          height: 22,
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            border: Border.all(color: ClaudianColors.primaryLight, width: 2),
+          ),
+        ),
       ),
     );
   }

@@ -73,12 +73,26 @@ class _ChatPageState extends State<ChatPage> {
                         itemBuilder: (context, index) {
                           final message = controller.messages[index];
                           final showAvatar = _shouldShowAvatar(controller.messages, index);
-                          return _MessageBubble(
-                            message: message,
-                            isConfirming: controller.isConfirmingDraft,
-                            onConfirm: controller.confirmDraft,
-                            onCancel: controller.cancelDraft,
-                            showAvatar: showAvatar,
+                          return TweenAnimationBuilder<double>(
+                            tween: Tween(begin: 0, end: 1),
+                            duration: const Duration(milliseconds: 240),
+                            curve: Curves.easeOut,
+                            builder: (context, value, child) {
+                              return Opacity(
+                                opacity: value.clamp(0.0, 1.0),
+                                child: Transform.translate(
+                                  offset: Offset(0, 8 * (1 - value)),
+                                  child: child,
+                                ),
+                              );
+                            },
+                            child: _MessageBubble(
+                              message: message,
+                              isConfirming: controller.isConfirmingDraft,
+                              onConfirm: controller.confirmDraft,
+                              onCancel: controller.cancelDraft,
+                              showAvatar: showAvatar,
+                            ),
                           );
                         },
                       ),
