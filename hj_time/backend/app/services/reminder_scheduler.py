@@ -17,9 +17,18 @@ from sqlmodel import Session, select
 
 from app.db import engine
 from app.models import Item, ItemStatus
-from app.services import feishu_notifier
+from app.services import feishu_app_notifier, feishu_notifier
 
 logger = logging.getLogger(__name__)
+
+
+def _send_reminder(session: Session, item_title: str, scheduled_at: str) -> bool:
+    """优先用应用机器人（发个人），未配置则回退群 webhook。"""
+    if feishu_app_notifier.is_configured(session):
+        if feishu_app_notifier.send_reminder(session, item_title, scheduled_at):
+            return True
+        logger.warning("app notifier failed, fallback to webhook")
+    return feishu_notifier.send_reminder(session, item_title, scheduled_at)
 
 # 提前提醒窗口（分钟）
 REMIND_AHEAD_MINUTES = 15
@@ -45,12 +54,11 @@ def _scan_and_remind() -> None:
                 return
             logger.info("reminder scan: %d item(s) due", len(items))
             for item in items:
-                ok = feishu_notifier.send_reminder(
-                    session, item.title, item.scheduled_at.isoformat()
-                )
+                ok = _send_reminder(session, item.title, item.scheduled_at.isoformat())
                 # 无论推送成功与否都标记，避免失败重试刷屏；失败靠日志
                 item.reminded_at = now
                 session.add(item)
+                logger.info("reminder sent item=%s ok=%s", item.id, ok)
             session.commit()
     except Exception as e:  # noqa: BLE001
         logger.exception("reminder scan failed: %s", e)
