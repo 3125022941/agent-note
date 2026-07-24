@@ -76,7 +76,7 @@ void main() {
     expect(find.textContaining('随时待办：'), findsOneWidget);
   });
 
-  testWidgets('assistant avatar is compact icon without floating text',
+  testWidgets('assistant avatar uses downloaded cat image without floating text',
       (tester) async {
     final message = ConversationMessage(
       id: 'm1',
@@ -90,9 +90,13 @@ void main() {
     expect(find.text('喵'), findsNothing);
     expect(find.textContaining('收到'), findsOneWidget);
 
-    final avatarPaints = tester
-        .widgetList<CustomPaint>(find.byType(CustomPaint))
-        .where((widget) => widget.size == const Size.square(34));
-    expect(avatarPaints, hasLength(1));
+    final avatarImages = tester.widgetList<Image>(find.byType(Image)).where((
+      image,
+    ) {
+      final provider = image.image;
+      return provider is AssetImage &&
+          provider.assetName == 'assets/images/cato_avatar.png';
+    });
+    expect(avatarImages, hasLength(1));
   });
 }
