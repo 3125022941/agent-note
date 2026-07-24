@@ -1,12 +1,14 @@
 """ORM models. Importing this package registers all tables with SQLModel."""
 from app.models.config import AppConfig
 from app.models.conversation import Conversation, ConversationMessage
+from app.models.calendar_source import CalendarSource
 from app.models.farm import FarmState
 from app.models.item import Item, ItemSource, ItemStatus, ItemType
 from app.models.operation import OperationKind, OperationLog
 
 __all__ = [
     "AppConfig",
+    "CalendarSource",
     "Conversation",
     "ConversationMessage",
     "FarmState",

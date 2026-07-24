@@ -99,6 +99,50 @@ class ConfigUpdate(BaseModel):
     value: str
 
 
+class CalendarSourceCreate(BaseModel):
+    name: str
+    ics_url: str
+    enabled: bool = True
+    sync_interval_minutes: int = 30
+    days_back: int = 7
+    days_ahead: int = 30
+
+
+class CalendarSourceUpdate(BaseModel):
+    name: str | None = None
+    ics_url: str | None = None
+    enabled: bool | None = None
+    sync_interval_minutes: int | None = None
+    days_back: int | None = None
+    days_ahead: int | None = None
+
+
+class CalendarSourceOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+    id: str
+    name: str
+    ics_url: str
+    enabled: bool
+    sync_interval_minutes: int
+    days_back: int
+    days_ahead: int
+    last_synced_at: datetime | None = None
+    last_sync_status: str | None = None
+    last_sync_error: str | None = None
+    created_at: datetime
+    updated_at: datetime
+
+
+class CalendarSyncResult(BaseModel):
+    status: str
+    added: int = 0
+    updated: int = 0
+    removed: int = 0
+    skipped: int = 0
+    total_parsed: int = 0
+    message: str | None = None
+
+
 class ConversationOut(BaseModel):
     model_config = ConfigDict(from_attributes=True)
     id: str

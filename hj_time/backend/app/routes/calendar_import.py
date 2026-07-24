@@ -3,14 +3,20 @@ from __future__ import annotations
 
 from datetime import datetime, timedelta, timezone
 
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel
 from sqlmodel import Session, select
 
 from app.db import get_session
 from app.models import Item, ItemSource, ItemType
+from app.repositories import calendar_source_repo
 from app.repositories import item_repo
-from app.schemas.api import ItemCreate
+from app.schemas.api import (
+    CalendarSourceCreate,
+    CalendarSourceOut,
+    CalendarSourceUpdate,
+    ItemCreate,
+)
 from app.services.calendar_import_service import parse_ics, fetch_ics
 
 router = APIRouter(prefix="/calendar", tags=["calendar"])
@@ -21,6 +27,44 @@ class ImportRequest(BaseModel):
     ics_text: str | None = None
     days_ahead: int = 30
     days_back: int = 7
+
+
+@router.post("/sources", response_model=CalendarSourceOut)
+def create_calendar_source(
+    req: CalendarSourceCreate, session: Session = Depends(get_session)
+) -> CalendarSourceOut:
+    source = calendar_source_repo.create_source(session, req)
+    return CalendarSourceOut.model_validate(source)
+
+
+@router.get("/sources", response_model=list[CalendarSourceOut])
+def list_calendar_sources(session: Session = Depends(get_session)) -> list[CalendarSourceOut]:
+    return [
+        CalendarSourceOut.model_validate(source)
+        for source in calendar_source_repo.list_sources(session)
+    ]
+
+
+@router.patch("/sources/{source_id}", response_model=CalendarSourceOut)
+def update_calendar_source(
+    source_id: str,
+    req: CalendarSourceUpdate,
+    session: Session = Depends(get_session),
+) -> CalendarSourceOut:
+    source = calendar_source_repo.update_source(session, source_id, req)
+    if source is None:
+        raise HTTPException(status_code=404, detail="Calendar source not found")
+    return CalendarSourceOut.model_validate(source)
+
+
+@router.delete("/sources/{source_id}", response_model=CalendarSourceOut)
+def delete_calendar_source(
+    source_id: str, session: Session = Depends(get_session)
+) -> CalendarSourceOut:
+    source = calendar_source_repo.disable_source(session, source_id)
+    if source is None:
+        raise HTTPException(status_code=404, detail="Calendar source not found")
+    return CalendarSourceOut.model_validate(source)
 
 
 @router.post("/import")
