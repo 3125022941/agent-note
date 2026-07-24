@@ -2,9 +2,11 @@
 from __future__ import annotations
 
 from contextlib import asynccontextmanager
+from pathlib import Path
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import HTMLResponse
 
 from app.config import get_settings
 from app.db import init_db
@@ -43,6 +45,12 @@ def create_app() -> FastAPI:
     @app.get("/health", tags=["meta"])
     def health() -> dict:
         return {"status": "ok"}
+
+    @app.get("/preview", tags=["meta"], response_class=HTMLResponse)
+    def preview() -> HTMLResponse:
+        """联通预览页：模拟 Flutter UI，调用 REST + SSE。"""
+        html_path = Path(__file__).parent / "preview.html"
+        return HTMLResponse(html_path.read_text(encoding="utf-8"))
 
     return app
 

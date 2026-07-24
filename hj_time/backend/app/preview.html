@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>小助手计划 · 联调预览</title>
+<style>
+  :root {
+    --primary: #8B5CF6;
+    --primary-light: #C4B5FD;
+    --primary-ultra-light: #F3E8FF;
+    --pink: #FBCFE8;
+    --green: #BBF7D0;
+    --yellow: #FEF3C7;
+    --text-primary: #1F2937;
+    --text-secondary: #9CA3AF;
+    --background: #FAFAFA;
+    --today-bar: #8B5CF6;
+    --todo-bar: #F472B6;
+    --upcoming-bar: #A5B4FC;
+    --completed-bar: #34D399;
+    --card-shadow: 0 2px 12px rgba(139, 92, 246, 0.06);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+    background: var(--background);
+    color: var(--text-primary);
+    max-width: 480px;
+    margin: 0 auto;
+    min-height: 100vh;
+    position: relative;
+    overflow-x: hidden;
+  }
+  /* Header */
+  .header {
+    background: linear-gradient(180deg, #F3E8FF 0%, #FAFAFA 40%);
+    padding: 16px 16px 8px;
+  }
+  .header h1 {
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--text-primary);
+  }
+  .header .sub { font-size: 13px; color: var(--text-secondary); margin-top: 2px; }
+  .api-status {
+    display: inline-flex; align-items: center; gap: 6px;
+    margin-top: 8px; padding: 4px 10px;
+    background: white; border-radius: 999px;
+    font-size: 12px; color: var(--text-secondary);
+    box-shadow: var(--card-shadow);
+  }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: #34D399; }
+  .dot.err { background: #EF4444; }
+  /* Tabs */
+  .tabs {
+    display: flex; gap: 0; padding: 0 16px;
+    border-bottom: 1px solid #F3E8FF;
+  }
+  .tab {
+    flex: 1; text-align: center; padding: 12px 0;
+    font-size: 14px; font-weight: 600; color: var(--text-secondary);
+    cursor: pointer; border-bottom: 2px solid transparent;
+    transition: all .2s;
+  }
+  .tab.active { color: var(--primary); border-bottom-color: var(--primary); }
+  /* Pages */
+  .page { padding: 16px; padding-bottom: 100px; display: none; }
+  .page.active { display: block; }
+  /* Board */
+  .section { margin-bottom: 20px; }
+  .section-title {
+    display: flex; align-items: center; gap: 8px;
+    font-size: 14px; font-weight: 700; margin-bottom: 10px;
+  }
+  .section-bar { width: 4px; height: 16px; border-radius: 2px; }
+  .card {
+    background: white; border-radius: 16px;
+    padding: 14px; margin-bottom: 10px;
+    box-shadow: var(--card-shadow);
+    display: flex; align-items: flex-start; gap: 10px;
+    cursor: pointer; transition: transform .15s;
+  }
+  .card:active { transform: scale(0.98); }
+  .card-emoji { font-size: 22px; line-height: 1; }
+  .card-body { flex: 1; min-width: 0; }
+  .card-title { font-size: 15px; font-weight: 600; word-break: break-all; }
+  .card-meta { font-size: 12px; color: var(--text-secondary); margin-top: 4px; display: flex; gap: 8px; flex-wrap: wrap; }
+  .chip { padding: 2px 8px; border-radius: 999px; font-size: 11px; background: var(--primary-ultra-light); color: var(--primary); }
+  .chip.done { background: #D1FAE5; color: #059669; }
+  .card-check {
+    width: 24px; height: 24px; border-radius: 50%;
+    border: 2px solid var(--primary-light);
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer; flex-shrink: 0;
+  }
+  .card-check.done { background: var(--completed-bar); border-color: var(--completed-bar); color: white; }
+  .empty { text-align: center; padding: 40px 0; color: var(--text-secondary); font-size: 14px; }
+  /* Farm */
+  .farm-bg {
+    background: linear-gradient(180deg, #DBEAFE 0%, #DCFCE7 60%, #BBF7D0 100%);
+    border-radius: 20px; padding: 24px 16px; text-align: center;
+    margin-bottom: 16px;
+  }
+  .farm-emoji { font-size: 72px; line-height: 1; }
+  .farm-name { font-size: 18px; font-weight: 700; margin-top: 8px; }
+  .farm-progress {
+    display: flex; justify-content: center; gap: 6px; margin-top: 12px;
+  }
+  .nutrient { width: 14px; height: 14px; border-radius: 50%; background: #E5E7EB; }
+  .nutrient.filled { background: var(--primary); }
+  /* Chat */
+  .chat-list { display: flex; flex-direction: column; gap: 10px; margin-bottom: 12px; }
+  .bubble {
+    max-width: 80%; padding: 12px 14px; border-radius: 16px;
+    font-size: 14px; line-height: 1.5; word-break: break-word;
+    box-shadow: var(--card-shadow);
+  }
+  .bubble.user {
+    align-self: flex-end; background: linear-gradient(135deg, #8B5CF6, #A78BFA);
+    color: white; border-bottom-right-radius: 4;
+  }
+  .bubble.assistant {
+    align-self: flex-start; background: white;
+    border-bottom-left-radius: 4;
+  }
+  .agent-bubble {
+    align-self: flex-start; background: white;
+    border-bottom-left-radius: 4; padding: 12px 14px;
+    border-radius: 16px; max-width: 85%;
+    box-shadow: var(--card-shadow);
+  }
+  .agent-header { display: flex; align-items: center; gap: 6px; margin-bottom: 8px; }
+  .pulsing-dot {
+    width: 8px; height: 8px; border-radius: 50%; background: var(--primary);
+    animation: pulse 1.2s infinite;
+  }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.3} }
+  .agent-title { font-size: 12px; font-weight: 700; color: var(--primary); }
+  .agent-line {
+    font-size: 13px; color: var(--text-secondary);
+    padding: 4px 0; border-left: 2px solid var(--primary-ultra-light);
+    padding-left: 8px; margin: 2px 0;
+  }
+  .agent-line.tool-call { border-left-color: var(--todo-bar); }
+  .agent-line.tool-result { border-left-color: var(--completed-bar); }
+  .agent-line .label { font-weight: 600; color: var(--text-primary); }
+  .typing { display: inline-flex; gap: 3px; margin-top: 6px; }
+  .typing span {
+    width: 5px; height: 5px; border-radius: 50%; background: var(--primary-light);
+    animation: bounce 1.2s infinite;
+  }
+  .typing span:nth-child(2){animation-delay:.2s}
+  .typing span:nth-child(3){animation-delay:.4s}
+  @keyframes bounce {0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+  /* Input bar */
+  .input-bar {
+    position: fixed; bottom: 0; left: 50%; transform: translateX(-50%);
+    width: 100%; max-width: 480px; padding: 10px 16px;
+    background: white; border-top: 1px solid #F3E8FF;
+    display: flex; gap: 8px; align-items: center;
+    z-index: 10;
+  }
+  .input-bar input {
+    flex: 1; padding: 10px 14px; border-radius: 999px;
+    border: 1px solid var(--primary-ultra-light);
+    font-size: 14px; outline: none;
+    background: var(--background);
+  }
+  .input-bar input:focus { border-color: var(--primary); }
+  .send-btn {
+    width: 40px; height: 40px; border-radius: 50%;
+    background: linear-gradient(135deg, #8B5CF6, #A78BFA);
+    border: none; color: white; font-size: 18px;
+    cursor: pointer; display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+  .send-btn:disabled { opacity: .5; cursor: not-allowed; }
+  .toast {
+    position: fixed; top: 16px; left: 50%; transform: translateX(-50%);
+    background: rgba(31,41,55,.9); color: white;
+    padding: 8px 16px; border-radius: 999px; font-size: 13px;
+    z-index: 100; animation: fadein .3s;
+  }
+  @keyframes fadein { from{opacity:0;transform:translate(-50%,-10px)} to{opacity:1;transform:translate(-50%,0)} }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>🌱 小助手计划</h1>
+  <div class="sub">Claudian Planner · 后端联通预览</div>
+  <div class="api-status" id="apiStatus">
+    <span class="dot" id="statusDot"></span>
+    <span id="statusText">连接中…</span>
+  </div>
+</div>
+
+<div class="tabs">
+  <div class="tab active" data-tab="board">看板</div>
+  <div class="tab" data-tab="farm">农场</div>
+  <div class="tab" data-tab="chat">对话</div>
+</div>
+
+<!-- Board Page -->
+<div class="page active" id="boardPage">
+  <div id="boardContent"><div class="empty">加载中…</div></div>
+</div>
+
+<!-- Farm Page -->
+<div class="page" id="farmPage">
+  <div id="farmContent"><div class="empty">加载中…</div></div>
+</div>
+
+<!-- Chat Page -->
+<div class="page" id="chatPage">
+  <div class="chat-list" id="chatList"></div>
+</div>
+
+<div class="input-bar" id="inputBar" style="display:none;">
+  <input type="text" id="chatInput" placeholder="告诉小助手你想做什么…" />
+  <button class="send-btn" id="sendBtn">↑</button>
+</div>
+
+<script>
+const API = '';
+let activeTab = 'board';
+let conversationId = null;
+let isSending = false;
+let agentEvents = [];
+
+const EMOJI = { calendar: '🏃‍♀️', todo: '🛒', memo: '💡' };
+const FARM_EMOJI = ['🌰','🌱','🌿','🌸','🌻'];
+const FARM_NAME = ['种子','小嫩芽','小苗','花苞','向日葵'];
+
+// ---- Tab switching ----
+document.querySelectorAll('.tab').forEach(t => {
+  t.addEventListener('click', () => {
+    document.querySelectorAll('.tab').forEach(x => x.classList.remove('active'));
+    document.querySelectorAll('.page').forEach(x => x.classList.remove('active'));
+    t.classList.add('active');
+    activeTab = t.dataset.tab;
+    document.getElementById(activeTab + 'Page').classList.add('active');
+    document.getElementById('inputBar').style.display = activeTab === 'chat' ? 'flex' : 'none';
+    if (activeTab === 'chat') document.getElementById('chatInput').focus();
+  });
+});
+
+// ---- API helpers ----
+async function api(path, opts = {}) {
+  const res = await fetch(API + path, {
+    headers: { 'Content-Type': 'application/json' },
+    ...opts,
+  });
+  if (!res.ok) throw new Error(`${res.status} ${res.statusText}`);
+  return res;
+}
+
+async function getJson(path) {
+  return (await api(path)).json();
+}
+
+function showToast(msg) {
+  const t = document.createElement('div');
+  t.className = 'toast';
+  t.textContent = msg;
+  document.body.appendChild(t);
+  setTimeout(() => t.remove(), 2500);
+}
+
+// ---- Board ----
+function fmtDate(s) {
+  if (!s) return '';
+  const d = new Date(s);
+  const now = new Date();
+  const diff = (d - now) / 3600000;
+  if (diff < 0 && diff > -24) return '今天 ' + d.toTimeString().slice(0,5);
+  if (diff > 0 && diff < 24) return '今天 ' + d.toTimeString().slice(0,5);
+  return d.toLocaleDateString('zh-CN', {month:'short', day:'numeric'}) + ' ' + d.toTimeString().slice(0,5);
+}
+
+function renderBoard(items) {
+  const now = new Date();
+  const today = [], todos = [], upcoming = [], done = [];
+  for (const it of items) {
+    if (it.status === 'completed') { done.push(it); continue; }
+    if (it.type === 'todo' && !it.scheduled_at) { todos.push(it); continue; }
+    if (it.scheduled_at) {
+      const d = new Date(it.scheduled_at);
+      const diff = (d - now) / 3600000;
+      if (diff > -24 && diff < 24) today.push(it);
+      else if (diff >= 24) upcoming.push(it);
+      else done.push(it);
+    } else { todos.push(it); }
+  }
+  const section = (title, color, list) => `
+    <div class="section">
+      <div class="section-title"><div class="section-bar" style="background:${color}"></div>${title}（${list.length}）</div>
+      ${list.map(renderCard).join('') || '<div class="empty">暂无</div>'}
+    </div>`;
+  document.getElementById('boardContent').innerHTML =
+    section('今天', 'var(--today-bar)', today) +
+    section('待办', 'var(--todo-bar)', todos) +
+    section('即将到来', 'var(--upcoming-bar)', upcoming) +
+    section('已完成', 'var(--completed-bar)', done);
+  document.querySelectorAll('.card-check').forEach(c => {
+    c.addEventListener('click', async (e) => {
+      e.stopPropagation();
+      const id = c.dataset.id;
+      try {
+        await api(`/items/${id}`, { method: 'PATCH', body: JSON.stringify({ status: 'completed' }) });
+        await refreshBoard();
+        await refreshFarm();
+      } catch (err) { showToast('完成失败：' + err.message); }
+    });
+  });
+}
+
+function renderCard(it) {
+  const done = it.status === 'completed';
+  return `
+    <div class="card">
+      <div class="card-emoji">${EMOJI[it.type] || '📌'}</div>
+      <div class="card-body">
+        <div class="card-title" style="${done ? 'text-decoration:line-through;color:var(--text-secondary)' : ''}">${it.title}</div>
+        <div class="card-meta">
+          ${it.scheduled_at ? `<span>📅 ${fmtDate(it.scheduled_at)}</span>` : ''}
+          ${it.duration_minutes ? `<span>⏱ ${it.duration_minutes}分钟</span>` : ''}
+          ${it.priority ? `<span class="chip">P${it.priority}</span>` : ''}
+          ${(it.tags||[]).map(t => `<span class="chip">${t}</span>`).join('')}
+          ${done ? '<span class="chip done">已完成</span>' : ''}
+        </div>
+      </div>
+      <div class="card-check ${done ? 'done' : ''}" data-id="${it.id}">${done ? '✓' : ''}</div>
+    </div>`;
+}
+
+async function refreshBoard() {
+  try {
+    const items = await getJson('/items');
+    renderBoard(items);
+    document.getElementById('statusDot').classList.remove('err');
+    document.getElementById('statusText').textContent = `已连接 · ${items.length} 项`;
+  } catch (e) {
+    document.getElementById('statusDot').classList.add('err');
+    document.getElementById('statusText').textContent = '后端未连接';
+    document.getElementById('boardContent').innerHTML = `<div class="empty">无法连接后端：${e.message}</div>`;
+  }
+}
+
+// ---- Farm ----
+function renderFarm(farm) {
+  const stage = Math.min(farm.growth_stage, 4);
+  const nutrients = farm.nutrients;
+  const dots = Array.from({length: 3}, (_, i) =>
+    `<div class="nutrient ${i < nutrients ? 'filled' : ''}"></div>`).join('');
+  document.getElementById('farmContent').innerHTML = `
+    <div class="farm-bg">
+      <div class="farm-emoji">${FARM_EMOJI[stage]}</div>
+      <div class="farm-name">${FARM_NAME[stage]}</div>
+      <div style="font-size:13px;color:#6B7280;margin-top:4px">再完成 ${3 - nutrients} 项即可升级</div>
+      <div class="farm-progress">${dots}</div>
+    </div>
+    <div class="section">
+      <div class="section-title"><div class="section-bar" style="background:var(--primary)"></div>农场说明</div>
+      <div style="font-size:13px;color:var(--text-secondary);line-height:1.6;padding:0 4px">
+        每完成一项计划，小苗就会吸收一点养分。攒满 3 点养分，小苗就会成长到下一阶段。
+        让计划落地，让小苗开花 🌻。
+      </div>
+    </div>`;
+}
+
+async function refreshFarm() {
+  try {
+    const farm = await getJson('/farm');
+    renderFarm(farm);
+  } catch (e) {
+    document.getElementById('farmContent').innerHTML = `<div class="empty">加载失败：${e.message}</div>`;
+  }
+}
+
+// ---- Chat (SSE) ----
+function appendBubble(role, text) {
+  const div = document.createElement('div');
+  div.className = 'bubble ' + role;
+  div.textContent = text;
+  document.getElementById('chatList').appendChild(div);
+  scrollToBottom();
+  return div;
+}
+
+function scrollToBottom() {
+  window.scrollTo(0, document.body.scrollHeight);
+}
+
+function renderAgentBubble() {
+  const list = document.getElementById('chatList');
+  let bubble = document.getElementById('liveAgentBubble');
+  if (!bubble) {
+    bubble = document.createElement('div');
+    bubble.className = 'agent-bubble';
+    bubble.id = 'liveAgentBubble';
+    list.appendChild(bubble);
+  }
+  let html = `
+    <div class="agent-header">
+      <div class="pulsing-dot"></div>
+      <div class="agent-title">小助手正在思考</div>
+    </div>`;
+  for (const ev of agentEvents) {
+    if (ev.type === 'thinking') {
+      html += `<div class="agent-line">💭 ${ev.text}</div>`;
+    } else if (ev.type === 'tool_call') {
+      const args = ev.args ? JSON.stringify(ev.args, null, 0) : '';
+      html += `<div class="agent-line tool-call"><span class="label">🔧 调用工具</span> ${ev.tool} <code style="font-size:11px;color:#6B7280">${args}</code></div>`;
+    } else if (ev.type === 'tool_result') {
+      const r = typeof ev.result === 'string' ? ev.result : JSON.stringify(ev.result);
+      const short = r.length > 80 ? r.slice(0, 80) + '…' : r;
+      html += `<div class="agent-line tool-result"><span class="label">✅ 工具结果</span> ${ev.tool}: <code style="font-size:11px;color:#6B7280">${short}</code></div>`;
+    } else if (ev.type === 'message') {
+      html += `<div class="agent-line" style="border-left-color:var(--primary)"><span class="label">💬</span> ${ev.text}</div>`;
+    } else if (ev.type === 'error') {
+      html += `<div class="agent-line" style="border-left-color:#EF4444"><span class="label" style="color:#EF4444">⚠️ 错误</span> ${ev.message}</div>`;
+    }
+  }
+  html += `<div class="typing"><span></span><span></span><span></span></div>`;
+  bubble.innerHTML = html;
+  scrollToBottom();
+}
+
+function removeAgentBubble() {
+  const b = document.getElementById('liveAgentBubble');
+  if (b) b.remove();
+}
+
+async function sendMessage() {
+  const input = document.getElementById('chatInput');
+  const text = input.value.trim();
+  if (!text || isSending) return;
+  input.value = '';
+  appendBubble('user', text);
+  isSending = true;
+  agentEvents = [];
+  document.getElementById('sendBtn').disabled = true;
+  renderAgentBubble();
+
+  try {
+    const res = await fetch(API + '/chat', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ message: text, conversation_id: conversationId, time_zone: Intl.DateTimeFormat().resolvedOptions().timeZone || 'Asia/Shanghai' }),
+    });
+    if (!res.ok) {
+      const errText = await res.text();
+      agentEvents.push({ type: 'error', message: `HTTP ${res.status}: ${errText}` });
+      renderAgentBubble();
+      isSending = false;
+      document.getElementById('sendBtn').disabled = false;
+      return;
+    }
+    const reader = res.body.getReader();
+    const decoder = new TextDecoder();
+    let buffer = '';
+    let finalMessage = '';
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      buffer += decoder.decode(value, { stream: true });
+      const lines = buffer.split('\n');
+      buffer = lines.pop();
+      let eventType = '';
+      for (const line of lines) {
+        if (line.startsWith('event: ')) {
+          eventType = line.slice(7).trim();
+        } else if (line.startsWith('data: ') && eventType) {
+          try {
+            const data = JSON.parse(line.slice(6));
+            const ev = { type: eventType, ...data };
+            agentEvents.push(ev);
+            if (eventType === 'message') finalMessage = data.text || '';
+            if (eventType === 'done') conversationId = data.conversation_id;
+            renderAgentBubble();
+          } catch (e) {}
+          eventType = '';
+        }
+      }
+    }
+    removeAgentBubble();
+    appendBubble('assistant', finalMessage || '已完成。');
+    await refreshBoard();
+    await refreshFarm();
+  } catch (e) {
+    removeAgentBubble();
+    appendBubble('assistant', '我刚才没有处理成功，请换个说法再试一次。');
+    showToast('请求失败：' + e.message);
+  } finally {
+    isSending = false;
+    document.getElementById('sendBtn').disabled = false;
+  }
+}
+
+document.getElementById('sendBtn').addEventListener('click', sendMessage);
+document.getElementById('chatInput').addEventListener('keydown', (e) => {
+  if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMessage(); }
+});
+
+// ---- Init ----
+(async () => {
+  await refreshBoard();
+  await refreshFarm();
+  appendBubble('assistant', '你好呀！我是你的小助手 🌱\n\n可以试试：\n· "帮我加一个明天下午3点的会议"\n· "今天还有什么待办"\n· "完成买早餐食材"');
+})();
+</script>
+</body>
+</html>
