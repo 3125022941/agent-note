@@ -47,6 +47,7 @@ def create_app() -> FastAPI:
         return {"status": "ok"}
 
     @app.get("/preview", tags=["meta"], response_class=HTMLResponse)
+    @app.get("/", tags=["meta"], response_class=HTMLResponse, include_in_schema=False)
     def preview() -> HTMLResponse:
         """联通预览页：模拟 Flutter UI，调用 REST + SSE。"""
         html_path = Path(__file__).parent / "preview.html"
