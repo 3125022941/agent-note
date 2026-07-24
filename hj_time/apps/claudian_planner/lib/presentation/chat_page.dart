@@ -640,125 +640,25 @@ class _CatAvatar extends StatelessWidget {
     return SizedBox(
       width: size,
       height: size,
-      child: CustomPaint(
-        size: Size.square(size),
-        painter: _CatAvatarPainter(),
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          color: const Color(0xFFFCE7F3),
+          shape: BoxShape.circle,
+          border: Border.all(
+            color: Colors.white,
+            width: 1.5,
+          ),
+        ),
+        child: ClipOval(
+          child: Image.asset(
+            'assets/images/cato_avatar.png',
+            fit: BoxFit.cover,
+            filterQuality: FilterQuality.medium,
+          ),
+        ),
       ),
     );
   }
-}
-
-class _CatAvatarPainter extends CustomPainter {
-  @override
-  void paint(Canvas canvas, Size size) {
-    final badge = Paint()..color = const Color(0xFFFF1493);
-    final black = Paint()..color = const Color(0xFF101014);
-    final innerEar = Paint()..color = const Color(0xFFFF7AC1);
-    final face = Paint()..color = const Color(0xFFFF4FB3);
-    final shine = Paint()..color = Colors.white;
-    final faceStroke = Paint()
-      ..color = const Color(0xFFFF4FB3)
-      ..strokeWidth = size.width * 0.045
-      ..style = PaintingStyle.stroke
-      ..strokeCap = StrokeCap.round;
-
-    final radius = size.shortestSide / 2;
-    final center = Offset(radius, radius);
-    canvas.drawCircle(center, radius, badge);
-
-    final leftEar = Path()
-      ..moveTo(size.width * 0.20, size.height * 0.40)
-      ..lineTo(size.width * 0.30, size.height * 0.15)
-      ..lineTo(size.width * 0.45, size.height * 0.34)
-      ..close();
-    final rightEar = Path()
-      ..moveTo(size.width * 0.55, size.height * 0.34)
-      ..lineTo(size.width * 0.70, size.height * 0.15)
-      ..lineTo(size.width * 0.80, size.height * 0.40)
-      ..close();
-    canvas.drawPath(leftEar, black);
-    canvas.drawPath(rightEar, black);
-
-    canvas.drawPath(
-      Path()
-        ..moveTo(size.width * 0.30, size.height * 0.24)
-        ..lineTo(size.width * 0.34, size.height * 0.34)
-        ..lineTo(size.width * 0.39, size.height * 0.30)
-        ..close(),
-      innerEar,
-    );
-    canvas.drawPath(
-      Path()
-        ..moveTo(size.width * 0.70, size.height * 0.24)
-        ..lineTo(size.width * 0.61, size.height * 0.30)
-        ..lineTo(size.width * 0.66, size.height * 0.34)
-        ..close(),
-      innerEar,
-    );
-
-    canvas.drawOval(
-      Rect.fromLTWH(
-        size.width * 0.17,
-        size.height * 0.26,
-        size.width * 0.66,
-        size.height * 0.63,
-      ),
-      black,
-    );
-
-    canvas.drawCircle(
-      Offset(size.width * 0.38, size.height * 0.53),
-      size.width * 0.055,
-      face,
-    );
-    canvas.drawCircle(
-      Offset(size.width * 0.62, size.height * 0.53),
-      size.width * 0.055,
-      face,
-    );
-    canvas.drawCircle(
-      Offset(size.width * 0.40, size.height * 0.50),
-      size.width * 0.015,
-      shine,
-    );
-    canvas.drawCircle(
-      Offset(size.width * 0.64, size.height * 0.50),
-      size.width * 0.015,
-      shine,
-    );
-    canvas.drawCircle(
-      Offset(size.width * 0.50, size.height * 0.65),
-      size.width * 0.035,
-      face,
-    );
-    canvas.drawArc(
-      Rect.fromLTWH(
-        size.width * 0.40,
-        size.height * 0.63,
-        size.width * 0.10,
-        size.height * 0.10,
-      ),
-      0.2,
-      2.2,
-      false,
-      faceStroke,
-    );
-    canvas.drawArc(
-      Rect.fromLTWH(
-        size.width * 0.50,
-        size.height * 0.63,
-        size.width * 0.10,
-        size.height * 0.10,
-      ),
-      0.7,
-      2.2,
-      false,
-      faceStroke,
-    );
-  }
-
-  @override
-  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }
 
 class _PulsingDot extends StatefulWidget {
