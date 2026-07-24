@@ -95,7 +95,7 @@ void main() {
     ) {
       final provider = image.image;
       return provider is AssetImage &&
-          provider.assetName == 'assets/images/cato_avatar.png';
+          provider.assetName == 'assets/images/cato_avatar.jpg';
     });
     expect(avatarImages, hasLength(1));
   });

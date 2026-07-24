@@ -651,7 +651,7 @@ class _CatAvatar extends StatelessWidget {
         ),
         child: ClipOval(
           child: Image.asset(
-            'assets/images/cato_avatar.png',
+            'assets/images/cato_avatar.jpg',
             fit: BoxFit.cover,
             filterQuality: FilterQuality.medium,
           ),
