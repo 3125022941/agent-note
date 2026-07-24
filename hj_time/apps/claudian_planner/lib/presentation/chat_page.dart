@@ -639,30 +639,10 @@ class _CatAvatar extends StatelessWidget {
   Widget build(BuildContext context) {
     return SizedBox(
       width: size,
-      height: size + 14,
-      child: Stack(
-        clipBehavior: Clip.none,
-        alignment: Alignment.bottomCenter,
-        children: [
-          Positioned(
-            top: 0,
-            child: Text(
-              '喵',
-              style: TextStyle(
-                fontSize: size * 0.28,
-                fontWeight: FontWeight.w800,
-                color: const Color(0xFFFF1493),
-              ),
-            ),
-          ),
-          Positioned(
-            bottom: 0,
-            child: CustomPaint(
-              size: Size.square(size),
-              painter: _CatAvatarPainter(),
-            ),
-          ),
-        ],
+      height: size,
+      child: CustomPaint(
+        size: Size.square(size),
+        painter: _CatAvatarPainter(),
       ),
     );
   }
@@ -671,38 +651,110 @@ class _CatAvatar extends StatelessWidget {
 class _CatAvatarPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
-    final black = Paint()..color = const Color(0xFF111113);
-    final pink = Paint()..color = const Color(0xFFFF1493);
-    final blush = Paint()..color = const Color(0xFFFFA6C8);
-    final stroke = Paint()
-      ..color = const Color(0xFFFF1493)
-      ..strokeWidth = size.width * 0.08
+    final badge = Paint()..color = const Color(0xFFFF1493);
+    final black = Paint()..color = const Color(0xFF101014);
+    final innerEar = Paint()..color = const Color(0xFFFF7AC1);
+    final face = Paint()..color = const Color(0xFFFF4FB3);
+    final shine = Paint()..color = Colors.white;
+    final faceStroke = Paint()
+      ..color = const Color(0xFFFF4FB3)
+      ..strokeWidth = size.width * 0.045
       ..style = PaintingStyle.stroke
       ..strokeCap = StrokeCap.round;
 
-    final earPath = Path()
-      ..moveTo(size.width * 0.18, size.height * 0.34)
-      ..lineTo(size.width * 0.28, size.height * 0.06)
-      ..lineTo(size.width * 0.42, size.height * 0.28)
-      ..moveTo(size.width * 0.58, size.height * 0.28)
-      ..lineTo(size.width * 0.72, size.height * 0.06)
-      ..lineTo(size.width * 0.82, size.height * 0.34);
-    canvas.drawPath(earPath, black);
-    canvas.drawOval(Rect.fromLTWH(0, size.height * 0.2, size.width, size.height * 0.76), black);
+    final radius = size.shortestSide / 2;
+    final center = Offset(radius, radius);
+    canvas.drawCircle(center, radius, badge);
 
-    canvas.drawCircle(Offset(size.width * 0.36, size.height * 0.5), size.width * 0.045, blush);
-    canvas.drawCircle(Offset(size.width * 0.64, size.height * 0.5), size.width * 0.045, blush);
-    canvas.drawLine(
-      Offset(size.width * 0.48, size.height * 0.48),
-      Offset(size.width * 0.48, size.height * 0.62),
-      stroke,
+    final leftEar = Path()
+      ..moveTo(size.width * 0.20, size.height * 0.40)
+      ..lineTo(size.width * 0.30, size.height * 0.15)
+      ..lineTo(size.width * 0.45, size.height * 0.34)
+      ..close();
+    final rightEar = Path()
+      ..moveTo(size.width * 0.55, size.height * 0.34)
+      ..lineTo(size.width * 0.70, size.height * 0.15)
+      ..lineTo(size.width * 0.80, size.height * 0.40)
+      ..close();
+    canvas.drawPath(leftEar, black);
+    canvas.drawPath(rightEar, black);
+
+    canvas.drawPath(
+      Path()
+        ..moveTo(size.width * 0.30, size.height * 0.24)
+        ..lineTo(size.width * 0.34, size.height * 0.34)
+        ..lineTo(size.width * 0.39, size.height * 0.30)
+        ..close(),
+      innerEar,
     );
-    canvas.drawLine(
-      Offset(size.width * 0.58, size.height * 0.48),
-      Offset(size.width * 0.58, size.height * 0.62),
-      stroke,
+    canvas.drawPath(
+      Path()
+        ..moveTo(size.width * 0.70, size.height * 0.24)
+        ..lineTo(size.width * 0.61, size.height * 0.30)
+        ..lineTo(size.width * 0.66, size.height * 0.34)
+        ..close(),
+      innerEar,
     );
-    canvas.drawCircle(Offset(size.width * 0.53, size.height * 0.69), size.width * 0.035, pink);
+
+    canvas.drawOval(
+      Rect.fromLTWH(
+        size.width * 0.17,
+        size.height * 0.26,
+        size.width * 0.66,
+        size.height * 0.63,
+      ),
+      black,
+    );
+
+    canvas.drawCircle(
+      Offset(size.width * 0.38, size.height * 0.53),
+      size.width * 0.055,
+      face,
+    );
+    canvas.drawCircle(
+      Offset(size.width * 0.62, size.height * 0.53),
+      size.width * 0.055,
+      face,
+    );
+    canvas.drawCircle(
+      Offset(size.width * 0.40, size.height * 0.50),
+      size.width * 0.015,
+      shine,
+    );
+    canvas.drawCircle(
+      Offset(size.width * 0.64, size.height * 0.50),
+      size.width * 0.015,
+      shine,
+    );
+    canvas.drawCircle(
+      Offset(size.width * 0.50, size.height * 0.65),
+      size.width * 0.035,
+      face,
+    );
+    canvas.drawArc(
+      Rect.fromLTWH(
+        size.width * 0.40,
+        size.height * 0.63,
+        size.width * 0.10,
+        size.height * 0.10,
+      ),
+      0.2,
+      2.2,
+      false,
+      faceStroke,
+    );
+    canvas.drawArc(
+      Rect.fromLTWH(
+        size.width * 0.50,
+        size.height * 0.63,
+        size.width * 0.10,
+        size.height * 0.10,
+      ),
+      0.7,
+      2.2,
+      false,
+      faceStroke,
+    );
   }
 
   @override
