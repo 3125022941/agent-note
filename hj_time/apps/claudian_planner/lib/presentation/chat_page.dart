@@ -58,7 +58,7 @@ class _ChatPageState extends State<ChatPage> {
       return Scaffold(
         backgroundColor: ClaudianColors.background,
         appBar: AppBar(
-          title: const Text('对话计划'),
+          title: const Text('CATO 计划喵'),
           backgroundColor: Colors.transparent,
           elevation: 0,
         ),
@@ -117,7 +117,9 @@ class _ChatPageState extends State<ChatPage> {
                   ),
                 ),
               _QuickActions(
-                onImportCalendar: controller.importCalendar,
+                onBoard: controller.refresh,
+                onToday: () => _fillDraft('老大，帮我整理今天安排'),
+                onReminder: () => _fillDraft('提醒我 '),
                 onUndo: controller.undoLast,
                 onNewTodo: () => _focus.requestFocus(),
               ),
@@ -159,6 +161,12 @@ class _ChatPageState extends State<ChatPage> {
     _message.clear();
     await widget.controller.submitMessage(text);
   }
+
+  void _fillDraft(String text) {
+    _message.text = text;
+    _message.selection = TextSelection.collapsed(offset: text.length);
+    _focus.requestFocus();
+  }
 }
 
 // ---------- 空状态 ----------
@@ -175,7 +183,7 @@ class _EmptyConversation extends StatelessWidget {
           Text('🌱', style: TextStyle(fontSize: 40)),
           SizedBox(height: 8),
           Text(
-            '嗨，我是你的小助手',
+            '老大，今天想安排点什么喵？',
             style: TextStyle(
               fontSize: 13,
               fontWeight: FontWeight.w700,
@@ -184,7 +192,7 @@ class _EmptyConversation extends StatelessWidget {
           ),
           SizedBox(height: 4),
           Text(
-            '试试"明晚 8 点健身"',
+            '试试“明天上午十点项目会，提醒我”',
             style: TextStyle(fontSize: 11, color: ClaudianColors.textSecondary),
           ),
         ],
@@ -197,12 +205,16 @@ class _EmptyConversation extends StatelessWidget {
 
 class _QuickActions extends StatelessWidget {
   const _QuickActions({
-    required this.onImportCalendar,
+    required this.onBoard,
+    required this.onToday,
+    required this.onReminder,
     required this.onUndo,
     required this.onNewTodo,
   });
 
-  final VoidCallback onImportCalendar;
+  final VoidCallback onBoard;
+  final VoidCallback onToday;
+  final VoidCallback onReminder;
   final VoidCallback onUndo;
   final VoidCallback onNewTodo;
 
@@ -213,9 +225,11 @@ class _QuickActions extends StatelessWidget {
       child: ListView(
         scrollDirection: Axis.horizontal,
         children: [
-          _QuickChip(emoji: '➕', label: '新建待办', onTap: onNewTodo),
+          _QuickChip(emoji: '🗂️', label: '看板', onTap: onBoard),
           const SizedBox(width: 8),
-          _QuickChip(emoji: '📅', label: '导入日历', onTap: onImportCalendar),
+          _QuickChip(emoji: '📋', label: '今天安排', onTap: onToday),
+          const SizedBox(width: 8),
+          _QuickChip(emoji: '⏰', label: '提醒我', onTap: onReminder),
           const SizedBox(width: 8),
           _QuickChip(emoji: '↩️', label: '撤销', onTap: onUndo),
         ],
@@ -298,7 +312,7 @@ class _InputBar extends StatelessWidget {
               controller: controller,
               focusNode: focus,
               decoration: const InputDecoration(
-                hintText: '例如：明晚 8 点健身',
+                hintText: '和 CATO 说：明天上午十点项目会，提醒我',
                 hintStyle: TextStyle(color: ClaudianColors.textSecondary, fontSize: 13),
                 border: InputBorder.none,
                 enabledBorder: InputBorder.none,
@@ -319,7 +333,7 @@ class _InputBar extends StatelessWidget {
                 borderRadius: BorderRadius.circular(999),
               ),
             ),
-            child: Text(isSending ? '理解中...' : '发送'),
+            child: Text(isSending ? '整理中...' : '发送'),
           ),
         ],
       ),
@@ -355,16 +369,7 @@ class _MessageBubble extends StatelessWidget {
                 padding: const EdgeInsets.only(right: 8),
                 child: Opacity(
                   opacity: showAvatar ? 1 : 0,
-                  child: Container(
-                    width: 32,
-                    height: 32,
-                    alignment: Alignment.center,
-                    decoration: const BoxDecoration(
-                      shape: BoxShape.circle,
-                      gradient: ClaudianGradients.primaryButton,
-                    ),
-                    child: const Text('🌱', style: TextStyle(fontSize: 16)),
-                  ),
+                  child: const _CatAvatar(size: 34),
                 ),
               ),
             ConstrainedBox(
@@ -382,7 +387,7 @@ class _MessageBubble extends StatelessWidget {
       return Container(
         padding: const EdgeInsets.all(12),
         decoration: const BoxDecoration(
-          gradient: ClaudianGradients.primaryButton,
+          color: Color(0xFFDCEBFF),
           borderRadius: BorderRadius.only(
             topLeft: Radius.circular(16),
             topRight: Radius.circular(16),
@@ -392,27 +397,30 @@ class _MessageBubble extends StatelessWidget {
         ),
         child: Text(
           message.text,
-          style: const TextStyle(color: Colors.white, fontSize: 14, height: 1.4),
+          style: const TextStyle(
+            color: Color(0xFF1F3A5F),
+            fontSize: 14,
+            height: 1.4,
+          ),
         ),
       );
     }
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: const Color(0xFFF0F1F4),
         borderRadius: const BorderRadius.only(
-          topLeft: Radius.circular(0),
-          topRight: Radius.circular(16),
-          bottomLeft: Radius.circular(16),
-          bottomRight: Radius.circular(16),
+          topLeft: Radius.circular(6),
+          topRight: Radius.circular(8),
+          bottomLeft: Radius.circular(8),
+          bottomRight: Radius.circular(8),
         ),
-        boxShadow: ClaudianShadows.card,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            message.text,
+            _formatAssistantText(message.text),
             style: const TextStyle(
               color: ClaudianColors.textPrimary,
               fontSize: 14,
@@ -444,23 +452,14 @@ class _AgentEventBubble extends StatelessWidget {
           children: [
             Padding(
               padding: const EdgeInsets.only(right: 8),
-              child: Container(
-                width: 32,
-                height: 32,
-                alignment: Alignment.center,
-                decoration: const BoxDecoration(
-                  shape: BoxShape.circle,
-                  gradient: ClaudianGradients.primaryButton,
-                ),
-                child: const Text('🌱', style: TextStyle(fontSize: 16)),
-              ),
+              child: const _CatAvatar(size: 34),
             ),
             ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 280),
               child: Container(
                 padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(
-                  color: Colors.white,
+                  color: const Color(0xFFF0F1F4),
                   borderRadius: const BorderRadius.only(
                     topLeft: Radius.circular(0),
                     topRight: Radius.circular(16),
@@ -478,7 +477,7 @@ class _AgentEventBubble extends StatelessWidget {
                         _PulsingDot(),
                         SizedBox(width: 6),
                         Text(
-                          '小助手正在思考',
+                          'CATO 正在整理',
                           style: TextStyle(
                             fontSize: 12,
                             fontWeight: FontWeight.w700,
@@ -509,7 +508,7 @@ class _AgentEventLine extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return switch (event) {
-      api.ThinkingEvent() => Padding(
+      api.ThinkingEvent(:final text) => Padding(
           padding: const EdgeInsets.only(bottom: 4),
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -518,7 +517,7 @@ class _AgentEventLine extends StatelessWidget {
               const SizedBox(width: 6),
               Expanded(
                 child: Text(
-                  event.text.isEmpty ? '...' : event.text,
+                  text.isEmpty ? '正在理解老大的安排...' : text,
                   style: const TextStyle(
                     fontSize: 12,
                     color: ClaudianColors.textSecondary,
@@ -530,7 +529,7 @@ class _AgentEventLine extends StatelessWidget {
             ],
           ),
         ),
-      api.ToolCallEvent() => Padding(
+      api.ToolCallEvent(:final tool, :final args) => Padding(
           padding: const EdgeInsets.only(bottom: 4),
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -539,7 +538,7 @@ class _AgentEventLine extends StatelessWidget {
               const SizedBox(width: 6),
               Expanded(
                 child: Text(
-                  _formatToolCall(event),
+                  _formatToolCall(tool, args),
                   style: const TextStyle(
                     fontSize: 12,
                     color: ClaudianColors.textPrimary,
@@ -550,7 +549,7 @@ class _AgentEventLine extends StatelessWidget {
             ],
           ),
         ),
-      api.ToolResultEvent() => Padding(
+      api.ToolResultEvent(:final tool, :final result) => Padding(
           padding: const EdgeInsets.only(bottom: 4),
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -559,7 +558,7 @@ class _AgentEventLine extends StatelessWidget {
               const SizedBox(width: 6),
               Expanded(
                 child: Text(
-                  _formatToolResult(event),
+                  _formatToolResult(tool, result),
                   style: const TextStyle(
                     fontSize: 12,
                     color: ClaudianColors.textSecondary,
@@ -570,10 +569,10 @@ class _AgentEventLine extends StatelessWidget {
             ],
           ),
         ),
-      api.MessageEvent() => Padding(
+      api.MessageEvent(:final text) => Padding(
           padding: const EdgeInsets.only(bottom: 4),
           child: Text(
-            event.text,
+            text,
             style: const TextStyle(
               fontSize: 13,
               color: ClaudianColors.textPrimary,
@@ -582,7 +581,7 @@ class _AgentEventLine extends StatelessWidget {
           ),
         ),
       api.DoneEvent() => const SizedBox.shrink(),
-      api.ErrorEvent() => Padding(
+      api.ErrorEvent(:final message) => Padding(
           padding: const EdgeInsets.only(bottom: 4),
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -591,7 +590,7 @@ class _AgentEventLine extends StatelessWidget {
               const SizedBox(width: 6),
               Expanded(
                 child: Text(
-                  event.message,
+                  message,
                   style: const TextStyle(
                     fontSize: 12,
                     color: Color(0xFFDC2626),
@@ -605,22 +604,109 @@ class _AgentEventLine extends StatelessWidget {
     };
   }
 
-  String _formatToolCall(api.ToolCallEvent ev) {
-    final args = ev.args;
+  String _formatToolCall(String tool, Map<String, dynamic> args) {
     final title = args['title'] as String?;
     if (title != null && title.isNotEmpty) {
-      return '${ev.tool}($title)';
+      return '正在记录：$title';
     }
-    return ev.tool;
+    if (tool == 'query_items') return '正在翻看安排';
+    if (tool == 'reschedule_item') return '正在调整时间';
+    return '正在处理';
   }
 
-  String _formatToolResult(api.ToolResultEvent ev) {
-    final result = ev.result;
+  String _formatToolResult(String tool, Map<String, dynamic> result) {
     final ok = result['ok'] as bool? ?? result['success'] as bool?;
-    if (ok == true) return '${ev.tool} ✓';
-    if (ok == false) return '${ev.tool} ✗';
-    return ev.tool;
+    if (ok == false || result['status'] == 'error') return '没处理成，等老大确认一下';
+    if (tool == 'create_item') return '已记录';
+    if (tool == 'query_items') return '已整理';
+    if (tool == 'reschedule_item') return '已改好';
+    return '已完成';
   }
+}
+
+String _formatAssistantText(String text) {
+  final trimmed = text.trim();
+  if (trimmed.isEmpty) return '已完成喵。';
+  if (trimmed.contains('喵') || trimmed.contains('老大')) return trimmed;
+  return '$trimmed 喵';
+}
+
+class _CatAvatar extends StatelessWidget {
+  const _CatAvatar({required this.size});
+  final double size;
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      width: size,
+      height: size + 14,
+      child: Stack(
+        clipBehavior: Clip.none,
+        alignment: Alignment.bottomCenter,
+        children: [
+          Positioned(
+            top: 0,
+            child: Text(
+              '喵',
+              style: TextStyle(
+                fontSize: size * 0.28,
+                fontWeight: FontWeight.w800,
+                color: const Color(0xFFFF1493),
+              ),
+            ),
+          ),
+          Positioned(
+            bottom: 0,
+            child: CustomPaint(
+              size: Size.square(size),
+              painter: _CatAvatarPainter(),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _CatAvatarPainter extends CustomPainter {
+  @override
+  void paint(Canvas canvas, Size size) {
+    final black = Paint()..color = const Color(0xFF111113);
+    final pink = Paint()..color = const Color(0xFFFF1493);
+    final blush = Paint()..color = const Color(0xFFFFA6C8);
+    final stroke = Paint()
+      ..color = const Color(0xFFFF1493)
+      ..strokeWidth = size.width * 0.08
+      ..style = PaintingStyle.stroke
+      ..strokeCap = StrokeCap.round;
+
+    final earPath = Path()
+      ..moveTo(size.width * 0.18, size.height * 0.34)
+      ..lineTo(size.width * 0.28, size.height * 0.06)
+      ..lineTo(size.width * 0.42, size.height * 0.28)
+      ..moveTo(size.width * 0.58, size.height * 0.28)
+      ..lineTo(size.width * 0.72, size.height * 0.06)
+      ..lineTo(size.width * 0.82, size.height * 0.34);
+    canvas.drawPath(earPath, black);
+    canvas.drawOval(Rect.fromLTWH(0, size.height * 0.2, size.width, size.height * 0.76), black);
+
+    canvas.drawCircle(Offset(size.width * 0.36, size.height * 0.5), size.width * 0.045, blush);
+    canvas.drawCircle(Offset(size.width * 0.64, size.height * 0.5), size.width * 0.045, blush);
+    canvas.drawLine(
+      Offset(size.width * 0.48, size.height * 0.48),
+      Offset(size.width * 0.48, size.height * 0.62),
+      stroke,
+    );
+    canvas.drawLine(
+      Offset(size.width * 0.58, size.height * 0.48),
+      Offset(size.width * 0.58, size.height * 0.62),
+      stroke,
+    );
+    canvas.drawCircle(Offset(size.width * 0.53, size.height * 0.69), size.width * 0.035, pink);
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }
 
 class _PulsingDot extends StatefulWidget {

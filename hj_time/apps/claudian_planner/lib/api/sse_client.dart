@@ -26,7 +26,7 @@ class SseAgentStream {
       buffer.addAll(chunk);
       // 按双换行（事件分隔）切分
       while (_hasCompleteEvent(buffer)) {
-        final rawEvent = _extractEvent(buffer);
+        final rawEvent = utf8.decode(_extractEvent(buffer));
         final event = _parseEvent(rawEvent);
         if (event != null) yield event;
       }
@@ -102,33 +102,34 @@ class SseAgentStream {
 ///
 /// 用 http.Client 发送，通过 response.stream 拿字节流解析。
 /// 注意：http 包的 streamedRequest 需要手动管理。
-Future<Stream<AgentEvent>> postChatStream(
+Stream<AgentEvent> postChatStream(
   Uri url,
   String message, {
   String? conversationId,
   String timeZone = 'Asia/Shanghai',
   Map<String, String>? headers,
-}) async {
+}) async* {
   final client = http.Client();
-  final body = jsonEncode({
-    'message': message,
-    if (conversationId != null) 'conversation_id': conversationId,
-    'time_zone': timeZone,
-  });
-  final request = http.Request('POST', url)
-    ..headers['Content-Type'] = 'application/json'
-    ..headers['Accept'] = 'text/event-stream'
-    ..body = body;
-  if (headers != null) request.headers.addAll(headers);
+  try {
+    final body = jsonEncode({
+      'message': message,
+      if (conversationId != null) 'conversation_id': conversationId,
+      'time_zone': timeZone,
+    });
+    final request = http.Request('POST', url)
+      ..headers['Content-Type'] = 'application/json'
+      ..headers['Accept'] = 'text/event-stream'
+      ..body = body;
+    if (headers != null) request.headers.addAll(headers);
 
-  final response = await client.send(request);
-  if (response.statusCode != 200) {
-    final errorBody = await response.stream.bytesToString();
+    final response = await client.send(request);
+    if (response.statusCode != 200) {
+      final errorBody = await response.stream.bytesToString();
+      throw Exception('SSE 请求失败 ${response.statusCode}: $errorBody');
+    }
+
+    yield* SseAgentStream(response.stream).parse();
+  } finally {
     client.close();
-    throw Exception('SSE 请求失败 ${response.statusCode}: $errorBody');
   }
-
-  final stream = SseAgentStream(response.stream).parse();
-  // 流结束后自动关闭 client
-  return stream.whenComplete(client.close);
 }
