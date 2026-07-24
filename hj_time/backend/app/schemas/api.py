@@ -118,3 +118,22 @@ class ConversationMessageOut(BaseModel):
 class ConversationDetail(BaseModel):
     conversation: ConversationOut
     messages: list[ConversationMessageOut]
+
+
+class ChatRequest(BaseModel):
+    message: str
+    conversation_id: str | None = None
+    time_zone: str = "Asia/Shanghai"
+
+
+class ToolEvent(BaseModel):
+    type: str  # tool_call / tool_result
+    tool: str | None = None
+    args: dict | None = None
+    result: dict | None = None
+
+
+class ChatResponse(BaseModel):
+    conversation_id: str
+    reply: str
+    tool_events: list[dict] = []

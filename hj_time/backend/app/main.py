@@ -8,7 +8,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app.config import get_settings
 from app.db import init_db
-from app.routes import config, conversations, farm, items
+from app.routes import chat, config, conversations, farm, items
 
 
 @asynccontextmanager
@@ -35,6 +35,7 @@ def create_app() -> FastAPI:
     app.include_router(farm.router)
     app.include_router(config.router)
     app.include_router(conversations.router)
+    app.include_router(chat.router)
 
     @app.get("/health", tags=["meta"])
     def health() -> dict:
