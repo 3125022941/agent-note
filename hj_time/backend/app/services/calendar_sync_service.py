@@ -17,6 +17,12 @@ def _sync_window(source: CalendarSource, now: datetime) -> tuple[datetime, datet
     )
 
 
+def _as_aware_utc(value: datetime) -> datetime:
+    if value.tzinfo is None:
+        return value.replace(tzinfo=timezone.utc)
+    return value
+
+
 def _mark_source_success(source: CalendarSource, now: datetime) -> None:
     source.last_synced_at = now
     source.last_sync_status = "success"
@@ -102,8 +108,10 @@ def sync_source(
     for uid, item in existing_items.items():
         if uid in seen_uids or item.external_removed_at is not None:
             continue
-        if item.scheduled_at and (item.scheduled_at < date_from or item.scheduled_at > date_to):
-            continue
+        if item.scheduled_at:
+            scheduled_at = _as_aware_utc(item.scheduled_at)
+            if scheduled_at < date_from or scheduled_at > date_to:
+                continue
         item.external_removed_at = now
         item.updated_at = now
         session.add(item)

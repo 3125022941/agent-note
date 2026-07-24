@@ -15,8 +15,10 @@ from app.schemas.api import (
     CalendarSourceCreate,
     CalendarSourceOut,
     CalendarSourceUpdate,
+    CalendarSyncResult,
     ItemCreate,
 )
+from app.services import calendar_sync_service
 from app.services.calendar_import_service import parse_ics, fetch_ics
 
 router = APIRouter(prefix="/calendar", tags=["calendar"])
@@ -65,6 +67,16 @@ def delete_calendar_source(
     if source is None:
         raise HTTPException(status_code=404, detail="Calendar source not found")
     return CalendarSourceOut.model_validate(source)
+
+
+@router.post("/sources/{source_id}/sync", response_model=CalendarSyncResult)
+def sync_calendar_source(
+    source_id: str, session: Session = Depends(get_session)
+) -> CalendarSyncResult:
+    source = calendar_source_repo.get_source(session, source_id)
+    if source is None:
+        raise HTTPException(status_code=404, detail="Calendar source not found")
+    return calendar_sync_service.sync_source(session, source)
 
 
 @router.post("/import")
