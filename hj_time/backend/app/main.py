@@ -12,7 +12,7 @@ from sqlmodel import Session
 from app.config import get_settings
 from app.db import get_session, init_db
 from app.repositories import item_repo
-from app.routes import chat, config, conversations, farm, items
+from app.routes import calendar_import, chat, config, conversations, farm, items
 from app.services import reminder_scheduler
 
 
@@ -38,11 +38,12 @@ def create_app() -> FastAPI:
         allow_methods=["*"],
         allow_headers=["*"],
     )
-    app.include_router(items.router)
-    app.include_router(farm.router)
+    app.include_router(chat.router)
     app.include_router(config.router)
     app.include_router(conversations.router)
-    app.include_router(chat.router)
+    app.include_router(farm.router)
+    app.include_router(items.router)
+    app.include_router(calendar_import.router)
 
     @app.get("/health", tags=["meta"])
     def health() -> dict:
