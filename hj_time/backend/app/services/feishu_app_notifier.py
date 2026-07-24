@@ -4,8 +4,8 @@
 - feishu_notifier：webhook 方式，发到群，无需 app_id/secret
 - feishu_app_notifier：应用机器人方式，发给个人，需 app_id/app_secret/open_id
 
-reminder_scheduler 优先用 app_notifier（发个人），
-未配置则回退 webhook（发群）。
+reminder_scheduler 只用 app_notifier（发个人），
+未配置或发送失败时不回退 webhook（发群）。
 
 配置项（存 AppConfig 表或 .env）：
 - feishu_app_id

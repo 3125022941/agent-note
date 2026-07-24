@@ -5,7 +5,7 @@
 - reminded_at 为空（未提醒过）
 - status = open
 
-命中则调 feishu_notifier.send_reminder，并标记 reminded_at。
+命中则调 feishu_app_notifier.send_reminder，并标记 reminded_at。
 """
 from __future__ import annotations
 
@@ -17,18 +17,20 @@ from sqlmodel import Session, select
 
 from app.db import engine
 from app.models import Item, ItemStatus
-from app.services import feishu_app_notifier, feishu_notifier
+from app.services import feishu_app_notifier
 
 logger = logging.getLogger(__name__)
 
 
 def _send_reminder(session: Session, item_title: str, scheduled_at: str) -> bool:
-    """优先用应用机器人（发个人），未配置则回退群 webhook。"""
-    if feishu_app_notifier.is_configured(session):
-        if feishu_app_notifier.send_reminder(session, item_title, scheduled_at):
-            return True
-        logger.warning("app notifier failed, fallback to webhook")
-    return feishu_notifier.send_reminder(session, item_title, scheduled_at)
+    """只用应用机器人（发个人），不回退群 webhook。"""
+    if not feishu_app_notifier.is_configured(session):
+        logger.info("feishu app notifier not configured, skip reminder")
+        return False
+    ok = feishu_app_notifier.send_reminder(session, item_title, scheduled_at)
+    if not ok:
+        logger.warning("feishu app notifier failed, reminder skipped")
+    return ok
 
 # 提前提醒窗口（分钟）
 REMIND_AHEAD_MINUTES = 15

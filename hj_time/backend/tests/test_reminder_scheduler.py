@@ -8,6 +8,7 @@ from sqlalchemy.pool import StaticPool
 from sqlmodel import Session, SQLModel, create_engine
 
 from app.models import Item, ItemStatus
+from app.services import feishu_notifier
 from app.services import reminder_scheduler
 
 
@@ -51,7 +52,11 @@ def test_scan_picks_up_due_unreminded_items(session, monkeypatch):
 
     pushed: list[str] = []
     monkeypatch.setattr(
-        "app.services.reminder_scheduler.feishu_notifier.send_reminder",
+        "app.services.reminder_scheduler.feishu_app_notifier.is_configured",
+        lambda s: True,
+    )
+    monkeypatch.setattr(
+        "app.services.reminder_scheduler.feishu_app_notifier.send_reminder",
         lambda s, title, when: pushed.append(title) or True,
     )
 
@@ -69,7 +74,11 @@ def test_scan_skips_completed_items(session, monkeypatch):
 
     pushed: list[str] = []
     monkeypatch.setattr(
-        "app.services.reminder_scheduler.feishu_notifier.send_reminder",
+        "app.services.reminder_scheduler.feishu_app_notifier.is_configured",
+        lambda s: True,
+    )
+    monkeypatch.setattr(
+        "app.services.reminder_scheduler.feishu_app_notifier.send_reminder",
         lambda s, title, when: pushed.append(title) or True,
     )
     reminder_scheduler._scan_and_remind()
@@ -83,7 +92,11 @@ def test_scan_skips_past_items(session, monkeypatch):
 
     pushed: list[str] = []
     monkeypatch.setattr(
-        "app.services.reminder_scheduler.feishu_notifier.send_reminder",
+        "app.services.reminder_scheduler.feishu_app_notifier.is_configured",
+        lambda s: True,
+    )
+    monkeypatch.setattr(
+        "app.services.reminder_scheduler.feishu_app_notifier.send_reminder",
         lambda s, title, when: pushed.append(title) or True,
     )
     reminder_scheduler._scan_and_remind()
@@ -93,7 +106,11 @@ def test_scan_skips_past_items(session, monkeypatch):
 def test_scan_no_items_when_empty(session, monkeypatch):
     pushed: list[str] = []
     monkeypatch.setattr(
-        "app.services.reminder_scheduler.feishu_notifier.send_reminder",
+        "app.services.reminder_scheduler.feishu_app_notifier.is_configured",
+        lambda s: True,
+    )
+    monkeypatch.setattr(
+        "app.services.reminder_scheduler.feishu_app_notifier.send_reminder",
         lambda s, title, when: pushed.append(title) or True,
     )
     reminder_scheduler._scan_and_remind()
@@ -105,9 +122,42 @@ def test_scan_marks_reminded_even_if_push_fails(session, monkeypatch):
     now = datetime.now(timezone.utc)
     due = _make_item(session, "推送失败项", now + timedelta(minutes=5))
     monkeypatch.setattr(
-        "app.services.reminder_scheduler.feishu_notifier.send_reminder",
+        "app.services.reminder_scheduler.feishu_app_notifier.is_configured",
+        lambda s: True,
+    )
+    monkeypatch.setattr(
+        "app.services.reminder_scheduler.feishu_app_notifier.send_reminder",
         lambda s, title, when: False,
     )
+    monkeypatch.setattr(
+        feishu_notifier,
+        "send_reminder",
+        lambda s, title, when: pytest.fail("should not fallback to group webhook"),
+    )
     reminder_scheduler._scan_and_remind()
+    session.refresh(due)
+    assert due.reminded_at is not None
+
+
+def test_scan_does_not_fallback_to_webhook_when_app_not_configured(session, monkeypatch):
+    """应用机器人未配置时不回退群机器人 webhook。"""
+    now = datetime.now(timezone.utc)
+    due = _make_item(session, "未配置应用机器人", now + timedelta(minutes=5))
+    monkeypatch.setattr(
+        "app.services.reminder_scheduler.feishu_app_notifier.is_configured",
+        lambda s: False,
+    )
+    monkeypatch.setattr(
+        "app.services.reminder_scheduler.feishu_app_notifier.send_reminder",
+        lambda s, title, when: pytest.fail("should not send app reminder when unconfigured"),
+    )
+    monkeypatch.setattr(
+        feishu_notifier,
+        "send_reminder",
+        lambda s, title, when: pytest.fail("should not fallback to group webhook"),
+    )
+
+    reminder_scheduler._scan_and_remind()
+
     session.refresh(due)
     assert due.reminded_at is not None
