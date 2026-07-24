@@ -111,11 +111,12 @@ Stream<AgentEvent> postChatStream(
 }) async* {
   final client = http.Client();
   try {
-    final body = jsonEncode({
+    final payload = {
       'message': message,
-      if (conversationId case final id?) 'conversation_id': id,
       'time_zone': timeZone,
-    });
+    };
+    if (conversationId != null) payload['conversation_id'] = conversationId;
+    final body = jsonEncode(payload);
     final request = http.Request('POST', url)
       ..headers['Content-Type'] = 'application/json'
       ..headers['Accept'] = 'text/event-stream'
