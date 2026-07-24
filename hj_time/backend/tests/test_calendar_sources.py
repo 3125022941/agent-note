@@ -4,6 +4,63 @@ from __future__ import annotations
 from fastapi.testclient import TestClient
 
 
+ICS_ONE = """BEGIN:VCALENDAR
+VERSION:2.0
+BEGIN:VEVENT
+UID:event-001@test
+DTSTAMP:20260724T100000Z
+DTSTART:20260725T100000Z
+DTEND:20260725T110000Z
+SUMMARY:项目评审
+END:VEVENT
+END:VCALENDAR
+"""
+
+
+ICS_UPDATED = """BEGIN:VCALENDAR
+VERSION:2.0
+BEGIN:VEVENT
+UID:event-001@test
+DTSTAMP:20260724T100000Z
+DTSTART:20260725T120000Z
+DTEND:20260725T130000Z
+SUMMARY:项目评审改期
+END:VEVENT
+END:VCALENDAR
+"""
+
+
+ICS_TWO = """BEGIN:VCALENDAR
+VERSION:2.0
+BEGIN:VEVENT
+UID:event-001@test
+DTSTAMP:20260724T100000Z
+DTSTART:20260725T100000Z
+DTEND:20260725T110000Z
+SUMMARY:项目评审
+END:VEVENT
+BEGIN:VEVENT
+UID:event-002@test
+DTSTAMP:20260724T100000Z
+DTSTART:20260726T090000Z
+DTEND:20260726T100000Z
+SUMMARY:客户拜访
+END:VEVENT
+END:VCALENDAR
+"""
+
+
+ICS_NO_UID = """BEGIN:VCALENDAR
+VERSION:2.0
+BEGIN:VEVENT
+DTSTAMP:20260724T100000Z
+DTSTART:20260725T100000Z
+SUMMARY:无 UID 事件
+END:VEVENT
+END:VCALENDAR
+"""
+
+
 def test_create_and_list_calendar_source(client: TestClient):
     resp = client.post(
         "/calendar/sources",
@@ -56,3 +113,105 @@ def test_delete_calendar_source_disables_it(client: TestClient):
 
     assert resp.status_code == 200
     assert resp.json()["enabled"] is False
+
+
+def test_sync_source_creates_readonly_calendar_items(client: TestClient, monkeypatch):
+    source = client.post(
+        "/calendar/sources",
+        json={"name": "Work", "ics_url": "https://example.com/work.ics"},
+    ).json()
+    monkeypatch.setattr("app.services.calendar_sync_service.fetch_ics", lambda url: ICS_ONE)
+
+    resp = client.post(f"/calendar/sources/{source['id']}/sync")
+
+    assert resp.status_code == 200
+    assert resp.json() == {
+        "status": "success",
+        "added": 1,
+        "updated": 0,
+        "removed": 0,
+        "skipped": 0,
+        "total_parsed": 1,
+        "message": None,
+    }
+    items = client.get("/items?type=calendar").json()
+    assert len(items) == 1
+    assert items[0]["title"] == "项目评审"
+    assert items[0]["source"] == "external_calendar"
+    assert items[0]["external_source_id"] == source["id"]
+    assert items[0]["external_event_id"] == "event-001@test"
+    assert items[0]["is_read_only"] is True
+    assert items[0]["last_imported_at"] is not None
+
+
+def test_sync_source_updates_existing_event_without_duplicate(client: TestClient, monkeypatch):
+    source = client.post(
+        "/calendar/sources",
+        json={"name": "Work", "ics_url": "https://example.com/work.ics"},
+    ).json()
+    monkeypatch.setattr("app.services.calendar_sync_service.fetch_ics", lambda url: ICS_ONE)
+    client.post(f"/calendar/sources/{source['id']}/sync")
+    monkeypatch.setattr("app.services.calendar_sync_service.fetch_ics", lambda url: ICS_UPDATED)
+
+    resp = client.post(f"/calendar/sources/{source['id']}/sync")
+
+    assert resp.status_code == 200
+    assert resp.json()["added"] == 0
+    assert resp.json()["updated"] == 1
+    items = client.get("/items?type=calendar").json()
+    assert len(items) == 1
+    assert items[0]["title"] == "项目评审改期"
+    assert items[0]["duration_minutes"] == 60
+
+
+def test_sync_source_marks_missing_event_removed(client: TestClient, monkeypatch):
+    source = client.post(
+        "/calendar/sources",
+        json={"name": "Work", "ics_url": "https://example.com/work.ics"},
+    ).json()
+    monkeypatch.setattr("app.services.calendar_sync_service.fetch_ics", lambda url: ICS_TWO)
+    client.post(f"/calendar/sources/{source['id']}/sync")
+    monkeypatch.setattr("app.services.calendar_sync_service.fetch_ics", lambda url: ICS_ONE)
+
+    resp = client.post(f"/calendar/sources/{source['id']}/sync")
+
+    assert resp.status_code == 200
+    assert resp.json()["removed"] == 1
+    items = client.get("/items?type=calendar").json()
+    removed = [item for item in items if item["external_event_id"] == "event-002@test"][0]
+    assert removed["external_removed_at"] is not None
+
+
+def test_sync_source_skips_events_without_uid(client: TestClient, monkeypatch):
+    source = client.post(
+        "/calendar/sources",
+        json={"name": "Work", "ics_url": "https://example.com/work.ics"},
+    ).json()
+    monkeypatch.setattr("app.services.calendar_sync_service.fetch_ics", lambda url: ICS_NO_UID)
+
+    resp = client.post(f"/calendar/sources/{source['id']}/sync")
+
+    assert resp.status_code == 200
+    assert resp.json()["skipped"] == 1
+    assert client.get("/items?type=calendar").json() == []
+
+
+def test_sync_source_records_fetch_error(client: TestClient, monkeypatch):
+    source = client.post(
+        "/calendar/sources",
+        json={"name": "Broken", "ics_url": "https://example.com/broken.ics"},
+    ).json()
+
+    def fail_fetch(url: str) -> str:
+        raise RuntimeError("network down")
+
+    monkeypatch.setattr("app.services.calendar_sync_service.fetch_ics", fail_fetch)
+
+    resp = client.post(f"/calendar/sources/{source['id']}/sync")
+
+    assert resp.status_code == 200
+    assert resp.json()["status"] == "error"
+    assert "network down" in resp.json()["message"]
+    saved = client.get("/calendar/sources").json()[0]
+    assert saved["last_sync_status"] == "error"
+    assert "network down" in saved["last_sync_error"]
