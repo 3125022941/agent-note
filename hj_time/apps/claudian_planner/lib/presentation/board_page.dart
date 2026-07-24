@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
 
-import '../application/planner_controller.dart';
+import '../application/planner_controller_base.dart';
 import '../domain/item.dart';
 import 'theme.dart';
 
 class BoardPage extends StatelessWidget {
   const BoardPage({super.key, required this.controller});
-  final PlannerController controller;
+  final PlannerControllerBase controller;
 
   @override
   Widget build(BuildContext context) => AnimatedBuilder(

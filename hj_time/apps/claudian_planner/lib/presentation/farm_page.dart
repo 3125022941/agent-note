@@ -2,13 +2,13 @@ import 'dart:ui';
 
 import 'package:flutter/material.dart';
 
-import '../application/planner_controller.dart';
+import '../application/planner_controller_base.dart';
 import '../domain/item.dart';
 import 'theme.dart';
 
 class FarmPage extends StatefulWidget {
   const FarmPage({super.key, required this.controller});
-  final PlannerController controller;
+  final PlannerControllerBase controller;
 
   @override
   State<FarmPage> createState() => _FarmPageState();

@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import 'application/planner_controller.dart';
+import 'application/planner_controller_base.dart';
 import 'data/planner_factory.dart';
 import 'presentation/planner_shell.dart';
 import 'presentation/theme.dart';
@@ -13,7 +13,7 @@ Future<void> main() async {
 
 class ClaudianPlannerApp extends StatelessWidget {
   const ClaudianPlannerApp({super.key, this.controller});
-  final PlannerController? controller;
+  final PlannerControllerBase? controller;
 
   @override
   Widget build(BuildContext context) => MaterialApp(
