@@ -9,12 +9,15 @@ from fastapi.middleware.cors import CORSMiddleware
 from app.config import get_settings
 from app.db import init_db
 from app.routes import chat, config, conversations, farm, items
+from app.services import reminder_scheduler
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     init_db()
+    scheduler = reminder_scheduler.start_scheduler()
     yield
+    reminder_scheduler.shutdown_scheduler()
 
 
 def create_app() -> FastAPI:

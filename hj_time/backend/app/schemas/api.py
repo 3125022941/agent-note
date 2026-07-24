@@ -58,6 +58,7 @@ class ItemOut(BaseModel):
     is_read_only: bool = False
     last_imported_at: datetime | None = None
     external_removed_at: datetime | None = None
+    reminded_at: datetime | None = None
 
 
 class ItemCreate(BaseModel):
