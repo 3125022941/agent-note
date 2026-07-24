@@ -55,6 +55,12 @@ def disable_source(session: Session, source_id: str) -> CalendarSource | None:
     return update_source(session, source_id, CalendarSourceUpdate(enabled=False))
 
 
+def _as_aware_utc(value: datetime) -> datetime:
+    if value.tzinfo is None:
+        return value.replace(tzinfo=timezone.utc)
+    return value
+
+
 def list_due_sources(session: Session, now: datetime | None = None) -> list[CalendarSource]:
     now = now or datetime.now(timezone.utc)
     enabled_sources = session.exec(
@@ -65,7 +71,8 @@ def list_due_sources(session: Session, now: datetime | None = None) -> list[Cale
         if source.last_synced_at is None:
             due.append(source)
             continue
-        next_sync = source.last_synced_at + timedelta(minutes=source.sync_interval_minutes)
+        last_synced_at = _as_aware_utc(source.last_synced_at)
+        next_sync = last_synced_at + timedelta(minutes=source.sync_interval_minutes)
         if next_sync <= now:
             due.append(source)
     return due

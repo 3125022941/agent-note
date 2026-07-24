@@ -1,7 +1,15 @@
 """Calendar source API and sync tests."""
 from __future__ import annotations
 
+from collections.abc import Iterator
+from datetime import datetime, timezone
+
+import pytest
 from fastapi.testclient import TestClient
+from sqlalchemy.pool import StaticPool
+from sqlmodel import Session, SQLModel, create_engine
+
+from app.models import CalendarSource
 
 
 ICS_ONE = """BEGIN:VCALENDAR
@@ -215,3 +223,70 @@ def test_sync_source_records_fetch_error(client: TestClient, monkeypatch):
     saved = client.get("/calendar/sources").json()[0]
     assert saved["last_sync_status"] == "error"
     assert "network down" in saved["last_sync_error"]
+
+
+@pytest.fixture()
+def scheduler_session(monkeypatch: pytest.MonkeyPatch) -> Iterator[Session]:
+    from app.services import calendar_sync_scheduler
+
+    engine = create_engine(
+        "sqlite://",
+        connect_args={"check_same_thread": False},
+        poolclass=StaticPool,
+    )
+    SQLModel.metadata.create_all(engine)
+    monkeypatch.setattr(calendar_sync_scheduler, "engine", engine)
+    with Session(engine) as session:
+        yield session
+    SQLModel.metadata.drop_all(engine)
+
+
+def test_calendar_sync_scheduler_syncs_due_enabled_sources(
+    scheduler_session: Session, monkeypatch: pytest.MonkeyPatch
+):
+    from app.services import calendar_sync_scheduler
+
+    source = CalendarSource(name="Work", ics_url="https://example.com/work.ics")
+    scheduler_session.add(source)
+    scheduler_session.commit()
+
+    synced: list[str] = []
+    monkeypatch.setattr(
+        "app.services.calendar_sync_scheduler.calendar_sync_service.sync_source",
+        lambda session, source: synced.append(source.name),
+    )
+
+    calendar_sync_scheduler._scan_and_sync()
+
+    assert synced == ["Work"]
+
+
+def test_calendar_sync_scheduler_skips_disabled_sources(
+    scheduler_session: Session, monkeypatch: pytest.MonkeyPatch
+):
+    from app.services import calendar_sync_scheduler
+
+    disabled = CalendarSource(
+        name="Disabled",
+        ics_url="https://example.com/disabled.ics",
+        enabled=False,
+    )
+    due = CalendarSource(
+        name="Due",
+        ics_url="https://example.com/due.ics",
+        last_synced_at=datetime(2026, 7, 24, 0, 0, tzinfo=timezone.utc),
+        sync_interval_minutes=1,
+    )
+    scheduler_session.add(disabled)
+    scheduler_session.add(due)
+    scheduler_session.commit()
+
+    synced: list[str] = []
+    monkeypatch.setattr(
+        "app.services.calendar_sync_scheduler.calendar_sync_service.sync_source",
+        lambda session, source: synced.append(source.name),
+    )
+
+    calendar_sync_scheduler._scan_and_sync()
+
+    assert synced == ["Due"]

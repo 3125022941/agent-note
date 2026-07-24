@@ -13,14 +13,16 @@ from app.config import get_settings
 from app.db import get_session, init_db
 from app.repositories import item_repo
 from app.routes import calendar_import, chat, config, conversations, farm, items
-from app.services import reminder_scheduler
+from app.services import calendar_sync_scheduler, reminder_scheduler
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     init_db()
-    scheduler = reminder_scheduler.start_scheduler()
+    reminder_scheduler.start_scheduler()
+    calendar_sync_scheduler.start_scheduler()
     yield
+    calendar_sync_scheduler.shutdown_scheduler()
     reminder_scheduler.shutdown_scheduler()
 
 
