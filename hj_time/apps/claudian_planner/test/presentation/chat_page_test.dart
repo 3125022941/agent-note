@@ -72,8 +72,25 @@ void main() {
 
     await tester.pumpWidget(_wrap(_FakeController(seedMessages: [message])));
 
-    expect(find.text('喵'), findsWidgets);
     expect(find.textContaining('日程任务：'), findsOneWidget);
     expect(find.textContaining('随时待办：'), findsOneWidget);
+  });
+
+  testWidgets('assistant avatar is compact icon without floating text',
+      (tester) async {
+    final message = ConversationMessage(
+      id: 'm1',
+      role: ConversationRole.assistant,
+      text: '收到',
+      createdAt: DateTime(2026, 7, 24, 15),
+    );
+
+    await tester.pumpWidget(_wrap(_FakeController(seedMessages: [message])));
+
+    expect(find.text('喵'), findsNothing);
+    expect(find.textContaining('收到'), findsOneWidget);
+
+    final customPaint = tester.widget<CustomPaint>(find.byType(CustomPaint));
+    expect(customPaint.size, const Size.square(34));
   });
 }
