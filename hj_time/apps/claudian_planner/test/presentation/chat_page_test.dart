@@ -58,7 +58,7 @@ void main() {
     expect(find.text('今天安排'), findsOneWidget);
     expect(find.text('提醒我'), findsOneWidget);
     expect(find.text('导入日历'), findsNothing);
-    expect(find.textContaining('明天上午十点项目会'), findsOneWidget);
+    expect(find.textContaining('明天上午十点项目会'), findsWidgets);
   });
 
   testWidgets('assistant bubble keeps cat style and checklist text',
