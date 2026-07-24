@@ -1,9 +1,8 @@
-/// API 后端版 PlannerController：消费 REST + SSE，与本地 [PlannerController] 并存。
+/// API 后端版 PlannerController：消费 REST + SSE。
 ///
 /// - 数据源：Python 后端 REST（/items、/farm）。
 /// - 对话：POST /chat SSE 流，实时产出 [api.AgentEvent]。
-/// - Agent 完全自主：直接通过 tool 写入计划项，因此没有 draft 确认流程，
-///   [confirmDraft]/[cancelDraft]/[isConfirmingDraft] 保留为空操作以兼容现有 UI。
+/// - Agent 完全自主：直接通过 tool 写入计划项。
 library;
 
 import 'dart:async';
@@ -49,11 +48,6 @@ class ApiPlannerController extends PlannerControllerBase {
   String? get activeConversationId => _activeConversationId;
 
   StreamSubscription<api.AgentEvent>? _chatSub;
-
-  // ---- Draft 兼容（Agent 自主，无 draft） ----
-  bool get isConfirmingDraft => false;
-  Future<void> confirmDraft() async {}
-  void cancelDraft() {}
 
   // ---- 数据 ----
 
@@ -197,7 +191,6 @@ class ApiPlannerController extends PlannerControllerBase {
         role: role,
         text: text,
         createdAt: now(),
-        draft: null,
       ),
     );
   }

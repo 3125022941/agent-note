@@ -174,18 +174,5 @@ void main() {
       // 没有 message 事件时，助手收尾消息走默认文案
       expect(controller.messages.last.text, '已完成。');
     });
-
-    test('confirmDraft / cancelDraft are no-ops for the autonomous agent',
-        () async {
-      final fake = _FakeApiClient(chatStream: const Stream.empty());
-      final controller = ApiPlannerController(
-        client: fake,
-        now: () => DateTime(2026, 7, 24, 10, 0),
-        timeZone: () => 'Asia/Shanghai',
-      );
-      expect(controller.isConfirmingDraft, isFalse);
-      await controller.confirmDraft();
-      controller.cancelDraft();
-    });
   });
 }
