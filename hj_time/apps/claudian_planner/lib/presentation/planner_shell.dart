@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../application/planner_controller.dart';
+import '../application/planner_controller_base.dart';
 import 'board_page.dart';
 import 'chat_page.dart';
 import 'farm_page.dart';
@@ -8,7 +8,7 @@ import 'theme.dart';
 
 class PlannerShell extends StatefulWidget {
   const PlannerShell({super.key, required this.controller});
-  final PlannerController controller;
+  final PlannerControllerBase controller;
 
   @override
   State<PlannerShell> createState() => _PlannerShellState();

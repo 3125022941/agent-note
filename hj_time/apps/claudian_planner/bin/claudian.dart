@@ -4,7 +4,7 @@ import 'package:claudian_planner/application/cli_runner.dart';
 import 'package:claudian_planner/data/planner_factory.dart';
 
 Future<void> main(List<String> arguments) async {
-  final controller = await createPlannerController();
+  final controller = await createLocalPlannerController();
   final result = await runCli(
     arguments,
     CliDependencies(

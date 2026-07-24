@@ -1,13 +1,15 @@
 import 'package:flutter/material.dart';
 
+import '../api/dtos.dart' as api;
+import '../application/api_planner_controller.dart';
 import '../application/conversation_message.dart';
 import '../application/draft_parser.dart';
-import '../application/planner_controller.dart';
+import '../application/planner_controller_base.dart';
 import 'theme.dart';
 
 class ChatPage extends StatefulWidget {
   const ChatPage({super.key, required this.controller});
-  final PlannerController controller;
+  final PlannerControllerBase controller;
 
   @override
   State<ChatPage> createState() => _ChatPageState();
@@ -52,6 +54,8 @@ class _ChatPageState extends State<ChatPage> {
     animation: widget.controller,
     builder: (context, _) {
       final controller = widget.controller;
+      final liveEvents = _liveAgentEvents(controller);
+      final hasMessages = controller.messages.isNotEmpty || liveEvents != null;
       return Scaffold(
         backgroundColor: ClaudianColors.background,
         appBar: AppBar(
@@ -64,13 +68,18 @@ class _ChatPageState extends State<ChatPage> {
           child: Column(
             children: [
               Expanded(
-                child: controller.messages.isEmpty
+                child: !hasMessages
                     ? const _EmptyConversation()
                     : ListView.builder(
                         controller: _scroll,
                         padding: const EdgeInsets.symmetric(vertical: 8),
-                        itemCount: controller.messages.length,
+                        itemCount: controller.messages.length +
+                            (liveEvents != null ? 1 : 0),
                         itemBuilder: (context, index) {
+                          if (index == controller.messages.length &&
+                              liveEvents != null) {
+                            return _AgentEventBubble(events: liveEvents);
+                          }
                           final message = controller.messages[index];
                           final showAvatar = _shouldShowAvatar(controller.messages, index);
                           return TweenAnimationBuilder<double>(
@@ -129,6 +138,16 @@ class _ChatPageState extends State<ChatPage> {
       );
     },
   );
+
+  /// API 模式下流式执行中时，返回实时 Agent 事件；否则返回 null。
+  List<api.AgentEvent>? _liveAgentEvents(PlannerControllerBase controller) {
+    if (controller is ApiPlannerController &&
+        controller.isSendingMessage &&
+        controller.agentEvents.isNotEmpty) {
+      return controller.agentEvents;
+    }
+    return null;
+  }
 
   bool _shouldShowAvatar(List<ConversationMessage> messages, int index) {
     if (index == messages.length - 1) return true;
@@ -536,6 +555,306 @@ class _ConfirmationCard extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+// ---------- Agent 事件流气泡 ----------
+
+class _AgentEventBubble extends StatelessWidget {
+  const _AgentEventBubble({required this.events});
+
+  final List<api.AgentEvent> events;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 10),
+      child: Align(
+        alignment: Alignment.centerLeft,
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.end,
+          children: [
+            Padding(
+              padding: const EdgeInsets.only(right: 8),
+              child: Container(
+                width: 32,
+                height: 32,
+                alignment: Alignment.center,
+                decoration: const BoxDecoration(
+                  shape: BoxShape.circle,
+                  gradient: ClaudianGradients.primaryButton,
+                ),
+                child: const Text('🌱', style: TextStyle(fontSize: 16)),
+              ),
+            ),
+            ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 280),
+              child: Container(
+                padding: const EdgeInsets.all(12),
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: const BorderRadius.only(
+                    topLeft: Radius.circular(0),
+                    topRight: Radius.circular(16),
+                    bottomLeft: Radius.circular(16),
+                    bottomRight: Radius.circular(16),
+                  ),
+                  boxShadow: ClaudianShadows.card,
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Row(
+                      children: const [
+                        _PulsingDot(),
+                        SizedBox(width: 6),
+                        Text(
+                          '小助手正在思考',
+                          style: TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w700,
+                            color: ClaudianColors.primary,
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 8),
+                    for (final event in events) _AgentEventLine(event: event),
+                    const SizedBox(height: 4),
+                    const _TypingDots(),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _AgentEventLine extends StatelessWidget {
+  const _AgentEventLine({required this.event});
+  final api.AgentEvent event;
+
+  @override
+  Widget build(BuildContext context) {
+    return switch (event) {
+      api.ThinkingEvent() => Padding(
+          padding: const EdgeInsets.only(bottom: 4),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Text('💭', style: TextStyle(fontSize: 12)),
+              const SizedBox(width: 6),
+              Expanded(
+                child: Text(
+                  event.text.isEmpty ? '...' : event.text,
+                  style: const TextStyle(
+                    fontSize: 12,
+                    color: ClaudianColors.textSecondary,
+                    fontStyle: FontStyle.italic,
+                    height: 1.3,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      api.ToolCallEvent() => Padding(
+          padding: const EdgeInsets.only(bottom: 4),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Text('🔧', style: TextStyle(fontSize: 12)),
+              const SizedBox(width: 6),
+              Expanded(
+                child: Text(
+                  _formatToolCall(event),
+                  style: const TextStyle(
+                    fontSize: 12,
+                    color: ClaudianColors.textPrimary,
+                    height: 1.3,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      api.ToolResultEvent() => Padding(
+          padding: const EdgeInsets.only(bottom: 4),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Text('✅', style: TextStyle(fontSize: 12)),
+              const SizedBox(width: 6),
+              Expanded(
+                child: Text(
+                  _formatToolResult(event),
+                  style: const TextStyle(
+                    fontSize: 12,
+                    color: ClaudianColors.textSecondary,
+                    height: 1.3,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      api.MessageEvent() => Padding(
+          padding: const EdgeInsets.only(bottom: 4),
+          child: Text(
+            event.text,
+            style: const TextStyle(
+              fontSize: 13,
+              color: ClaudianColors.textPrimary,
+              height: 1.4,
+            ),
+          ),
+        ),
+      api.DoneEvent() => const SizedBox.shrink(),
+      api.ErrorEvent() => Padding(
+          padding: const EdgeInsets.only(bottom: 4),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Text('⚠️', style: TextStyle(fontSize: 12)),
+              const SizedBox(width: 6),
+              Expanded(
+                child: Text(
+                  event.message,
+                  style: const TextStyle(
+                    fontSize: 12,
+                    color: Color(0xFFDC2626),
+                    height: 1.3,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+    };
+  }
+
+  String _formatToolCall(api.ToolCallEvent ev) {
+    final args = ev.args;
+    final title = args['title'] as String?;
+    if (title != null && title.isNotEmpty) {
+      return '${ev.tool}($title)';
+    }
+    return ev.tool;
+  }
+
+  String _formatToolResult(api.ToolResultEvent ev) {
+    final result = ev.result;
+    final ok = result['ok'] as bool? ?? result['success'] as bool?;
+    if (ok == true) return '${ev.tool} ✓';
+    if (ok == false) return '${ev.tool} ✗';
+    return ev.tool;
+  }
+}
+
+class _PulsingDot extends StatefulWidget {
+  const _PulsingDot();
+  @override
+  State<_PulsingDot> createState() => _PulsingDotState();
+}
+
+class _PulsingDotState extends State<_PulsingDot>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _c;
+
+  @override
+  void initState() {
+    super.initState();
+    _c = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 900),
+    )..repeat(reverse: true);
+  }
+
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) =>
+      AnimatedBuilder(
+        animation: _c,
+        builder: (context, _) {
+          final opacity = 0.3 + 0.7 * _c.value;
+          return Opacity(
+            opacity: opacity,
+            child: Container(
+              width: 8,
+              height: 8,
+              decoration: const BoxDecoration(
+                color: ClaudianColors.primary,
+                shape: BoxShape.circle,
+              ),
+            ),
+          );
+        },
+      );
+}
+
+class _TypingDots extends StatefulWidget {
+  const _TypingDots();
+  @override
+  State<_TypingDots> createState() => _TypingDotsState();
+}
+
+class _TypingDotsState extends State<_TypingDots>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _c;
+
+  @override
+  void initState() {
+    super.initState();
+    _c = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 1100),
+    )..repeat();
+  }
+
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AnimatedBuilder(
+      animation: _c,
+      builder: (context, _) {
+        return Row(
+          mainAxisSize: MainAxisSize.min,
+          children: List.generate(3, (i) {
+            final t = (_c.value * 3 - i * 0.6) % 1.0;
+            final scale = (t < 0.4 ? t / 0.4 : (1 - t) / 0.6).clamp(0.4, 1.0);
+            return Padding(
+              padding: const EdgeInsets.only(right: 3),
+              child: Transform.scale(
+                scale: scale,
+                child: Container(
+                  width: 5,
+                  height: 5,
+                  decoration: const BoxDecoration(
+                    color: ClaudianColors.primaryLight,
+                    shape: BoxShape.circle,
+                  ),
+                ),
+              ),
+            );
+          }),
+        );
+      },
     );
   }
 }

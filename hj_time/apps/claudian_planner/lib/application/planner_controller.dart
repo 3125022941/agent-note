@@ -5,9 +5,10 @@ import '../domain/planner_repository.dart';
 import 'conversation_interpreter.dart';
 import 'conversation_message.dart';
 import 'draft_parser.dart';
+import 'planner_controller_base.dart';
 import 'planner_service.dart';
 
-class PlannerController extends ChangeNotifier {
+class PlannerController extends PlannerControllerBase {
   PlannerController({
     required this.service,
     required this.parser,
