@@ -67,6 +67,20 @@ def create_app() -> FastAPI:
             "farm": farm.model_dump(mode="json") if farm else {"nutrients": 0, "growth_stage": 0, "is_visible": True},
         }
 
+    @app.post("/debug/feishu-test", tags=["meta"])
+    def debug_feishu_test(session: Session = Depends(get_session)) -> dict:
+        """联调用：检查飞书 notifier 配置并发一条测试消息。"""
+        from app.services import feishu_app_notifier, feishu_notifier
+        app_configured = feishu_app_notifier.is_configured(session)
+        webhook_configured = bool(feishu_notifier._resolve_webhook(session))
+        msg = f"🔔 联调测试 @ {__import__('datetime').datetime.now().isoformat()}"
+        app_ok = feishu_app_notifier.send(session, "飞书应用机器人联调", msg) if app_configured else False
+        webhook_ok = feishu_notifier.send(session, "飞书群机器人联调", msg) if webhook_configured else False
+        return {
+            "app_notifier": {"configured": app_configured, "sent": app_ok},
+            "webhook": {"configured": webhook_configured, "sent": webhook_ok},
+        }
+
     return app
 
 

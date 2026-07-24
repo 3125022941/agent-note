@@ -1,0 +1,38 @@
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: claudian
+      POSTGRES_USER: claudian
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-claudian_dev}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U claudian"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+
+  app:
+    build: ./backend
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      # 上云用 PostgreSQL；注释掉则回退本地 SQLite
+      CLAUDIAN_DATABASE_URL: postgresql+psycopg://claudian:${POSTGRES_PASSWORD:-claudian_dev}@db:5432/claudian
+      DEEPSEEK_API_KEY: ${DEEPSEEK_API_KEY:-}
+      FEISHU_WEBHOOK_URL: ${FEISHU_WEBHOOK_URL:-}
+      CLAUDIAN_CORS_ORIGIN: ${CLAUDIAN_CORS_ORIGIN:-*}
+    ports:
+      - "8000:8000"
+    volumes:
+      # SQLite 模式下持久化（PG 模式可不挂，但保留无妨）
+      - appdata:/data
+    restart: unless-stopped
+
+volumes:
+  pgdata:
+  appdata:

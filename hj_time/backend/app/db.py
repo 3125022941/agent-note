@@ -8,10 +8,12 @@ from sqlmodel import Session, SQLModel, create_engine
 from app.config import get_settings
 
 _settings = get_settings()
+_db_url = _settings.effective_database_url
+_connect_args = {"check_same_thread": False} if _db_url.startswith("sqlite") else {}
 engine = create_engine(
-    _settings.database_url,
+    _db_url,
     echo=False,
-    connect_args={"check_same_thread": False},
+    connect_args=_connect_args,
 )
 
 
