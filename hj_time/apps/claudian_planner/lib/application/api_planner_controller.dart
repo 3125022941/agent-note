@@ -7,8 +7,6 @@ library;
 
 import 'dart:async';
 
-import 'package:flutter/foundation.dart';
-
 import '../api/dtos.dart' as api;
 import '../api/planner_api_client.dart';
 import '../domain/farm.dart';
@@ -25,13 +23,17 @@ class ApiPlannerController extends PlannerControllerBase {
   });
 
   final PlannerApiClient client;
+  @override
   final DateTime Function() now;
+  @override
   final String Function() timeZone;
 
   PlannerSnapshot _snapshot = PlannerSnapshot.empty();
+  @override
   PlannerSnapshot get snapshot => _snapshot;
 
   final List<ConversationMessage> _messages = [];
+  @override
   List<ConversationMessage> get messages => List.unmodifiable(_messages);
 
   /// 当前/最近一次 Agent 流式执行的事件序列，供对话页实时渲染。
@@ -39,9 +41,11 @@ class ApiPlannerController extends PlannerControllerBase {
   List<api.AgentEvent> get agentEvents => List.unmodifiable(_agentEvents);
 
   bool _isSendingMessage = false;
+  @override
   bool get isSendingMessage => _isSendingMessage;
 
   String? _lastImportMessage;
+  @override
   String? get lastImportMessage => _lastImportMessage;
 
   String? _activeConversationId;
@@ -51,6 +55,7 @@ class ApiPlannerController extends PlannerControllerBase {
 
   // ---- 数据 ----
 
+  @override
   Future<void> refresh() async {
     try {
       final items = await client.getItems();
@@ -66,6 +71,7 @@ class ApiPlannerController extends PlannerControllerBase {
     notifyListeners();
   }
 
+  @override
   Future<void> complete(String id) async {
     try {
       await client.updateItem(
@@ -79,6 +85,7 @@ class ApiPlannerController extends PlannerControllerBase {
     }
   }
 
+  @override
   Future<void> undoLast() async {
     try {
       await client.undoLast();
@@ -89,6 +96,7 @@ class ApiPlannerController extends PlannerControllerBase {
     }
   }
 
+  @override
   Future<void> importCalendar() async {
     // 后端通过 Agent 的 import_calendar tool 处理日历导入，无直接 REST 端点。
     _lastImportMessage = '日历导入请告诉小助手，例如“导入系统日历”。';
@@ -97,6 +105,7 @@ class ApiPlannerController extends PlannerControllerBase {
 
   // ---- 对话（SSE） ----
 
+  @override
   Future<void> submitMessage(String message) async {
     final text = message.trim();
     if (text.isEmpty || _isSendingMessage) return;

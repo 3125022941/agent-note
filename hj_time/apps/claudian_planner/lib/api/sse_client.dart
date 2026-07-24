@@ -11,9 +11,9 @@ import 'dtos.dart';
 /// SSE 事件解析器：把 HTTP 字节流解析为 AgentEvent。
 ///
 /// 后端协议（每个事件）：
-///   event: <type>
-///   data: <json>
-///   <空行>
+///   `event: <type>`
+///   `data: <json>`
+///   `<空行>`
 class SseAgentStream {
   SseAgentStream(this._stream);
 
@@ -72,7 +72,7 @@ class SseAgentStream {
     }
     if (eventType.isEmpty) return null;
 
-    Map<String, dynamic> _data() {
+    Map<String, dynamic> data() {
       if (dataLine.isEmpty) return {};
       try {
         final d = jsonDecode(dataLine);
@@ -83,16 +83,16 @@ class SseAgentStream {
     }
 
     return switch (eventType) {
-      'thinking' => ThinkingEvent(_data()['text'] as String? ?? ''),
+      'thinking' => ThinkingEvent(data()['text'] as String? ?? ''),
       'tool_call' => ToolCallEvent(
-          _data()['tool'] as String? ?? '',
-          Map<String, dynamic>.from(_data()['args'] as Map? ?? const {})),
+          data()['tool'] as String? ?? '',
+          Map<String, dynamic>.from(data()['args'] as Map? ?? const {})),
       'tool_result' => ToolResultEvent(
-          _data()['tool'] as String? ?? '',
-          Map<String, dynamic>.from(_data()['result'] as Map? ?? const {})),
-      'message' => MessageEvent(_data()['text'] as String? ?? ''),
-      'done' => DoneEvent(_data()['conversation_id'] as String? ?? ''),
-      'error' => ErrorEvent(_data()['message'] as String? ?? '未知错误'),
+          data()['tool'] as String? ?? '',
+          Map<String, dynamic>.from(data()['result'] as Map? ?? const {})),
+      'message' => MessageEvent(data()['text'] as String? ?? ''),
+      'done' => DoneEvent(data()['conversation_id'] as String? ?? ''),
+      'error' => ErrorEvent(data()['message'] as String? ?? '未知错误'),
       _ => null,
     };
   }
@@ -113,7 +113,7 @@ Stream<AgentEvent> postChatStream(
   try {
     final body = jsonEncode({
       'message': message,
-      if (conversationId != null) 'conversation_id': conversationId,
+      if (conversationId case final id?) 'conversation_id': id,
       'time_zone': timeZone,
     });
     final request = http.Request('POST', url)

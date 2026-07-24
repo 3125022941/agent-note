@@ -32,13 +32,11 @@ class _FakeApiClient extends PlannerApiClient {
     required this.chatStream,
     this.items = const [],
     this.farm,
-    this.updatedItem,
   }) : super(baseUrl: 'http://test');
 
   Stream<api.AgentEvent> chatStream;
   List<api.ItemDto> items;
   api.FarmStateDto? farm;
-  api.ItemDto? updatedItem;
 
   api.UpdateItemRequest? lastUpdate;
 
@@ -59,8 +57,7 @@ class _FakeApiClient extends PlannerApiClient {
   @override
   Future<api.ItemDto> updateItem(String id, api.UpdateItemRequest req) async {
     lastUpdate = req;
-    return updatedItem ??
-        _itemDto(id: id, status: req.status ?? api.ItemStatus.open);
+    return _itemDto(id: id, status: req.status ?? api.ItemStatus.open);
   }
 
   @override
