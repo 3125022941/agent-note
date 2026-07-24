@@ -78,7 +78,7 @@ def test_chat_sse_streams_events(client, monkeypatch):
             AIMessage(content="已创建「测试任务」。"),
         ]
     )
-    monkeypatch.setattr("app.routes.chat.build_llm", lambda: fake)
+    monkeypatch.setattr("app.routes.chat.build_llm", lambda **kwargs: fake)
 
     with client.stream("POST", "/chat", json={"message": "建一个测试任务"}) as resp:
         assert resp.status_code == 200
@@ -111,7 +111,7 @@ def test_chat_sse_streams_events(client, monkeypatch):
 def test_chat_sse_plain_reply_no_tools(client, monkeypatch):
     """LLM 直接回复（无 tool）时，事件流只有 thinking/message/done。"""
     fake = FakeToolCallingLLM(responses=[AIMessage(content="好的，没问题。")])
-    monkeypatch.setattr("app.routes.chat.build_llm", lambda: fake)
+    monkeypatch.setattr("app.routes.chat.build_llm", lambda **kwargs: fake)
 
     with client.stream("POST", "/chat", json={"message": "在吗"}) as resp:
         body = "".join(resp.iter_text())
@@ -134,14 +134,14 @@ def test_chat_sse_continues_conversation(client, monkeypatch):
             AIMessage(content="已创建。"),
         ]
     )
-    monkeypatch.setattr("app.routes.chat.build_llm", lambda: fake1)
+    monkeypatch.setattr("app.routes.chat.build_llm", lambda **kwargs: fake1)
     with client.stream("POST", "/chat", json={"message": "建任务一"}) as resp:
         body = "".join(resp.iter_text())
     done_events = [d for t, d in _parse_sse(body) if t == "done"]
     conv_id = done_events[0]["conversation_id"]
 
     fake2 = FakeToolCallingLLM(responses=[AIMessage(content="你好呀。")])
-    monkeypatch.setattr("app.routes.chat.build_llm", lambda: fake2)
+    monkeypatch.setattr("app.routes.chat.build_llm", lambda **kwargs: fake2)
     with client.stream("POST", "/chat", json={"message": "在吗", "conversation_id": conv_id}) as resp:
         body = "".join(resp.iter_text())
     done_events = [d for t, d in _parse_sse(body) if t == "done"]
