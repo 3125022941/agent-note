@@ -90,7 +90,9 @@ void main() {
     expect(find.text('喵'), findsNothing);
     expect(find.textContaining('收到'), findsOneWidget);
 
-    final customPaint = tester.widget<CustomPaint>(find.byType(CustomPaint));
-    expect(customPaint.size, const Size.square(34));
+    final avatarPaints = tester
+        .widgetList<CustomPaint>(find.byType(CustomPaint))
+        .where((widget) => widget.size == const Size.square(34));
+    expect(avatarPaints, hasLength(1));
   });
 }
