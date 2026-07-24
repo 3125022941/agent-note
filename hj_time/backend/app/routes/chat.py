@@ -73,7 +73,7 @@ def chat(req: ChatRequest, session: Session = Depends(get_session)) -> Streaming
     if not req.message.strip():
         raise HTTPException(status_code=400, detail="message 不能为空")
     try:
-        llm = build_llm()
+        llm = build_llm(session=session)
     except Exception as e:  # noqa: BLE001
         raise HTTPException(status_code=503, detail=f"LLM 不可用: {e}") from e
 
