@@ -1,7 +1,5 @@
-import 'package:claudian_planner/application/draft_parser.dart';
-import 'package:claudian_planner/application/local_rule_interpreter.dart';
-import 'package:claudian_planner/application/planner_controller.dart';
-import 'package:claudian_planner/application/planner_service.dart';
+import 'package:claudian_planner/application/conversation_message.dart';
+import 'package:claudian_planner/application/planner_controller_base.dart';
 import 'package:claudian_planner/domain/farm.dart';
 import 'package:claudian_planner/domain/item.dart';
 import 'package:claudian_planner/domain/planner_repository.dart';
@@ -11,7 +9,6 @@ import 'package:flutter_test/flutter_test.dart';
 
 void main() {
   testWidgets('farm derives sunlight/water from completed items', (tester) async {
-    final repository = MemoryRepository();
     final now = DateTime.utc(2026, 7, 23);
 
     final items = [
@@ -78,22 +75,10 @@ void main() {
     ];
     // farm 有 1 点养分，确保走非空路径
     final farm = FarmState(nutrients: 1, growthStage: 0, isVisible: true);
-    await repository.save(
-      PlannerSnapshot.empty().copyWith(items: items, farm: farm),
+    final controller = _FakePlannerController(
+      snapshotValue: PlannerSnapshot.empty().copyWith(items: items, farm: farm),
+      nowValue: () => now,
     );
-
-    final controller = PlannerController(
-      service: PlannerService(
-        repository: repository,
-        now: () => now,
-        nextOperationId: () => 'op',
-      ),
-      parser: DraftParser(),
-      interpreter: LocalRuleInterpreter(parser: DraftParser()),
-      now: () => now,
-      timeZone: () => 'Asia/Shanghai',
-    );
-    await controller.refresh();
 
     await tester.pumpWidget(MaterialApp(home: FarmPage(controller: controller)));
 
@@ -109,15 +94,32 @@ void main() {
   });
 }
 
-class MemoryRepository implements PlannerRepository {
-  PlannerSnapshot value = PlannerSnapshot.empty();
+class _FakePlannerController extends PlannerControllerBase {
+  _FakePlannerController({required this.snapshotValue, required this.nowValue});
+
+  PlannerSnapshot snapshotValue;
+  final DateTime Function() nowValue;
 
   @override
-  Future<void> clear() async => value = PlannerSnapshot.empty();
-
+  PlannerSnapshot get snapshot => snapshotValue;
   @override
-  Future<PlannerSnapshot> load() async => value;
-
+  List<ConversationMessage> get messages => const [];
   @override
-  Future<void> save(PlannerSnapshot snapshot) async => value = snapshot;
+  bool get isSendingMessage => false;
+  @override
+  String? get lastImportMessage => null;
+  @override
+  DateTime Function() get now => nowValue;
+  @override
+  String Function() get timeZone => () => 'Asia/Shanghai';
+  @override
+  Future<void> refresh() async {}
+  @override
+  Future<void> submitMessage(String message) async {}
+  @override
+  Future<void> complete(String id) async {}
+  @override
+  Future<void> undoLast() async {}
+  @override
+  Future<void> importCalendar() async {}
 }

@@ -1,7 +1,5 @@
-import 'package:claudian_planner/application/draft_parser.dart';
-import 'package:claudian_planner/application/local_rule_interpreter.dart';
-import 'package:claudian_planner/application/planner_controller.dart';
-import 'package:claudian_planner/application/planner_service.dart';
+import 'package:claudian_planner/application/conversation_message.dart';
+import 'package:claudian_planner/application/planner_controller_base.dart';
 import 'package:claudian_planner/domain/item.dart';
 import 'package:claudian_planner/domain/planner_repository.dart';
 import 'package:claudian_planner/presentation/board_page.dart';
@@ -10,7 +8,6 @@ import 'package:flutter_test/flutter_test.dart';
 
 void main() {
   testWidgets('board renders four sections with correct items', (tester) async {
-    final repository = MemoryRepository();
     final now = DateTime.utc(2026, 7, 23, 4); // 北京时间 7/23 中午
     final today = DateTime.utc(2026, 7, 23, 10); // 7/23 18:00 北京
     final future = DateTime.utc(2026, 7, 26, 2); // 7/26 10:00 北京，3 天后
@@ -77,20 +74,11 @@ void main() {
         sourceConversationId: null,
       ),
     ];
-    await repository.save(PlannerSnapshot.empty().copyWith(items: items));
 
-    final controller = PlannerController(
-      service: PlannerService(
-        repository: repository,
-        now: () => now,
-        nextOperationId: () => 'op-1',
-      ),
-      parser: DraftParser(),
-      interpreter: LocalRuleInterpreter(parser: DraftParser()),
-      now: () => now,
-      timeZone: () => 'Asia/Shanghai',
+    final controller = _FakePlannerController(
+      snapshotValue: PlannerSnapshot.empty().copyWith(items: items),
+      nowValue: () => now,
     );
-    await controller.refresh();
 
     await tester.pumpWidget(MaterialApp(home: BoardPage(controller: controller)));
 
@@ -108,15 +96,32 @@ void main() {
   });
 }
 
-class MemoryRepository implements PlannerRepository {
-  PlannerSnapshot value = PlannerSnapshot.empty();
+class _FakePlannerController extends PlannerControllerBase {
+  _FakePlannerController({required this.snapshotValue, required this.nowValue});
+
+  PlannerSnapshot snapshotValue;
+  final DateTime Function() nowValue;
 
   @override
-  Future<void> clear() async => value = PlannerSnapshot.empty();
-
+  PlannerSnapshot get snapshot => snapshotValue;
   @override
-  Future<PlannerSnapshot> load() async => value;
-
+  List<ConversationMessage> get messages => const [];
   @override
-  Future<void> save(PlannerSnapshot snapshot) async => value = snapshot;
+  bool get isSendingMessage => false;
+  @override
+  String? get lastImportMessage => null;
+  @override
+  DateTime Function() get now => nowValue;
+  @override
+  String Function() get timeZone => () => 'Asia/Shanghai';
+  @override
+  Future<void> refresh() async {}
+  @override
+  Future<void> submitMessage(String message) async {}
+  @override
+  Future<void> complete(String id) async {}
+  @override
+  Future<void> undoLast() async {}
+  @override
+  Future<void> importCalendar() async {}
 }

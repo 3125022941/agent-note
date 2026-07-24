@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import '../api/dtos.dart' as api;
 import '../application/api_planner_controller.dart';
 import '../application/conversation_message.dart';
-import '../application/draft_parser.dart';
 import '../application/planner_controller_base.dart';
 import 'theme.dart';
 
@@ -97,9 +96,6 @@ class _ChatPageState extends State<ChatPage> {
                             },
                             child: _MessageBubble(
                               message: message,
-                              isConfirming: controller.isConfirmingDraft,
-                              onConfirm: controller.confirmDraft,
-                              onCancel: controller.cancelDraft,
                               showAvatar: showAvatar,
                             ),
                           );
@@ -336,16 +332,10 @@ class _InputBar extends StatelessWidget {
 class _MessageBubble extends StatelessWidget {
   const _MessageBubble({
     required this.message,
-    required this.isConfirming,
-    required this.onConfirm,
-    required this.onCancel,
     required this.showAvatar,
   });
 
   final ConversationMessage message;
-  final bool isConfirming;
-  final Future<void> Function() onConfirm;
-  final VoidCallback onCancel;
   final bool showAvatar;
 
   @override
@@ -428,130 +418,6 @@ class _MessageBubble extends StatelessWidget {
               fontSize: 14,
               height: 1.4,
             ),
-          ),
-          if (message.draft != null)
-            Padding(
-              padding: const EdgeInsets.only(top: 10),
-              child: _ConfirmationCard(
-                draft: message.draft!,
-                isConfirming: isConfirming,
-                onConfirm: onConfirm,
-                onCancel: onCancel,
-              ),
-            ),
-        ],
-      ),
-    );
-  }
-}
-
-class _ConfirmationCard extends StatelessWidget {
-  const _ConfirmationCard({
-    required this.draft,
-    required this.isConfirming,
-    required this.onConfirm,
-    required this.onCancel,
-  });
-
-  final DraftReady draft;
-  final bool isConfirming;
-  final Future<void> Function() onConfirm;
-  final VoidCallback onCancel;
-
-  @override
-  Widget build(BuildContext context) {
-    final item = draft.item;
-    final time = item.scheduledAt;
-    final timeLabel = time == null
-        ? null
-        : '${time.month}/${time.day} ${time.hour.toString().padLeft(2, '0')}:${time.minute.toString().padLeft(2, '0')}';
-    return Container(
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: ClaudianColors.primaryUltraLight,
-        borderRadius: BorderRadius.circular(12),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: const [
-              Text('✨', style: TextStyle(fontSize: 14)),
-              SizedBox(width: 4),
-              Text(
-                '请确认',
-                style: TextStyle(
-                  fontSize: 12,
-                  fontWeight: FontWeight.w700,
-                  color: ClaudianColors.primary,
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 8),
-          Row(
-            children: [
-              const Text('📝', style: TextStyle(fontSize: 18)),
-              const SizedBox(width: 8),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      item.title,
-                      style: const TextStyle(
-                        fontSize: 13,
-                        fontWeight: FontWeight.w700,
-                        color: ClaudianColors.textPrimary,
-                      ),
-                    ),
-                    if (timeLabel != null)
-                      Text(
-                        '⏰ $timeLabel',
-                        style: const TextStyle(
-                          fontSize: 11,
-                          color: ClaudianColors.textSecondary,
-                        ),
-                      ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 10),
-          Row(
-            children: [
-              Expanded(
-                child: TextButton(
-                  onPressed: isConfirming ? null : onCancel,
-                  style: TextButton.styleFrom(
-                    foregroundColor: ClaudianColors.textSecondary,
-                    backgroundColor: const Color(0xFFF3F4F6),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(10),
-                    ),
-                    padding: const EdgeInsets.symmetric(vertical: 8),
-                  ),
-                  child: const Text('取消', style: TextStyle(fontSize: 13)),
-                ),
-              ),
-              const SizedBox(width: 8),
-              // 保留 FilledButton + Text('确认'/'保存中...') 以兼容测试
-              Expanded(
-                child: FilledButton(
-                  onPressed: isConfirming ? null : onConfirm,
-                  style: FilledButton.styleFrom(
-                    backgroundColor: ClaudianColors.primary,
-                    foregroundColor: Colors.white,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(10),
-                    ),
-                    padding: const EdgeInsets.symmetric(vertical: 8),
-                  ),
-                  child: Text(isConfirming ? '保存中...' : '确认'),
-                ),
-              ),
-            ],
           ),
         ],
       ),
