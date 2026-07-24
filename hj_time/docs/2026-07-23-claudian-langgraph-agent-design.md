@@ -1,8 +1,8 @@
 # Claudian LangGraph Agent 架构重构设计
 
-**日期**：2026-07-23
-**状态**：设计已与用户确认方向，待写实现计划
-**关联文档**：`2026-07-23-claudian-ui-soft-purple-design.md`（UI 保留）、`2026-07-23-claudian-deepseek-provider-design.md`（provider 迁移到 Python 端）
+**日期**：2026-07-23（2026-07-24 更新决策）
+**状态**：设计已确认，uv / 对话持久化 / 飞书推送 三项决策已落入设计，进入实现阶段
+**关联文档**：`2026-07-23-claudian-ui-soft-purple-design.md`（UI 保留）、`2026-07-23-claudian-deepseek-provider-design.md`（provider 迁移到 Python 端）、`2026-07-24-claudian-backend-implementation-plan.md`（实现计划）
 **前提**：用户确认放弃离线约束，引入 Python + LangGraph 后端，Flutter 只做 UI。完全自主 Agent，SSE 流式反馈。
 
 ---
@@ -23,7 +23,7 @@
 ### 1.3 非目标
 - 不做云部署（本期本地 localhost，上云留后续）
 - 不做多用户 / 认证体系（本期 localhost 无认证）
-- 不做移动端原生推送（推送逻辑暂留 Flutter 端）
+- 不做移动端原生推送（推送走飞书 webhook，见 3.8）
 - 不做数据训练 / 个性化模型微调
 
 ---
@@ -77,8 +77,10 @@
 
 ```
 hj_time/backend/
-├── pyproject.toml          # uv / poetry 依赖管理
-├── .env.example            # DEEPSEEK_API_KEY=...
+├── pyproject.toml          # uv 管理依赖（uv.lock 锁定）
+├── uv.lock                 # uv 锁文件（提交到 git）
+├── .python-version         # uv 指定的 Python 版本（3.12）
+├── .env.example            # DEEPSEEK_API_KEY=... / FEISHU_WEBHOOK_URL=...
 ├── alembic/                # 数据库迁移
 ├── app/
 │   ├── main.py             # FastAPI 入口
@@ -87,13 +89,15 @@ hj_time/backend/
 │   ├── models/
 │   │   ├── item.py         # PlannerItem ORM
 │   │   ├── farm.py         # FarmState ORM
-│   │   └── operation.py    # OperationLog（撤销用）
+│   │   ├── operation.py    # OperationLog（撤销用）
+│   │   └── conversation.py # Conversation + ConversationMessage（持久化对话历史）
 │   ├── schemas/
 │   │   └── api.py          # Pydantic 请求/响应 schema
 │   ├── repositories/
 │   │   ├── item_repo.py
 │   │   ├── farm_repo.py
-│   │   └── operation_repo.py
+│   │   ├── operation_repo.py
+│   │   └── conversation_repo.py
 │   ├── tools/
 │   │   ├── create_item.py
 │   │   ├── update_item.py
@@ -110,14 +114,19 @@ hj_time/backend/
 │   │   ├── chat.py         # SSE 流式
 │   │   ├── items.py        # REST CRUD
 │   │   ├── farm.py
-│   │   └── config.py
+│   │   ├── config.py
+│   │   └── conversations.py  # 对话历史 GET /conversations
 │   └── services/
 │       ├── calendar_import.py  # 从 Flutter 迁移的日历导入逻辑
-│       └── llm_factory.py      # provider 工厂（DeepSeek 默认）
+│       ├── llm_factory.py      # provider 工厂（DeepSeek 默认）
+│       ├── feishu_notifier.py  # 飞书自定义机器人 webhook 推送
+│       └── reminder_scheduler.py  # 定时扫描待提醒 item，调 feishu_notifier
 ├── tests/
 │   ├── test_agent.py
 │   ├── test_tools.py
 │   ├── test_routes.py
+│   ├── test_conversation.py
+│   ├── test_feishu_notifier.py
 │   └── test_migration.py
 └── scripts/
     └── migrate_from_flutter.py  # 一次性数据迁移
@@ -160,6 +169,27 @@ class OperationLog(SQLModel, table=True):
     item_id: str
     inverse_payload: str      # JSON，记录如何撤销
     created_at: datetime
+
+# models/conversation.py
+class Conversation(SQLModel, table=True):
+    id: str = Field(primary_key=True, default_factory=lambda: str(uuid4()))
+    title: str | None         # 首条用户消息摘要，便于列表展示
+    created_at: datetime
+    updated_at: datetime      # 最近一次消息时间，用于排序
+
+class ConversationMessage(SQLModel, table=True):
+    id: str = Field(primary_key=True, default_factory=lambda: str(uuid4()))
+    conversation_id: str = Field(foreign_key="conversation.id", index=True)
+    role: str                 # user / assistant
+    content: str              # 文本内容
+    tool_events: str | None   # JSON，该轮 agent 的 thinking/tool_call/tool_result 事件流
+    created_at: datetime      # 用于排序
+
+# models/config.py（新增，存放可热更新的运行时配置）
+class AppConfig(SQLModel, table=True):
+    key: str = Field(primary_key=True)
+    value: str                # provider / deepseek_api_key(加密) / feishu_webhook_url / ...
+    updated_at: datetime
 ```
 
 ### 3.3 LangGraph Agent
@@ -309,6 +339,71 @@ def build_llm(provider: str = "deepseek") -> BaseChatModel:
   1. 读 Flutter 的 `EncryptedFileRepository` 加密存储（需 Flutter 端导出 JSON 命令）
   2. 解密 → JSON
   3. 写入 SQLite
+
+### 3.7 对话历史持久化
+
+**已决定**：对话历史需要持久化，存 SQLite，供多轮上下文与历史回看。
+
+- **写入时机**：每次 `POST /chat` 完成一轮 agent 执行后，由 `respond` 节点收尾时落库
+  - 若请求未带 `conversation_id`：新建 `Conversation` 记录，`title` 取首条用户消息前 20 字
+  - 若带了 `conversation_id`：复用已有会话，更新 `updated_at`
+  - 写入两条 `ConversationMessage`：一条 `role=user`（用户原文），一条 `role=assistant`（最终回复 + `tool_events` JSON）
+- **读取**：
+  - `GET /conversations`：返回会话列表（id、title、updated_at），按 updated_at 倒序
+  - `GET /conversations/{id}`：返回该会话全部消息（含 tool_events）
+- **注入上下文**：agent 启动时从库中取最近 N 条（默认 10）消息，拼到 `AgentState.messages`，实现多轮记忆
+- **清理**：暂不做自动清理；后续可加"保留最近 30 天"策略
+
+### 3.8 飞书推送通知
+
+**已决定**：推送走飞书，Python 端集成。采用**自定义机器人 webhook**方案（最轻量，无需企业应用审批与凭证管理）。
+
+#### 3.8.1 方案选型理由
+
+| 方案 | 优点 | 缺点 | 结论 |
+|---|---|---|---|
+| 自定义机器人 webhook | 一个 URL 即可用，无需 app_id/secret、无需审批 | 仅能往指定群发消息，不能主动私聊 | ✅ 本期采用 |
+| 飞书企业自建应用 | 可私聊推送、能力全 | 需创建应用、配置权限、tenant_access_token 刷新 | 留后续 |
+
+#### 3.8.2 配置
+
+- 群里添加"自定义机器人"，拿到 webhook URL（形如 `https://open.feishu.cn/open-apis/bot/v2/hook/xxx`）
+- URL 存入 `AppConfig` 表，key=`feishu_webhook_url`，设置页通过 `/config` API 写入
+- 也可通过 `.env` 的 `FEISHU_WEBHOOK_URL` 预置
+
+#### 3.8.3 推送服务
+
+```python
+# services/feishu_notifier.py
+import httpx
+from app.repositories.config_repo import get_config
+
+class FeishuNotifier:
+    async def send(self, title: str, content: str) -> None:
+        webhook = await get_config("feishu_webhook_url")
+        if not webhook:
+            return  # 未配置则静默跳过
+        payload = {
+            "msg_type": "interactive",
+            "card": {
+                "header": {"title": {"tag": "plain_text", "content": title}},
+                "elements": [{"tag": "markdown", "content": content}],
+            },
+        }
+        async with httpx.AsyncClient() as client:
+            await client.post(webhook, json=payload, timeout=5.0)
+```
+
+#### 3.8.4 触发场景
+
+1. **日程提醒**：`reminder_scheduler.py` 用 APScheduler 起一个后台任务，每分钟扫描 `items` 中 `scheduled_at` 在"未来 15 分钟内且未提醒过"的项，调用 `FeishuNotifier.send` 推送
+2. **Agent 主动通知**：agent 在 `respond` 节点判断本轮操作影响较大（如批量改期、删除）时，可选触发推送
+3. **每日早报**（后续）：每天 8:00 推送今日计划摘要
+
+#### 3.8.5 失败处理
+
+- webhook 调用失败（超时/非 0 code）记录到 `operation_log`，不阻断 agent 主流程
+- 未配置 webhook 时静默跳过，前端设置页显示"未配置飞书推送"
 
 ---
 
@@ -514,32 +609,34 @@ Flutter 端测试用的 mock 数据（如 `board_filter_test.dart` 里的 items�
 
 ## 8. 实现顺序（高层）
 
-分 4 个阶段，每阶段独立可验证：
+分 4 个阶段，每阶段独立可验证。详细任务清单见 `2026-07-24-claudian-backend-implementation-plan.md`。
 
 ### 阶段 1：Python 后端基础（MVP）
-1. 项目初始化（pyproject.toml + FastAPI + SQLModel + SQLite）
-2. 数据模型 + repository
-3. REST CRUD 端点
-4. 基础测试
+1. `uv init` 项目初始化（pyproject.toml + uv.lock + .python-version + FastAPI + SQLModel + SQLite）
+2. 数据模型（item / farm / operation / conversation / config）+ repository
+3. REST CRUD 端点（items / farm / config / conversations）
+4. 基础测试（pytest + httpx）
 
-### 阶段 2：LangGraph Agent
-5. LangGraph StateGraph + 节点
+### 阶段 2：LangGraph Agent + 对话持久化
+5. LangGraph StateGraph + 节点（understand/plan/execute/respond）
 6. Tools 实现（绑定 repository）
 7. LLM provider 接入（DeepSeek）
-8. Agent 测试（mock LLM）
+8. 对话历史持久化（respond 节点收尾落库 + 上下文注入）
+9. Agent 测试（mock LLM）
 
-### 阶段 3：SSE 流式
-9. SSE 端点 + 事件协议
-10. LangGraph stream 模式接入
-11. SSE 测试
+### 阶段 3：SSE 流式 + 飞书推送
+10. SSE 端点 + 事件协议
+11. LangGraph stream 模式接入
+12. 飞书推送服务（feishu_notifier + reminder_scheduler）
+13. SSE + 推送测试
 
 ### 阶段 4：Flutter 端改造
-12. API client + DTOs
-13. Controller 改造为 API 消费层
-14. 对话页渲染 AgentEvent
-15. 设置页接 `/config` API
-16. 数据迁移脚本 + 端到端验证
-17. 清理废弃 Dart 代码
+14. API client + DTOs（REST + SSE）
+15. Controller 改造为 API 消费层
+16. 对话页渲染 AgentEvent + 历史会话列表
+17. 设置页接 `/config` API（含飞书 webhook 配置）
+18. 数据迁移脚本 + 端到端验证
+19. 清理废弃 Dart 代码
 
 ---
 
@@ -556,9 +653,16 @@ Flutter 端测试用的 mock 数据（如 `board_filter_test.dart` 里的 items�
 
 ---
 
-## 10. 待定问题（实现阶段决定）
+## 10. 已决策与待定问题
+
+### 10.1 已决策（2026-07-24 用户确认）
+
+- **Python 依赖管理**：采用 `uv`（pyproject.toml + uv.lock + .python-version），不再考虑 poetry
+- **对话历史持久化**：需要持久化，新增 `conversation` + `conversation_message` 表，详见 3.7
+- **推送通知**：走飞书，Python 端集成自定义机器人 webhook，详见 3.8
+
+### 10.2 仍待定（实现阶段决定）
 
 - SQLite 单例 FarmState 的并发更新（本期单用户无并发，暂不处理）
-- conversation_id 的持久化（是否存历史对话，本期暂不存）
-- 推送通知（Flutter 端保留还是迁到后端，本期暂留 Flutter）
-- Python 进程如何随 Flutter app 启动（本期手动启动，后续考虑打包）
+- Python 进程如何随 Flutter app 启动（本期手动启动 `uv run uvicorn`，后续考虑打包为 sidecar）
+- 飞书每日早报的推送时间与内容模板（后续迭代）
