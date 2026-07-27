@@ -8,8 +8,13 @@
       {
         "tabId": "tab-1784789704401-y979cpj",
         "conversationId": "conv-1784789742861-z3bvbzo6f"
+      },
+      {
+        "draftModel": "gpt-5.5",
+        "tabId": "tab-1785126398393-g03c22t",
+        "conversationId": null
       }
     ],
-    "activeTabId": "tab-1784789704401-y979cpj"
+    "activeTabId": "tab-1781770187188-bqa8aed"
   }
 }
