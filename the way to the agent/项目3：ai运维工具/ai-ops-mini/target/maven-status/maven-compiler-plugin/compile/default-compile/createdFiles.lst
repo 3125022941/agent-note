@@ -1,1 +1,4 @@
 com/example/aiops/AiOpsMiniApplication.class
+com/example/aiops/model/ChatRequest.class
+com/example/aiops/controller/ChatController.class
+com/example/aiops/service/ChatService.class
