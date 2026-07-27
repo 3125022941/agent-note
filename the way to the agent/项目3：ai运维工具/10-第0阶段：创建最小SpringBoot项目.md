@@ -2,7 +2,7 @@
 项目: ai-ops-mini
 阶段: 第0阶段
 主题: 创建最小SpringBoot项目
-状态: 待开始
+状态: 已创建文件，待安装 Maven/JDK 后启动验证
 创建日期: 2026-07-27
 ---
 
@@ -70,3 +70,25 @@ AiOpsMiniApplication.java
 pom.xml
 AiOpsMiniApplication.java
 ```
+
+## 执行记录
+
+2026-07-27 已创建最小项目文件：
+
+```text
+ai-ops-mini
+├── pom.xml
+└── src/main/java/com/example/aiops/AiOpsMiniApplication.java
+```
+
+当前环境检查结果：
+
+```text
+java  存在
+mvn   不存在
+javac 不存在
+```
+
+因此本阶段现在只能确认“文件已创建”，还不能确认 `mvn spring-boot:run` 可以启动。
+
+下一步需要先安装 Maven 和 JDK，或者提供一个带 Maven/JDK 的开发环境。
