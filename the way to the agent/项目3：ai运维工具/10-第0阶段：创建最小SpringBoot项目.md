@@ -2,7 +2,7 @@
 项目: ai-ops-mini
 阶段: 第0阶段
 主题: 创建最小SpringBoot项目
-状态: 已创建文件，待安装 Maven/JDK 后启动验证
+状态: 已完成
 创建日期: 2026-07-27
 ---
 
@@ -81,14 +81,33 @@ ai-ops-mini
 └── src/main/java/com/example/aiops/AiOpsMiniApplication.java
 ```
 
-当前环境检查结果：
+当前环境已完成用户级安装：
 
 ```text
-java  存在
-mvn   不存在
-javac 不存在
+JDK 17: ~/.local/opt/jdk-17
+Maven : ~/.local/opt/maven
+mvn   : ~/.local/bin/mvn
+javac : ~/.local/bin/javac
+java17: ~/.local/bin/java17
 ```
 
-因此本阶段现在只能确认“文件已创建”，还不能确认 `mvn spring-boot:run` 可以启动。
+验证命令：
 
-下一步需要先安装 Maven 和 JDK，或者提供一个带 Maven/JDK 的开发环境。
+```bash
+cd "the way to the agent/项目3：ai运维工具/ai-ops-mini"
+mvn -q -DskipTests package
+timeout 90s mvn -q spring-boot:run
+```
+
+验证结果：
+
+```text
+package: PASS
+Started AiOpsMiniApplication
+Tomcat started on port 8080
+```
+
+
+## 下一阶段
+
+进入：第 1 阶段，创建普通聊天接口 `POST /api/chat`。
