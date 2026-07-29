@@ -10,10 +10,11 @@
         "conversationId": "conv-1784609176935-qdq55kzd4"
       },
       {
+        "draftModel": "gpt-5.6-sol",
         "tabId": "tab-1785139816005-wvzgv4k",
-        "conversationId": "conv-1785139828144-th7fmmxq4"
+        "conversationId": null
       }
     ],
-    "activeTabId": "tab-1784789704401-y979cpj"
+    "activeTabId": "tab-1785139816005-wvzgv4k"
   }
 }
