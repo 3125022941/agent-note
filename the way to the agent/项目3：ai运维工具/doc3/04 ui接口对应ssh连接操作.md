@@ -511,3 +511,131 @@ export function SSHConnectionModal({ open, onClose, editingConnection }: 
 |基本信息|连接名称、主机地址、端口|必填项，标蓝色"必填"标签|
 |认证|认证方式（密码/私钥）、用户名、密码/私钥|密码和私钥二选一，编辑模式可留空不改|
 |高级选项|连接超时、保活间隔、启动命令、压缩、主机密钥检查|可选项，有合理的默认值|
+#### **3.6 左侧栏连接列表（LeftSidebar.tsx）**
+
+左侧栏是 SSH 连接的**管理中心**，展示连接列表，支持连接/断开、编辑、删除操作。
+
+Java
+
+```java
+export function LeftSidebar({ activeTab }: LeftSidebarProps) {
+  const { connections, currentConnectionId, selectConnection, 
+          fetchConnections, removeConnection, connect, disconnect } = useConnectionStore()
+
+  // 首次挂载加载连接列表
+  useEffect(() => {
+    fetchConnections()
+  }, [fetchConnections])
+
+  // 连接/断开切换
+  const handleToggleConnection = async (e, conn) => {
+    if (conn.status === ConnectionStatus.CONNECTED) {
+      await disconnect(conn.id)
+    } else {
+      await connect(conn.id)
+    }
+  }
+
+  // 渲染连接列表
+  return (
+    <div>
+      {connections.map((conn) => (
+        <div onClick={() => selectConnection(conn.id)}>
+          {/* 状态圆点 + 连接名称 + 状态标签 */}
+          <span style={{ backgroundColor: statusColor(conn.status) }} />  {/* 绿/黄/红 */}
+          <span>{conn.name}</span>
+          <span>{statusText(conn.status)}</span>  {/* 已连接/连接中/连接失败/未连接 */}
+          
+          {/* 连接/断开开关 */}
+          <button onClick={(e) => handleToggleConnection(e, conn)}>...</button>
+          {/* 编辑按钮 → 打开 SSHConnectionModal */}
+          {/* 删除按钮 → 调 removeConnection */}
+        </div>
+      ))}
+    </div>
+  )
+}
+```
+
+- **组件挂载时** `useEffect` **自动调** `fetchConnections()` **加载连接列表。**
+    
+- **每个连接卡片显示：状态圆点（绿=已连接、黄=连接中、红=失败、灰=未连接）、连接名称、状态标签、连接/断开开关、编辑和删除按钮。**
+    
+- **连接/断开是一个 toggle 开关，已连接状态点一下就断开，未连接状态点一下就建立连接。**
+    
+- **编辑按钮点击后，把当前连接数据传给** `SSHConnectionModal`**，进入编辑模式。**
+
+#### **3.7 设置面板（Settings.tsx）**
+
+设置面板提供**服务端地址配置**，这是前端连接后端的关键配置项。
+
+Java
+
+```java
+export function Settings({ open, onClose }: SettingsProps) {
+  const { serverUrl, setServerUrl } = useConnectionStore()
+  const [inputUrl, setInputUrl] = useState(serverUrl)
+
+  /** 测试连接 — 直接请求用户输入的地址 */
+  const handleTest = useCallback(async () => {
+    const trimmed = inputUrl.trim().replace(/\/+$/, '')
+    setTestStatus('testing')
+    try {
+      const res = await fetch(`${trimmed}/api/v1/ssh/connection_list?userId=default`, {
+        signal: AbortSignal.timeout(8000),
+      })
+      const json = await res.json()
+      setTestStatus(json.code === '0000' ? 'success' : 'fail')
+    } catch {
+      setTestStatus('fail')
+    }
+  }, [inputUrl])
+
+  /** 保存设置 */
+  const handleSave = useCallback(() => {
+    const trimmed = inputUrl.trim().replace(/\/+$/, '')
+    if (trimmed) setServerUrl(trimmed)
+  }, [inputUrl, setServerUrl])
+}
+```
+
+- **设置面板的核心功能是配置后端服务地址，用户修改后点"保存"，地址会通过** `setServerUrl()` **写入** `connectionStore`**，同时持久化到** `localStorage`**。**
+    
+- **"测试连接"按钮会直接用用户输入的地址请求后端接口，验证是否连通。成功显示绿色 ✓，失败显示红色 ✗，3 秒后自动恢复。**
+    
+- **开发模式下，如果用户配置的是默认地址** `http://localhost:8091`**，**`request.ts` *_会自动走 Vite 代理（*_`baseUrl = ''`**），避免跨域问题。**
+
+## **四、启动测试**
+
+### **1. 启动后端服务**
+
+![walissh-1-6-03.png](https://article-images.zsxq.com/Fhy2Ng3v058jLEncTouJocS_7mSY)
+
+### **2. 启动前端开发服务器**
+
+纯文本
+
+```plaintext
+fuzhengwei@fuzhengweideMacBook-Pro-2 walissh-client % npm run tauri dev
+```
+
+### **3. 测试验证**
+
+1. **新建连接：点击顶部"添加连接（SSH）"按钮 → 弹出新建弹窗 → 填写连接名称、主机地址、端口、认证信息 → 点击"连接"**
+    
+2. **连接列表：左侧栏"SSH 服务器"面板 → 查看新创建的连接卡片，状态显示"未连接"**
+    
+3. **建立连接：点击连接卡片右侧的 toggle 开关 → 状态变为"已连接"（绿色圆点）**
+    
+4. **编辑连接：hover 连接卡片 → 点击编辑图标 → 弹出编辑弹窗 → 修改后保存**
+    
+5. **断开连接：点击 toggle 开关 → 状态变为"未连接"**
+    
+6. **删除连接：hover 连接卡片 → 点击删除图标 → 连接从列表移除**
+    
+7. **设置地址：点击左侧栏底部设置 → 修改服务端地址 → 测试连接 → 保存**
+    
+    ![walissh-1-6-04.png](https://article-images.zsxq.com/FpHMdDd-fbfYLMpl4NrB13TWW8pO)
+    
+
+- **验证通过后，可以在终端面板中看到 SSH 连接的操作日志。后续章节我们会把终端和 SSH 通道打通，实现真正的远程终端操作。**
