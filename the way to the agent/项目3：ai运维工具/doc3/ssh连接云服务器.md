@@ -91,3 +91,96 @@ public interface ISshSessionPort {
 |`connect`|建立连接，支持密码/密钥双认证|用户发起 SSH 连接请求|
 |`disconnect`|断开连接，释放资源|用户断开连接或切换服务器|
 |`isConnected`|检查连接状态|心跳检测、执行命令前校验|
+
+### **3. Infrastructure 层 - JSch 实现**
+
+接下来，在 Infrastructure 层实现这个接口。这里就是"真刀真枪"的 JSch 代码了：
+
+Java
+
+```java
+package cn.bugstack.ai.infrastructure.adapter.port;
+
+import cn.bugstack.ai.domain.ssh.adapter.port.ISshSessionPort;
+import com.jcraft.jsch.JSch;
+import com.jcraft.jsch.JSchException;
+import com.jcraft.jsch.Session;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.stereotype.Component;
+
+import java.util.concurrent.ConcurrentHashMap;
+
+@Slf4j
+@Component
+public class SshSessionPort implements ISshSessionPort {
+
+    // 会话缓存：connectionId -> Session
+    private final ConcurrentHashMap<String, Session> sessions = new ConcurrentHashMap<>();
+    private final JSch jsch = new JSch();
+
+    @Override
+    public boolean connect(String connectionId, String host, int port, String username,
+                           String password, String privateKey) {
+        // 如果已连接，先断开旧连接
+        disconnect(connectionId);
+
+        try {
+            // 1. 创建会话
+            Session session = jsch.getSession(username, host, port);
+            session.setConfig("StrictHostKeyChecking", "no");
+            session.setTimeout(30000); // 30秒超时
+
+            // 2. 设置认证方式
+            if (privateKey != null && !privateKey.isEmpty()) {
+                // 私钥认证
+                jsch.addIdentity(connectionId, privateKey.getBytes(), null, null);
+            } else if (password != null && !password.isEmpty()) {
+                // 密码认证
+                session.setPassword(password);
+            } else {
+                log.error("SSH连接失败：未提供认证信息 connectionId={}", connectionId);
+                return false;
+            }
+
+            // 3. 建立连接
+            session.connect();
+            sessions.put(connectionId, session);
+            log.info("SSH连接成功 connectionId={} host={}:{} user={}",
+                     connectionId, host, port, username);
+            return true;
+        } catch (JSchException e) {
+            log.error("SSH连接失败 connectionId={} host={}:{} error={}",
+                     connectionId, host, port, e.getMessage());
+            return false;
+        }
+    }
+
+    @Override
+    public void disconnect(String connectionId) {
+        Session session = sessions.remove(connectionId);
+        if (session != null && session.isConnected()) {
+            session.disconnect();
+            log.info("SSH连接已断开 connectionId={}", connectionId);
+        }
+    }
+
+    @Override
+    public boolean isConnected(String connectionId) {
+        Session session = sessions.get(connectionId);
+        return session != null && session.isConnected();
+    }
+}
+```
+
+💡 **关键设计点解析**：
+
+|**设计点**|**说明**|
+|---|---|
+|`ConcurrentHashMap`|线程安全的会话缓存，支持并发访问。一个 connectionId 对应一个 Session，复用连接|
+|`disconnect(connectionId)` 前置调用|`connect` 方法开头先调用 `disconnect`，确保不会出现"旧连接未断、新连接又建"的问题|
+|`StrictHostKeyChecking=no`|跳过主机密钥验证，方便测试。生产环境建议开启，防止中间人攻击|
+|30秒超时|防止连接挂死，网络不可达时不会一直等待|
+|双认证方式|优先私钥认证，没有私钥走密码认证，互斥使用|
+|`sessions.remove`|断开时直接从缓存中移除，确保资源释放干净|
+
+> 👩🏻‍🏫**敲黑板**：注意 `connect` 方法的第一行 `disconnect(connectionId)`。这个设计叫做"**幂等安全**"——无论调用多少次，结果都是一致的。即使你忘了先断开旧连接就再次调用 connect，也不会出现连接泄漏的问题。好的代码，就是让调用者"怎么用都不会出错"。
