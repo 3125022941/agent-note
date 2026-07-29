@@ -18,3 +18,52 @@
     
 - **👩🏻‍🏫敲黑板：这里没有用 WebSocket，而是用 HTTP 轮询。为什么？因为 WaLiSSH 是 Tauri 桌面应用，前后端都在本地，网络延迟极低，50ms 的轮询间隔对终端操作来说完全够用，实现也更简单。**
 
+## **三、服务开发**
+
+### **1. 工程结构**
+
+![walissh-1-7-02.png](https://article-images.zsxq.com/FvAM8AdvAThKtbuskrU2jd6_bf6U)
+
+- **后端新增了终端会话的完整 DDD 分层：API 层定义 DTO 和接口契约，Domain 层定义** `ISshTerminalService` **领域服务和** `ITerminalSessionPort` **端口接口，Infrastructure 层通过** `TerminalSessionPort` **实现 JSch Shell 通道管理，Trigger 层通过** `SshTerminalController` **对外暴露 HTTP 接口。**
+    
+- **前端新增了** `api/terminal.ts` **终端 API 对接，以及大幅改造了** `TerminalPanel.tsx`**——从之前的静态欢迎信息变成真正可交互的终端。**
+
+### **2. 后端接口设计（walissh-server）**
+
+#### **2.1 终端 API 接口**
+
+终端的接口和之前 SSH 连接管理的 CRUD 接口不太一样，它是一组**会话式**的操作——打开、读、写、调整大小、关闭。这就像打电话：先拨号（open），然后双向通话（read/write），最后挂断（close）。
+
+Java
+
+```java
+public interface ISshTerminalService {
+
+    /** 打开终端会话 */
+    Response<TerminalOpenResponseDTO> openTerminal(TerminalOpenRequestDTO requestDTO);
+
+    /** 执行命令（整行模式） */
+    Response<TerminalExecResponseDTO> execCommand(TerminalExecRequestDTO requestDTO);
+
+    /** 写入原始输入（按键、粘贴等） */
+    Response<Void> writeToTerminal(TerminalWriteRequestDTO requestDTO);
+
+    /** 读取终端输出 */
+    Response<TerminalReadResponseDTO> readFromTerminal(String sessionId);
+
+    /** 调整终端窗口大小 */
+    Response<Void> resizeTerminal(TerminalResizeRequestDTO requestDTO);
+
+    /** 关闭终端会话 */
+    Response<Void> closeTerminal(String sessionId);
+}
+```
+
+这里有两个写入接口——`execCommand` 和 `writeToTerminal`，区别在于：
+
+|**接口**|**模式**|**场景**|
+|---|---|---|
+|`execCommand`|整行模式|AI 代理执行命令时使用，发一行完整的命令|
+|`writeToTerminal`|逐字节模式|用户交互输入时使用，每次按键都发|
+
+👩🏻‍🏫敲黑板：为什么需要逐字节模式？因为终端交互不是"敲完一整行命令再发送"的，像方向键上下翻历史、Tab 补全、Ctrl+C 中断——这些都是单个字符事件，必须立即发到 Shell 才能响应。如果等用户敲完回车再发，这些交互就全废了。
