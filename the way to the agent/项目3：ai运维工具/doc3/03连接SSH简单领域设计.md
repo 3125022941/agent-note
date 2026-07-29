@@ -308,3 +308,46 @@ public boolean connect(String connectionId) {
 ```
 
 connect() 方法的流程是：**查询配置 → 调用 Port 建立连接 → 更新状态**。注意这里的状态变更是由 Domain 层控制的——Port 只负责"连上还是没连上"，至于连上之后要做什么（更新状态），是 Domain Service 说了算。
+
+#### **4.2 PasswordEncryptor — 密码加解密**
+
+Java
+
+```java
+public class PasswordEncryptor {
+
+    private static final String ALGORITHM = "AES/GCM/NoPadding";
+    private static final int GCM_IV_LENGTH = 12;
+    private static final int GCM_TAG_LENGTH = 128;
+    private static final String DEFAULT_SECRET_KEY = "WaLiSSH2026SecretKey!!";
+
+    private final SecretKeySpec keySpec;
+
+    public PasswordEncryptor() {
+        // 优先从环境变量读取密钥
+        String key = System.getenv("WALISSH_SECRET_KEY");
+        if (key == null || key.isBlank()) {
+            key = DEFAULT_SECRET_KEY;
+        }
+        byte[] keyBytes = padOrTrim(key.getBytes(StandardCharsets.UTF_8), 32);
+        this.keySpec = new SecretKeySpec(keyBytes, "AES");
+    }
+
+    public String encrypt(String plaintext) { ... }   // AES-256-GCM 加密
+    public String decrypt(String ciphertext) { ... }   // AES-256-GCM 解密
+    public boolean isEncrypted(String value) { ... }    // 判断是否已加密
+}
+```
+
+几个设计亮点：
+
+1. **AES-256-GCM 算法：比 ECB/CBC 模式更安全，自带认证标签，防篡改**
+    
+2. **随机 IV（初始化向量）：每次加密都生成新的 IV，同样的明文加密后密文不同，防重放（**`可以检索关键字，多理解一些`**）**
+    
+3. **环境变量密钥：生产环境通过** `WALISSH_SECRET_KEY` **环境变量注入密钥，不硬编码**
+    
+4. **isEncrypted() 判断：避免重复加密，更新时密码留空则保留原值**
+    
+
+> 👩🏻‍教书敲黑板：Infrastructure 层只做技术执行，不做业务判断。比如 SshSessionPort.connect() 只返回 true/false，不会帮你更新数据库状态。业务编排的职责在 Domain Service。
