@@ -304,3 +304,162 @@ INSERT INTO ssh_connection_config VALUES
 ```
 
 > 注意：密码字段存储的是加密后的密文，实际开发中需要使用 AES 或 RSA 加密算法对明文密码进行加密后再入库。这部分操作会在后续的代码层处理。
+
+## **四、工程开发**
+
+表结构设计完成后，接下来我们看一下持久层的实现。
+
+### **4.1 工程结构**
+
+![walissh-1-4-02.png](https://article-images.zsxq.com/Fot5DMObYvArRvMqsXHHYyZoNFEF)![walissh-1-4-03.png](https://article-images.zsxq.com/Frx1504CzN6MNqGnjCtROVTWj3YN)
+
+如图，设计库表后，在工程内添加对应的 PO、DAO、Mapper，以及编写测试类。注意 pom 文件要开启对 mysql、mybatis 的引入。
+
+### **4.2 PO（持久化对象）**
+
+PO 是数据库表的直接映射，字段名与数据库列名一一对应：
+
+Java
+
+```java
+@Data @Builder @AllArgsConstructor @NoArgsConstructor
+public class SshConnectionPO {
+    private Long id;                         // 自增主键
+    private String connectionId;              // 连接唯一标识(UUID)
+    private String connectionName;            // 连接名称
+    private String host;                      // 主机地址
+    private Integer port;                     // 端口号
+    private String username;                  // 用户名
+    private Integer authType;                 // 认证类型:1-密码,2-私钥
+    private String password;                  // 密码(加密存储)
+    private String privateKey;                // 私钥内容(加密存储)
+    private Integer encrypted;                // 是否加密:0-否,1-是
+    private Integer status;                   // 连接状态
+    private String userId;                    // 用户ID
+    private LocalDateTime createdAt;          // 创建时间
+    private LocalDateTime updatedAt;          // 更新时间
+    private Integer deleted;                  // 逻辑删除:0-未删除,1-已删除
+}
+```
+
+### **4.3 DAO 接口**
+
+Java
+
+```java
+@Mapper
+public interface ISshConnectionDAO {
+    void insert(SshConnectionPO po);                              // 插入配置
+    void update(SshConnectionPO po);                              // 更新配置
+    void delete(@Param("connectionId") String connectionId);      // 逻辑删除
+    SshConnectionPO queryByConnectionId(@Param("connectionId") String connectionId);  // 查询
+    List<SshConnectionPO> queryListByUserId(@Param("userId") String userId);          // 列表查询
+}
+
+@Mapper
+public interface ISshConnectionConfigDAO {
+    void insertOrUpdate(SshConnectionConfigPO po);                // 插入或更新
+    SshConnectionConfigPO queryByConnectionId(String connectionId); // 查询
+}
+```
+
+### **4.4 MyBatis Mapper XML**
+
+以 `ssh_connection_mapper.xml` 为例：
+
+Java
+
+```java
+<mapper namespace="cn.bugstack.ai.infrastructure.dao.ISshConnectionDAO">
+
+    <resultMap id="SshConnectionMap" type="cn.bugstack.ai.infrastructure.dao.po.SshConnectionPO">
+        <id column="id" property="id"/>
+        <result column="connection_id" property="connectionId"/>
+        <result column="connection_name" property="connectionName"/>
+        <!-- ... 其他字段映射 ... -->
+    </resultMap>
+
+    <insert id="insert" parameterType="..." useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO ssh_connection (
+            connection_id, connection_name, host, port, username, auth_type,
+            password, private_key, encrypted, status, user_id, deleted
+        ) VALUES (#{connectionId}, #{connectionName}, #{host}, ...)
+    </insert>
+
+    <update id="delete">
+        UPDATE ssh_connection SET deleted = 1 WHERE connection_id = #{connectionId}
+    </update>
+
+    <select id="queryByConnectionId" resultMap="SshConnectionMap">
+        SELECT * FROM ssh_connection
+        WHERE connection_id = #{connectionId} AND deleted = 0
+    </select>
+</mapper>
+```
+
+> 星球里还有一套手写MyBatis，感兴趣源码深入学习的也可以折腾下。
+
+## **五、测试验证**
+
+### **1. 前置说明**
+
+- **创建数据库 walissh 导入数据库表数据，**`/docs/dev-ops/mysql/bak/1-4-walissh.sql`
+    
+- **application-dev.yml 文件里配置数据库链接信息，打开 mybatis 配置。**
+    
+
+### **2. 单元测试**
+
+Java
+
+```java
+@Slf4j
+@RunWith(SpringRunner.class)
+@SpringBootTest
+public class SshConnectionDAOTest {
+
+    @Resource
+    private ISshConnectionDAO sshConnectionDAO;
+
+    /**
+     * 测试：插入SSH连接配置
+     */
+    @Test
+    public void test_insert() {
+        // 构造测试数据
+        SshConnectionPO po = SshConnectionPO.builder()
+                .connectionId("test-insert-" + System.currentTimeMillis())
+                .connectionName("测试连接-插入")
+                .host("192.168.1.100")
+                .port(22)
+                .username("testuser")
+                .authType(1)
+                .password("testPassword123")
+                .privateKey(null)
+                .encrypted(1)
+                .status(0)
+                .userId("default")
+                .build();
+
+        // 执行插入
+        sshConnectionDAO.insert(po);
+
+        // 验证自增主键已回填
+        Assert.assertNotNull("主键不应为空", po.getId());
+        log.info("测试结果：插入成功，主键ID:{}", po.getId());
+    }
+  
+    // ... 省略部分
+}  
+```
+
+Java
+
+```java
+26-06-14.10:58:22.233 [main            ] INFO  HikariDataSource       - HikariPool-1 - Start completed.
+26-06-14.10:58:22.248 [main            ] INFO  SshConnectionDAOTest   - 测试结果：插入成功，主键ID:6
+26-06-14.10:58:22.253 [SpringApplicationShutdownHook] INFO  HikariDataSource       - HikariPool-1 - Shutdown initiated...
+26-06-14.10:58:22.254 [SpringApplicationShutdownHook] INFO  HikariDataSource       - HikariPool-1 - Shutdown completed.
+```
+
+- **测试完成，其他的测试类可以自己再验证。**
