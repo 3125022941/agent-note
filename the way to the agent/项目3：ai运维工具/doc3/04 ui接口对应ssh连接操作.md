@@ -227,3 +227,186 @@ export function del<T>(path: string, params?: Record<string, string>) {
 - `AbortController` **+** `setTimeout` **组合实现请求超时控制，15 秒超时自动取消。**
     
 - **👩🏻‍🏫敲黑板：这里用** `fetch` **而不是** `axios`**，因为 Tauri 2.0 环境下** `fetch` **是原生支持的，无需额外引入依赖，包体积更小。**
+
+#### **3.2 SSH API 对接（sshConnection.ts）**
+
+Java
+
+```java
+import { get, post } from './request'
+
+// ===== 类型定义 =====
+
+/** SSH 连接响应 DTO（与后端 SshConnectionResponseDTO 对齐） */
+export interface SshConnectionDTO {
+  connectionId: string
+  connectionName: string
+  host: string
+  port: number
+  username: string
+  authType: number     // 1-密码, 2-私钥
+  status: number       // 0-未连接, 1-已连接, 2-连接中, 3-连接失败
+  encrypted: number
+  userId: string
+  createdAt: string
+  updatedAt: string
+}
+
+/** 创建/更新连接请求体 */
+export interface SshConnectionPayload {
+  connectionId?: string
+  connectionName: string
+  host: string
+  port: number
+  username: string
+  authType: number
+  password?: string
+  privateKey?: string
+  userId?: string
+  connectTimeout?: number
+  keepaliveInterval?: number
+  startupCommand?: string
+  compression?: boolean
+  strictHostKeyCheck?: boolean
+}
+
+// ===== API 方法 =====
+
+const BASE = '/api/v1/ssh'
+
+/** 创建 SSH 连接 */
+export function createConnection(payload: SshConnectionPayload) {
+  return post<SshConnectionDTO>(`${BASE}/create_connection`, payload)
+}
+
+/** 更新 SSH 连接 */
+export function updateConnection(payload: SshConnectionPayload) {
+  return post<SshConnectionDTO>(`${BASE}/update_connection`, payload)
+}
+
+/** 删除 SSH 连接（POST + @RequestParam connectionId） */
+export function deleteConnection(connectionId: string) {
+  return post<void>(`${BASE}/delete_connection`, undefined, { connectionId })
+}
+
+/** 查询单个连接 */
+export function getConnection(connectionId: string) {
+  return get<SshConnectionDTO>(`${BASE}/get_connection`, { connectionId })
+}
+
+/** 查询连接列表 */
+export function getConnectionList(userId = 'default') {
+  return get<SshConnectionDTO[]>(`${BASE}/connection_list`, { userId })
+}
+
+/** 建立 SSH 连接 */
+export function connect(connectionId: string) {
+  return post<void>(`${BASE}/connect`, undefined, { connectionId })
+}
+
+/** 断开 SSH 连接 */
+export function disconnect(connectionId: string) {
+  return post<void>(`${BASE}/disconnect`, undefined, { connectionId })
+}
+```
+
+- `export interface SshConnectionDTO` *_是定义一个使用的对象，类似 java 的类一样。字段和后端的**_ `_SshConnectionResponseDTO_` _**一一对应，*_`authType` *_用数字枚举（1-密码，2-私钥），*_`status` **也是数字枚举（0~3）。**
+    
+- `export interface SshConnectionPayload` *_是创建和更新共用的请求体，*_`connectionId` **可选——新建时不传，编辑时传入。这跟后端的** `SshConnectionRequestDTO` **对齐。**
+    
+- `export function createConnection` **是定义函数方法，入参是属性名称在前面，类型在后面。调用** `post<SshConnectionDTO>(...)` **即发起 POST 请求，泛型** `<SshConnectionDTO>` **告诉 TypeScript 返回的** `data` **字段类型。**
+    
+- `post<void>(`**${BASE}/disconnect**`, undefined, { connectionId })` **— body 传** `undefined`**（没有请求体），第三个参数是 query string 参数，最终拼成** `?connectionId=xxx`**。这和后端** `@RequestParam` **接参方式是对齐的。**
+    
+
+> 这些东西都是面向对象的，所以你学习过 java 再看 ts 就会感觉很亲切。但如果没学过前端，看 vue 就会感觉比较混乱了。
+
+#### **3.3 状态管理（connectionStore.ts）**
+
+前端用 **Zustand** 做状态管理，你可以把它理解为前端的"领域服务"——它管理连接列表的数据和操作。
+
+Java
+
+```java
+import { create } from 'zustand'
+import * as sshApi from '../api/sshConnection'
+
+/** 后端 DTO → 前端模型 */
+function dtoToConnection(dto: SshConnectionDTO): SSHConnection {
+  return {
+    id: dto.connectionId,
+    name: dto.connectionName,
+    host: dto.host,
+    port: dto.port,
+    username: dto.username,
+    authType: dto.authType,
+    status: dto.status,
+    createdAt: new Date(dto.createdAt).getTime(),
+    updatedAt: dto.updatedAt ? new Date(dto.updatedAt).getTime() : Date.now(),
+  }
+}
+
+export const useConnectionStore = create<ConnectionStore>((set, get) => ({
+  connections: [],           // 连接列表
+  currentConnectionId: null, // 当前选中连接
+  serverStatus: { connected: false, url: 'http://localhost:8091' },
+  loading: false,
+  error: null,
+
+  // 获取连接列表
+  fetchConnections: async (userId = 'default') => {
+    set({ loading: true, error: null })
+    try {
+      const res = await sshApi.getConnectionList(userId)
+      if (res.code === '0000' && res.data) {
+        const connections = res.data.map(dtoToConnection)
+        set({ connections, serverStatus: { ...get().serverStatus, connected: true } })
+      } else {
+        set({ error: res.info || '获取连接列表失败' })
+      }
+    } catch {
+      set({ error: '网络错误，无法连接服务器' })
+    } finally {
+      set({ loading: false })
+    }
+  },
+
+  // 创建连接
+  createConnection: async (payload) => {
+    const res = await sshApi.createConnection(payload)
+    if (res.code === '0000' && res.data) {
+      await get().fetchConnections()           // 刷新列表
+      const newConn = dtoToConnection(res.data)
+      set({ currentConnectionId: newConn.id }) // 自动选中新连接
+      return true
+    }
+    return false
+  },
+
+  // 建立 SSH 连接（调用后端 connect 接口，成功后更新本地状态）
+  connect: async (id) => {
+    const res = await sshApi.connect(id)
+    if (res.code === '0000') {
+      set((state) => ({
+        connections: state.connections.map((c) =>
+          c.id === id ? { ...c, status: 1 } : c  // 本地标记为已连接
+        ),
+      }))
+      return true
+    }
+    return false
+  },
+
+  // 断开 SSH 连接
+  disconnect: async (id) => { /* 类似 connect，标记 status=0 */ },
+}))
+```
+
+👩🏻‍🏫敲黑板，这里有几个关键设计：
+
+1. **DTO 转换：**`dtoToConnection()` *_函数把后端的**_ `_SshConnectionDTO_` _**转成前端的**_ `_SSHConnection_` _**模型。为什么不让前端直接用 DTO？因为前端有自己的命名习惯（如**_ `_connectionId_` _**→**_ `_id_`_**，*_`connectionName` **→** `name`**），时间字段也要从字符串转成毫秒时间戳。这和后端 PO → Entity 的转换是一个道理。**
+    
+2. **乐观更新：**`connect` **和** `disconnect` **方法在接口调用成功后，直接修改本地** `connections` **数组中对应连接的** `status`**，不需要重新请求列表。这是一种"乐观更新"策略，减少网络请求，交互更流畅。**
+    
+3. **错误内聚：所有 API 调用的错误都收拢到** `error` **字段中，UI 层只需读取** `error` **就能展示错误提示，不需要每个组件自己 try-catch。**
+
