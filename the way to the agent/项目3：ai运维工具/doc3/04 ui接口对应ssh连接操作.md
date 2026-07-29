@@ -72,3 +72,158 @@ public interface ISshConnectionService {
 - **这部分的接口就和增删改查是一样的，之后还有一组数据传输对象（DTO）；SshConnectionRequestDTO、SshConnectionResponseDTO，具体的 DTO 对象，可以到代码中查看。**
     
 - **其他的简单的接口，就只是一个入参了，**`getConnection(String connectionId)`
+#### **2.2 实现接口**
+
+Java
+
+```java
+@Slf4j
+@RestController
+@RequestMapping("/api/v1/ssh")
+@CrossOrigin(origins = "*")
+public class SshConnectionController implements ISshConnectionService {
+
+    private static final DateTimeFormatter FMT = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
+
+    @Resource
+    private ISshConnectionDomainService sshConnectionDomainService;
+
+    @RequestMapping(value = "create_connection", method = RequestMethod.POST)
+    @Override
+    public Response<SshConnectionResponseDTO> createConnection(@RequestBody SshConnectionRequestDTO requestDTO) {
+        try {
+            log.info("创建SSH连接 name={} host={}", requestDTO.getConnectionName(), requestDTO.getHost());
+
+            SshConnectionEntity entity = toEntity(requestDTO);
+            SshConnectionConfigEntity configEntity = toConfigEntity(requestDTO);
+
+            sshConnectionDomainService.createConnection(entity, configEntity);
+
+            return Response.<SshConnectionResponseDTO>builder()
+                    .code(ResponseCode.SUCCESS.getCode())
+                    .info(ResponseCode.SUCCESS.getInfo())
+                    .data(toResponseDTO(entity))
+                    .build();
+        } catch (IllegalArgumentException e) {
+            log.warn("创建SSH连接参数错误: {}", e.getMessage());
+            return Response.<SshConnectionResponseDTO>builder()
+                    .code(ResponseCode.ILLEGAL_PARAMETER.getCode())
+                    .info(e.getMessage())
+                    .build();
+        } catch (Exception e) {
+            log.error("创建SSH连接失败", e);
+            return Response.<SshConnectionResponseDTO>builder()
+                    .code(ResponseCode.UN_ERROR.getCode())
+                    .info(ResponseCode.UN_ERROR.getInfo())
+                    .build();
+        }
+    }
+    
+    // ... 其他的，也都是类似的，直接看代码就可以。
+}  
+```
+
+- **这部分就是封装 CRUD 拿到入参，转换对象，调用领域服务，输出返回结果。搞定！**
+### **3. 前端对接（walissh-client）**
+
+前端的代码，来自于 vibe coding 实现，对话的时候，把服务端接口拖到对话框，并加入前端工程，告诉 AI 进行接口对接，可以通过前端界面的操作完成，SSH 服务端的相关配置、连接、断开等操作。
+
+这一节的前端部分，核心就干了 3 件事：
+
+1. **封装 HTTP 请求（request.ts）—— 把** `fetch` **包装成好用的** `get/post/put/del` **方法**
+    
+2. **对接 SSH API（sshConnection.ts）—— 定义 DTO 和接口方法，和后端一一对齐**
+    
+3. **状态管理 + 交互弹窗（connectionStore.ts + SSHConnectionModal.tsx）—— 管理连接列表的状态流转，以及新建/编辑连接的弹窗交互**
+    
+
+接下来，我们逐个来看。
+
+#### **3.1 HTTP 请求封装（request.ts）**
+
+Java
+
+```java
+/** 后端统一响应结构 */
+export interface ApiResponse<T = unknown> {
+  code: string
+  info: string
+  data: T | null
+}
+
+/** 默认服务端地址 */
+const DEFAULT_SERVER_URL = 'http://localhost:8091'
+
+/** 请求超时（毫秒） */
+const TIMEOUT_MS = 15000
+
+/**
+ * 通用请求方法
+ */
+async function request<T>(
+  method: string,
+  path: string,
+  body?: unknown,
+  params?: Record<string, string>,
+): Promise<ApiResponse<T>> {
+  // 拼接 query string
+  let url = `${baseUrl}${path}`
+  if (params) {
+    const qs = Object.entries(params)
+      .filter(([, v]) => v !== undefined && v !== null && v !== '')
+      .map(([k, v]) => `${encodeURIComponent(k)}=${encodeURIComponent(v)}`)
+      .join('&')
+    if (qs) url += `?${qs}`
+  }
+
+  const controller = new AbortController()
+  const timer = setTimeout(() => controller.abort(), TIMEOUT_MS)
+
+  try {
+    const res = await fetch(url, {
+      method,
+      headers: body ? { 'Content-Type': 'application/json' } : undefined,
+      body: body ? JSON.stringify(body) : undefined,
+      signal: controller.signal,
+    })
+
+    if (!res.ok) {
+      return { code: String(res.status), info: res.statusText, data: null }
+    }
+
+    return (await res.json()) as ApiResponse<T>
+  } catch (err: any) {
+    if (err?.name === 'AbortError') {
+      return { code: 'TIMEOUT', info: '请求超时', data: null }
+    }
+    return { code: 'NETWORK_ERROR', info: err?.message || '网络错误', data: null }
+  } finally {
+    clearTimeout(timer)
+  }
+}
+
+/** GET / POST / PUT / DELETE 快捷方法 */
+export function get<T>(path: string, params?: Record<string, string>) {
+  return request<T>('GET', path, undefined, params)
+}
+
+export function post<T>(path: string, body?: unknown, params?: Record<string, string>) {
+  return request<T>('POST', path, body, params)
+}
+
+export function put<T>(path: string, body?: unknown, params?: Record<string, string>) {
+  return request<T>('PUT', path, body, params)
+}
+
+export function del<T>(path: string, params?: Record<string, string>) {
+  return request<T>('DELETE', path, undefined, params)
+}
+```
+
+- `ApiResponse<T>` *_这个泛型结构，就是对应后端的**_ `_Response<T>_` _**统一响应体。*_`code: '0000'` *_表示成功，*_`data` *_是业务数据，*_`info` **是提示信息。**
+    
+- `baseUrl` **是动态的，开发模式走 Vite 代理（空字符串），生产模式直连用户配置的地址。用户可以在设置界面修改服务端地址，修改后持久化到** `localStorage`**。**
+    
+- `AbortController` **+** `setTimeout` **组合实现请求超时控制，15 秒超时自动取消。**
+    
+- **👩🏻‍🏫敲黑板：这里用** `fetch` **而不是** `axios`**，因为 Tauri 2.0 环境下** `fetch` **是原生支持的，无需额外引入依赖，包体积更小。**
