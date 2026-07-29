@@ -36,3 +36,8 @@ Fall back to Grep/Glob/Read **only** when the graph doesn't cover what you need.
 2. Use `detect_changes_tool` for code review.
 3. Use `get_affected_flows_tool` to understand impact.
 4. Use `query_graph_tool` pattern="tests_for" to check coverage.
+
+## 代码输出规则
+
+- 给用户代码时，优先提供可直接复制使用的完整代码块。
+- 如果代码太长，不适合整段贴出，必须明确说明：修改哪个文件、找到哪一段、在哪里插入/替换，以及插入或替换的代码片段。
