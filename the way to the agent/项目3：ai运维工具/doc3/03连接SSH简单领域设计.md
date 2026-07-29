@@ -197,3 +197,114 @@ public class SshConnectionConfigEntity {
 
 > 编程的代码是对数据逻辑的呈现。把默认值逻辑放在 Entity 上，就是在表达"这些默认值属于这个实体"的语义。
 
+### **4. 领域服务（Domain Service）**
+
+#### **4.1 功能实现**
+
+领域服务是业务逻辑的编排中心，它把 Entity、Repository、Port 串联起来，完成完整的业务流程。
+
+**ISshConnectionDomainService — 领域服务接口**
+
+Java
+
+```java
+public interface ISshConnectionDomainService {
+
+    void createConnection(SshConnectionEntity entity, SshConnectionConfigEntity configEntity);
+    void updateConnection(SshConnectionEntity entity, SshConnectionConfigEntity configEntity);
+    void deleteConnection(String connectionId);
+    SshConnectionEntity getConnection(String connectionId);
+    List<SshConnectionEntity> getConnectionList(String userId);
+    SshConnectionConfigEntity getConnectionConfig(String connectionId);
+    boolean connect(String connectionId);
+    void disconnect(String connectionId);
+    boolean isConnected(String connectionId);
+}
+```
+
+接口方法可以分为两类：
+
+- **CRUD 操作：createConnection、updateConnection、deleteConnection、getConnection、getConnectionList、getConnectionConfig**
+    
+- **连接管理：connect、disconnect、isConnected**
+    
+
+**SshConnectionService — 领域服务实现**
+
+我们挑几个核心方法来看：
+
+**创建连接 — createConnection()**
+
+Java
+
+```java
+@Override
+public void createConnection(SshConnectionEntity entity, SshConnectionConfigEntity configEntity) {
+    // 1. 校验必填字段（调用 Entity 自身的业务行为）
+    entity.validate();
+
+    // 2. 生成连接ID
+    if (entity.getConnectionId() == null || entity.getConnectionId().isBlank()) {
+        entity.setConnectionId(UUID.randomUUID().toString().replace("-", ""));
+    }
+
+    // 3. 设置默认值
+    entity.setStatus(ConnectionStatusEnum.DISCONNECTED);
+    if (entity.getPort() == null) {
+        entity.setPort(22);
+    }
+    if (entity.getEncrypted() == null) {
+        entity.setEncrypted(1);
+    }
+    if (entity.getUserId() == null || entity.getUserId().isBlank()) {
+        entity.setUserId("default");
+    }
+
+    // 4. 保存连接
+    repository.saveConnection(entity);
+
+    // 5. 保存高级配置
+    if (configEntity != null) {
+        configEntity.setConnectionId(entity.getConnectionId());
+        configEntity.withDefaults();
+        repository.saveConnectionConfig(configEntity);
+    }
+
+    log.info("SSH连接创建成功 connectionId={}", entity.getConnectionId());
+}
+```
+
+创建连接的流程很清晰：**校验 → 生成ID → 设默认值 → 保存基础信息 → 保存高级配置**。每一步都有明确的职责，不会把所有逻辑揉成一团。
+
+**建立 SSH 连接 — connect()**
+
+Java
+
+```java
+@Override
+public boolean connect(String connectionId) {
+    // 1. 查询连接信息
+    SshConnectionEntity entity = repository.queryConnectionById(connectionId);
+    if (entity == null) {
+        throw new IllegalArgumentException("连接不存在");
+    }
+
+    // 2. 建立 SSH 连接（调用 Port 接口）
+    boolean success = sshSessionService.connect(
+            connectionId,
+            entity.getHost(),
+            entity.getPort(),
+            entity.getUsername(),
+            entity.getPassword(),
+            entity.getPrivateKey()
+    );
+
+    // 3. 更新连接状态
+    entity.setStatus(success ? ConnectionStatusEnum.CONNECTED : ConnectionStatusEnum.FAILED);
+    repository.updateConnection(entity);
+
+    return success;
+}
+```
+
+connect() 方法的流程是：**查询配置 → 调用 Port 建立连接 → 更新状态**。注意这里的状态变更是由 Domain 层控制的——Port 只负责"连上还是没连上"，至于连上之后要做什么（更新状态），是 Domain Service 说了算。
