@@ -351,3 +351,144 @@ public class PasswordEncryptor {
     
 
 > 👩🏻‍教书敲黑板：Infrastructure 层只做技术执行，不做业务判断。比如 SshSessionPort.connect() 只返回 true/false，不会帮你更新数据库状态。业务编排的职责在 Domain Service。
+
+## **五、启动测试**
+
+### **5.1 测试类说明**
+
+我们在 `walissh-server-app/src/test` 下编写了完整的领域服务测试类 `SshConnectionDomainServiceTest`，覆盖了以下场景：
+
+|**测试方法**|**说明**|
+|---|---|
+|test_createConnection_withConfig|创建连接（密码认证 + 高级配置）|
+|test_createConnection_privateKey_noConfig|创建连接（私钥认证 + 无配置）|
+|test_createConnection_validateFail|创建连接 - 必填字段校验|
+|test_updateConnection|更新连接（密码留空保留原值）|
+|test_updateConnection_notExist|更新不存在的连接|
+|test_deleteConnection|删除连接|
+|test_getConnection|查询单个连接|
+|test_getConnection_notExist|查询不存在的连接|
+|test_getConnectionList|查询用户连接列表|
+|test_getConnectionConfig|查询高级配置|
+|test_connect|建立 SSH 连接|
+|test_disconnect|断开 SSH 连接|
+|test_isConnected|检查连接状态|
+|test_fullLifecycle|完整生命周期（创建→查询→更新→删除）|
+
+### **2. 核心测试代码**
+
+**创建连接测试：**
+
+Java
+
+```java
+@Test
+public void test_createConnection_withConfig() {
+    SshConnectionEntity entity = SshConnectionEntity.builder()
+            .connectionName("测试连接-密码认证")
+            .host("192.168.1.100")
+            .port(22)
+            .username("xiaofuge")
+            .authType(AuthTypeEnum.PASSWORD)
+            .password("testPassword123")
+            .userId("test-user")
+            .build();
+
+    SshConnectionConfigEntity configEntity = SshConnectionConfigEntity.builder()
+            .connectTimeout(15)
+            .keepaliveInterval(30)
+            .startupCommand("echo hello")
+            .compression(true)
+            .strictHostKeyCheck(false)
+            .build();
+
+    sshConnectionDomainService.createConnection(entity, configEntity);
+
+    Assert.assertNotNull("连接ID不应为空", entity.getConnectionId());
+    Assert.assertEquals("默认状态应为未连接",
+            ConnectionStatusEnum.DISCONNECTED, entity.getStatus());
+
+    // 验证查询结果
+    SshConnectionEntity result = sshConnectionDomainService.getConnection(
+            entity.getConnectionId());
+    Assert.assertNotNull("查询结果不应为空", result);
+    Assert.assertEquals("连接名称应匹配", "测试连接-密码认证",
+            result.getConnectionName());
+}
+```
+
+**必填字段校验测试：**
+
+Java
+
+```java
+@Test(expected = IllegalArgumentException.class)
+public void test_createConnection_validateFail() {
+    SshConnectionEntity entity = SshConnectionEntity.builder()
+            .connectionName("")
+            .host(null)
+            .build();
+
+    // 应抛出 IllegalArgumentException
+    sshConnectionDomainService.createConnection(entity, null);
+}
+```
+
+**完整生命周期测试：**
+
+Java
+
+```java
+@Test
+public void test_fullLifecycle() {
+    // 1. 创建 → 2. 查询 → 3. 更新 → 4. 查询验证 → 5. 删除 → 6. 查询验证
+    SshConnectionEntity createEntity = SshConnectionEntity.builder()
+            .connectionName("生命周期测试连接")
+            .host("192.168.1.100")
+            .port(22)
+            .username("lifecycle-user")
+            .authType(AuthTypeEnum.PASSWORD)
+            .password("lifecycle-password")
+            .userId("lifecycle-user")
+            .build();
+
+    sshConnectionDomainService.createConnection(createEntity, null);
+    String connectionId = createEntity.getConnectionId();
+
+    // 查询
+    SshConnectionEntity queryResult = sshConnectionDomainService.getConnection(connectionId);
+    Assert.assertEquals("生命周期测试连接", queryResult.getConnectionName());
+
+    // 更新
+    SshConnectionEntity updateEntity = SshConnectionEntity.builder()
+            .connectionId(connectionId)
+            .connectionName("生命周期测试连接-已更新")
+            .host("192.168.1.200")
+            .port(2222)
+            .username("updated-user")
+            .authType(AuthTypeEnum.PASSWORD)
+            .password("")  // 密码留空保留原值
+            .build();
+    sshConnectionDomainService.updateConnection(updateEntity, null);
+
+    // 删除
+    sshConnectionDomainService.deleteConnection(connectionId);
+    Assert.assertNull(sshConnectionDomainService.getConnection(connectionId));
+}
+```
+
+### **3. 测试结果**
+
+运行测试，控制台输出如下：
+
+Java
+
+```java
+26-06-20.15:30:22.233 [main] INFO  SshConnectionService - SSH连接创建成功 connectionId=0eb185a6c2964c50be6a8a4bf917c2c9
+26-06-20.15:30:22.348 [main] INFO  SshConnectionService - SSH连接更新成功 connectionId=0eb185a6c2964c50be6a8a4bf917c2c9
+26-06-20.15:30:22.456 [main] INFO  SshConnectionService - SSH连接删除成功 connectionId=0eb185a6c2964c50be6a8a4bf917c2c9
+
+=== 完整生命周期测试通过 ===
+```
+
+在你测试完成到这，基本就把领域的各个内容跑通了。
