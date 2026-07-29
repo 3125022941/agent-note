@@ -179,4 +179,4 @@ Runner 负责真正调用模型
 SSH 工具负责真正执行命令
 ```
 
-下一课：[[the way to the agent/项目3：ai运维工具/05-ReAct 执行引擎|05-ReAct 执行引擎]]
+下一课：[[05-ReAct 执行引擎|05-ReAct 执行引擎]]

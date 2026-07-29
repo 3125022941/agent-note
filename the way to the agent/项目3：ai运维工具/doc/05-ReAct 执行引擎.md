@@ -161,4 +161,4 @@ ToolCallNode = 执行工具
 LoopDecisionNode = 判断是否继续
 ```
 
-下一课：[[the way to the agent/项目3：ai运维工具/06-SSH 工具调用链路|06-SSH 工具调用链路]]
+下一课：[[06-SSH 工具调用链路|06-SSH 工具调用链路]]

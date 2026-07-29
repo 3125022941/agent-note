@@ -216,4 +216,4 @@ ArmoryService = 开始装配
 RunnerNode = 生成最终 Runner
 ```
 
-下一课：[[the way to the agent/项目3：ai运维工具/04-ChatService 对话流程|04-ChatService 对话流程]]
+下一课：[[04-ChatService 对话流程|04-ChatService 对话流程]]
