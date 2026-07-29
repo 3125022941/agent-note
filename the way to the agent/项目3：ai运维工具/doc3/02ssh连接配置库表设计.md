@@ -102,3 +102,205 @@
 
 > 上图是 [draw.io](http://draw.io/) 绘制的 ER 图，源文件位于 `docs/draw.io/walissh-table-design.drawio`
 
+## **三、库表设计**
+
+接下来，小傅哥带大家逐张表分析字段设计。
+
+### **3.1 ssh_connection 表（SSH连接配置表）**
+
+这是核心表，存储 SSH 连接的基础信息和认证凭证。
+
+SQL
+
+```sql
+CREATE TABLE `ssh_connection` (
+  `id` bigint NOT NULL AUTO_INCREMENT COMMENT '自增主键',
+  `connection_id` varchar(64) COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '连接唯一标识(UUID)',
+  `connection_name` varchar(128) COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '连接名称',
+  `host` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '主机地址',
+  `port` int NOT NULL DEFAULT '22' COMMENT '端口号',
+  `username` varchar(128) COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '用户名',
+  `auth_type` tinyint NOT NULL DEFAULT '1' COMMENT '认证类型:1-密码,2-私钥',
+  `password` varchar(512) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '密码(加密存储)',
+  `private_key` longtext COLLATE utf8mb4_unicode_ci COMMENT '私钥内容(加密存储)',
+  `encrypted` tinyint NOT NULL DEFAULT '1' COMMENT '是否加密:0-否,1-是',
+  `status` tinyint NOT NULL DEFAULT '0' COMMENT '连接状态:0-未连接,1-已连接,2-连接中,3-连接失败',
+  `user_id` varchar(64) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'default' COMMENT '用户ID',
+  `created_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+  `updated_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
+  `deleted` tinyint NOT NULL DEFAULT '0' COMMENT '逻辑删除:0-未删除,1-已删除',
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uk_connection_id` (`connection_id`),
+  KEY `idx_user_id` (`user_id`),
+  KEY `idx_status` (`status`),
+  KEY `idx_created_at` (`created_at`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='SSH连接配置表';
+```
+
+#### **字段设计说明**
+
+|**字段**|**类型**|**说明**|**设计思路**|
+|---|---|---|---|
+|id|bigint|自增主键|物理主键，MyBatis 自动回填|
+|connection_id|varchar(64)|UUID唯一标识|业务主键，用于表间关联和API调用|
+|connection_name|varchar(128)|连接名称|用户自定义的友好名称|
+|host|varchar(255)|主机地址|支持IP地址和域名|
+|port|int|端口号|默认22，大多数SSH服务器使用此端口|
+|username|varchar(128)|用户名|Linux 系统的登录用户名|
+|auth_type|tinyint|认证类型|1-密码，2-私钥，用数字枚举更节省空间|
+|password|varchar(512)|密码|**加密存储**，长度留足余量|
+|private_key|longtext|私钥内容|可能很长，用 longtext 类型|
+|encrypted|tinyint|加密标志|标识凭证是否已加密，默认1-是|
+|status|tinyint|连接状态|0-未连接,1-已连接,2-连接中,3-连接失败|
+|user_id|varchar(64)|用户ID|区分不同用户的配置，默认'default'|
+|created_at|datetime|创建时间|自动填充，记录首次创建时间|
+|updated_at|datetime|更新时间|自动刷新，每次更新时自动变更|
+|deleted|tinyint|逻辑删除|0-未删除,1-已删除，软删除标记|
+
+#### **索引设计**
+
+SQL
+
+```sql
+PRIMARY KEY (id)                    -- 物理主键，聚簇索引
+UNIQUE KEY uk_connection_id         -- 业务主键，保证唯一性
+KEY idx_user_id                     -- 用户维度查询
+KEY idx_status                      -- 按连接状态筛选
+KEY idx_created_at                  -- 按创建时间排序
+```
+
+> 👩🏻‍🏫敲黑板：索引不是越多越好。每个索引都会增加写入开销，但能显著提升查询效率。这里我们根据实际查询场景设计了 4 个普通索引。
+
+#### **设计亮点**
+
+**1. 双主键设计**
+
+我们同时保留了 `id`（物理主键）和 `connection_id`（业务主键）：`有时候面试也会问有几个主键`
+
+- `id` **是自增 bigint，作为表的聚簇索引，提升插入性能和范围查询效率**
+    
+- `connection_id` **是 UUID 字符串，作为业务主键，方便 API 调用和表间关联，避免暴露自增ID。同时如果做分库分表以及还要做 ES 数据聚合的时候，有唯一 UUID 也能确保全局统一的唯一性。**
+    
+
+**2. 密码和私钥加密存储**
+
+Rust
+
+```rust
+auth_type = 1（密码认证） → 密码存入 password 字段（AES加密）
+auth_type = 2（私钥认证） → 私钥存入 private_key 字段（RSA加密）
+encrypted = 1              → 标识已加密
+encrypted = 0              → 未加密（一般不会出现）
+```
+
+**3. 逻辑删除**
+
+使用 `deleted` 字段代替物理删除，好处是：
+
+- **保留历史数据，方便审计追溯**
+    
+- **避免外键关联问题**
+    
+- **误删后可以恢复**
+    
+
+> 所以，你要知道你在互联网里的数据，很多时候你点了删除，也只是逻辑删除，打个标记，不会真的给你删除。
+
+**4. 自动时间戳**
+
+SQL
+
+```sql
+DEFAULT CURRENT_TIMESTAMP           -- 创建时自动填充
+ON UPDATE CURRENT_TIMESTAMP         -- 更新时自动刷新
+```
+
+这样我们在代码中就不需要手动维护这两个字段了。
+
+### **3.2 ssh_connection_config 表（SSH连接高级配置表）**
+
+这张表存储 SSH 连接的高级配置，与 `ssh_connection` 表通过 `connection_id` 一对一关联。
+
+SQL
+
+```sql
+CREATE TABLE `ssh_connection_config` (
+  `id` bigint NOT NULL AUTO_INCREMENT COMMENT '自增主键',
+  `connection_id` varchar(64) COLLATE utf8mb4_unicode_ci NOT NULL COMMENT '关联的连接ID',
+  `connect_timeout` int NOT NULL DEFAULT '10' COMMENT '连接超时时间(秒)',
+  `keepalive_interval` int NOT NULL DEFAULT '60' COMMENT '保活间隔(秒)',
+  `startup_command` varchar(512) COLLATE utf8mb4_unicode_ci DEFAULT NULL COMMENT '连接后执行的启动命令',
+  `compression` tinyint NOT NULL DEFAULT '0' COMMENT '是否压缩:0-否,1-是',
+  `strict_host_key_check` tinyint NOT NULL DEFAULT '1' COMMENT '严格主机密钥检查:0-否,1-是',
+  `known_hosts` longtext COLLATE utf8mb4_unicode_ci COMMENT '已知主机密钥列表',
+  `updated_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uk_connection_id` (`connection_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='SSH连接高级配置表';
+```
+
+#### **字段设计说明**
+
+|**字段**|**类型**|**默认值**|**说明**|
+|---|---|---|---|
+|id|bigint|-|自增主键|
+|connection_id|varchar(64)|-|关联的连接ID（唯一）|
+|connect_timeout|int|10|连接超时时间（秒）|
+|keepalive_interval|int|60|保活间隔（秒）|
+|startup_command|varchar(512)|NULL|连接后执行的启动命令|
+|compression|tinyint|0|是否压缩：0-否, 1-是|
+|strict_host_key_check|tinyint|1|严格主机密钥检查：0-否, 1-是|
+|known_hosts|longtext|NULL|已知主机密钥列表|
+|updated_at|datetime|NOW()|更新时间（自动刷新）|
+
+#### **设计亮点**
+
+**1. 一对一关联**
+
+`connection_id` 字段既是业务外键，也是唯一索引 `uk_connection_id`。每张连接配置表记录，最多对应一条高级配置记录。
+
+**2. INSERT OR UPDATE 操作**
+
+高级配置不像基础配置那样频繁更新，所以我们使用了 MySQL 的 `ON DUPLICATE KEY UPDATE` 语法：
+
+SQL
+
+```sql
+INSERT INTO ssh_connection_config (...) VALUES (...)
+ON DUPLICATE KEY UPDATE
+    connect_timeout = VALUES(connect_timeout),
+    keepalive_interval = VALUES(keepalive_interval),
+    ...
+```
+
+这样在插入时如果 `connection_id` 已存在，会自动更新已有记录，避免了先查询再判断的逻辑。
+
+**3. 合理的默认值**
+
+|**配置项**|**默认值**|**设计理由**|
+|---|---|---|
+|connect_timeout|10秒|大多数内网SSH连接10秒内可完成握手|
+|keepalive_interval|60秒|每分钟发送一次保活包，防止连接断开|
+|compression|0（关闭）|现代网络带宽充足，压缩反而消耗CPU|
+|strict_host_key_check|1（开启）|安全优先，首次连接需人工确认|
+
+### **3.3 初始测试数据**
+
+为了方便测试，我们在建表时插入了两条初始数据：
+
+SQL
+
+```sql
+-- SSH连接配置表
+INSERT INTO ssh_connection VALUES
+  (2, '0eb185a6c2964c50be6a8a4bf917c2c9', '腾讯云服务器-测试机', '140.143.183.225', 22, 'ubuntu', 1, '加密后的密码', NULL, 1, 1, 'default', ...),
+  (4, '6779824e51c0424fb724a94df114104c', '115.190.107.206', '115.190.107.206', 22, 'root', 1, '加密后的密码', NULL, 1, 1, 'default', ...);
+
+-- SSH连接高级配置表
+INSERT INTO ssh_connection_config VALUES
+  (4, '0eb185a6c2964c50be6a8a4bf917c2c9', 30, 60, NULL, 0, 1, NULL, ...),
+  (5, 'b6883fbff36d4e34adf758336da7f258', 30, 60, NULL, 0, 1, NULL, ...),
+  (6, '6779824e51c0424fb724a94df114104c', 30, 60, NULL, 0, 1, NULL, ...);
+```
+
+> 注意：密码字段存储的是加密后的密文，实际开发中需要使用 AES 或 RSA 加密算法对明文密码进行加密后再入库。这部分操作会在后续的代码层处理。
