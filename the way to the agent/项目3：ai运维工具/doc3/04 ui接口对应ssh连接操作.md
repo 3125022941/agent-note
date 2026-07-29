@@ -410,3 +410,104 @@ export const useConnectionStore = create<ConnectionStore>((set, get) => (
     
 3. **错误内聚：所有 API 调用的错误都收拢到** `error` **字段中，UI 层只需读取** `error` **就能展示错误提示，不需要每个组件自己 try-catch。**
 
+#### **3.4 类型定义（types/index.ts）**
+
+Java
+
+```java
+// SSH 连接信息（前端本地模型）
+export interface SSHConnection {
+  id: string
+  name: string
+  host: string
+  port: number
+  username: string
+  password?: string
+  privateKey?: string
+  authType: number       // 1-密码, 2-私钥
+  status: number         // 0-未连接, 1-已连接, 2-连接中, 3-连接失败
+  createdAt: number
+  updatedAt: number
+}
+
+// ===== SSH 连接状态枚举 =====
+export const ConnectionStatus = {
+  DISCONNECTED: 0,
+  CONNECTED: 1,
+  CONNECTING: 2,
+  FAILED: 3,
+} as const
+
+export const AuthType = {
+  PASSWORD: 1,
+  PRIVATE_KEY: 2,
+} as const
+```
+
+- `SSHConnection` *_是前端本地的连接模型，字段比 DTO 更精简。*_`id` *_对应后端的**_ `_connectionId_`_**，*_`name` **对应** `connectionName`**——前端的命名更短、更直觉。**
+    
+- `ConnectionStatus` **和** `AuthType` **用** `as const` **定义常量枚举，这样 TypeScript 能推断出精确的字面量类型，写代码时有自动补全，不用记数字。这和 Java 里定义 enum 是一个意思。**
+
+#### **3.5 SSH 连接弹窗（SSHConnectionModal.tsx）**
+
+这个组件是 SSH 连接的**新建/编辑弹窗**，分三个 Tab 页：基本信息、认证、高级选项。
+
+Java
+
+```java
+export function SSHConnectionModal({ open, onClose, editingConnection }: SSHConnectionModalProps) {
+  const { createConnection, updateConnection } = useConnectionStore()
+  const isEditing = !!editingConnection
+
+  const [tab, setTab] = useState<'basic' | 'auth' | 'advanced'>('basic')
+  const [authMethod, setAuthMethod] = useState<AuthMethod>('password')
+
+  // ... 表单状态省略 ...
+
+  const handleConnect = useCallback(async () => {
+    if (!validate()) return
+
+    const payload: SshConnectionPayload = {
+      connectionId: editingConnection?.id,
+      connectionName: name.trim(),
+      host: host.trim(),
+      port,
+      username: username.trim(),
+      authType: authMethod === 'password' ? AuthType.PASSWORD : AuthType.PRIVATE_KEY,
+      password: authMethod === 'password' && password ? password : undefined,
+      privateKey: authMethod === 'privateKey' ? privateKey : undefined,
+      userId: 'default',
+      connectTimeout: connectionTimeout,
+      keepaliveInterval: keepAliveInterval,
+      startupCommand: startupCommand || undefined,
+      compression: enableCompression,
+      strictHostKeyCheck: true,
+    }
+
+    const ok = isEditing
+      ? await updateConnection(payload)
+      : await createConnection(payload)
+
+    if (ok) onClose()
+  }, [/* ... */])
+
+  // ... 渲染逻辑省略 ...
+}
+```
+
+- `editingConnection` **用来区分新建/编辑模式。传了就是编辑，没传就是新建——一个弹窗组件搞定两个场景。**
+    
+- `useEffect` **监听** `open` **和** `editingConnection` **变化：编辑模式时填充表单，新建模式时重置表单。**
+    
+- **表单校验** `validate()` **在提交前执行，校验不通过不调接口，直接在对应字段下方展示红色提示。**
+    
+- `handleConnect` **把表单数据组装成** `SshConnectionPayload`**，根据** `isEditing` **判断调** `createConnection` **还是** `updateConnection`**。成功就关弹窗，失败保持打开（错误信息已存到 store 里）。**
+    
+
+弹窗的三个 Tab 页对应的功能：
+
+|**Tab**|**内容**|**说明**|
+|---|---|---|
+|基本信息|连接名称、主机地址、端口|必填项，标蓝色"必填"标签|
+|认证|认证方式（密码/私钥）、用户名、密码/私钥|密码和私钥二选一，编辑模式可留空不改|
+|高级选项|连接超时、保活间隔、启动命令、压缩、主机密钥检查|可选项，有合理的默认值|
