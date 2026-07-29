@@ -184,3 +184,218 @@ public class SshSessionPort implements ISshSessionPort {
 |`sessions.remove`|断开时直接从缓存中移除，确保资源释放干净|
 
 > 👩🏻‍🏫**敲黑板**：注意 `connect` 方法的第一行 `disconnect(connectionId)`。这个设计叫做"**幂等安全**"——无论调用多少次，结果都是一致的。即使你忘了先断开旧连接就再次调用 connect，也不会出现连接泄漏的问题。好的代码，就是让调用者"怎么用都不会出错"。
+
+### **4. 手动测试 - 交互式验证**
+
+代码写好了，怎么验证呢？我们编写一个手动测试程序，可以交互式地连接服务器并执行命令：
+
+Java
+
+```java
+package cn.bugstack.ai.test.infrastructure;
+
+import cn.bugstack.ai.infrastructure.adapter.port.SshSessionPort;
+import com.jcraft.jsch.ChannelExec;
+import com.jcraft.jsch.JSchException;
+import com.jcraft.jsch.Session;
+import org.junit.Assert;
+import org.junit.Test;
+
+import java.io.ByteArrayOutputStream;
+import java.io.Console;
+import java.nio.charset.StandardCharsets;
+import java.util.Scanner;
+
+/**
+ * 手动交互式 SSH 集成测试。
+ * 启动后在控制台输入密码，连接成功后可持续输入命令查看远端执行结果。
+ */
+public class SshSessionPortManualTest {
+
+    /**
+     * 这里的 IP、账号要换成你自己的云服务器；
+     * <a href="http://618.gaga.plus/">http://618.gaga.plus/</a>
+     */
+    private static final String HOST = "你的云服务器IP";
+    private static final int PORT = 22;
+    private static final String USERNAME = "ubuntu";
+    private static final String CONNECTION_ID = "manual-ssh-test";
+
+    @Test
+    public void test_connect_and_execute_commands_interactively() throws Exception {
+        runInteractiveDemo();
+    }
+
+    public static void main(String[] args) throws Exception {
+        runInteractiveDemo();
+    }
+
+    private static void runInteractiveDemo() throws Exception {
+        SshSessionPort sshSessionPort = new SshSessionPort();
+        String password = readPasswordFromConsole();
+
+        Assert.assertTrue("密码不能为空", password != null && !password.isBlank());
+
+        boolean connected = sshSessionPort.connect(
+                CONNECTION_ID, HOST, PORT, USERNAME, password, null);
+        Assert.assertTrue("SSH 连接失败，请检查 IP、账号或密码是否正确", connected);
+
+        try {
+            Session session = sshSessionPort.getSession(CONNECTION_ID);
+            Assert.assertNotNull("未获取到 SSH Session", session);
+
+            printConnectionBanner(session);
+            printCommandResult(executeCommand(session, "hostname && whoami && pwd"));
+            interactiveCommandLoop(session);
+        } finally {
+            sshSessionPort.disconnect(CONNECTION_ID);
+            System.out.println("\nSSH 连接已关闭。");
+        }
+    }
+
+    @SuppressWarnings("resource")
+    private static String readPasswordFromConsole() {
+        Console console = System.console();
+        if (console != null) {
+            char[] password = console.readPassword("请输入云服务器密码: ");
+            return password == null ? null : new String(password);
+        }
+        System.out.print("请输入云服务器密码: ");
+        Scanner scanner = new Scanner(System.in, StandardCharsets.UTF_8);
+        return scanner.nextLine();
+    }
+
+    private static void printConnectionBanner(Session session) {
+        System.out.println("\n================ SSH 连接成功 ================");
+        System.out.println("Host      : " + session.getHost());
+        System.out.println("Port      : " + session.getPort());
+        System.out.println("User      : " + session.getUserName());
+        System.out.println("ServerVer : " + session.getServerVersion());
+        System.out.println("ClientVer : " + session.getClientVersion());
+        System.out.println("输入命令后回车即可执行，例如: ls、ls -la");
+        System.out.println("输入 exit 或 quit 结束测试");
+        System.out.println("============================================");
+    }
+
+    @SuppressWarnings("resource")
+    private static void interactiveCommandLoop(Session session) throws Exception {
+        Scanner scanner = new Scanner(System.in, StandardCharsets.UTF_8);
+        while (true) {
+            System.out.print("\nssh> ");
+            if (!scanner.hasNextLine()) break;
+            String command = scanner.nextLine();
+            if (command == null || command.isBlank()) continue;
+            if ("exit".equalsIgnoreCase(command) || "quit".equalsIgnoreCase(command)) break;
+            printCommandResult(executeCommand(session, command));
+        }
+    }
+
+    private static CommandResult executeCommand(Session session, String command) throws Exception {
+        ChannelExec channel = null;
+        try {
+            channel = (ChannelExec) session.openChannel("exec");
+            channel.setCommand(command);
+            channel.setInputStream(null);
+
+            ByteArrayOutputStream stdout = new ByteArrayOutputStream();
+            ByteArrayOutputStream stderr = new ByteArrayOutputStream();
+            channel.setOutputStream(stdout);
+            channel.setErrStream(stderr);
+            channel.connect(10_000);
+
+            while (!channel.isClosed()) {
+                Thread.sleep(200L);
+            }
+
+            return new CommandResult(
+                    command,
+                    stdout.toString(StandardCharsets.UTF_8),
+                    stderr.toString(StandardCharsets.UTF_8),
+                    channel.getExitStatus()
+            );
+        } catch (JSchException e) {
+            throw new IllegalStateException("执行命令失败: " + command, e);
+        } finally {
+            if (channel != null) channel.disconnect();
+        }
+    }
+
+    private static void printCommandResult(CommandResult result) {
+        System.out.println("\n$ " + result.command());
+        System.out.println("exitCode: " + result.exitCode());
+
+        if (!result.stdout().isBlank()) {
+            System.out.println("[stdout]");
+            System.out.print(result.stdout());
+            if (!result.stdout().endsWith("\n")) System.out.println();
+        }
+
+        if (!result.stderr().isBlank()) {
+            System.out.println("[stderr]");
+            System.out.print(result.stderr());
+            if (!result.stderr().endsWith("\n")) System.out.println();
+        }
+    }
+
+    private record CommandResult(String command, String stdout, String stderr, int exitCode) {
+    }
+}
+```
+
+这个测试程序做了几件事：
+
+1. **安全读取密码：优先使用** `Console.readPassword()`**（密码不回显），不可用时降级为** `Scanner`
+    
+2. **建立连接：通过** `SshSessionPort` **连接远程服务器**
+    
+3. **打印连接信息：展示服务器版本、客户端版本等详细信息**
+    
+4. **执行初始命令：连接成功后自动执行** `hostname && whoami && pwd`**，验证连接有效性**
+    
+5. **交互循环：持续接收用户输入的命令，执行并打印结果，直到输入** `exit` **或** `quit`
+    
+6. **优雅断开：在** `finally` **块中确保连接一定被关闭**
+    
+
+## **四、启动测试**
+
+好，让我们实际运行一下这个测试，验证 SSH 连接的完整流程。
+
+### **1. 准备工作**
+
+首先确保你有一台云服务器。如果还没有，可以通过 [**http://618.gaga.plus/**](http://618.gaga.plus/) 快速购买一台。
+
+**服务器信息**：
+
+- **IP:** `81.70.245.73`**（请换成你自己的服务器 IP）**
+    
+- **用户名:** `ubuntu`**（或** `root`**）**
+    
+- **密码: 你的服务器登录密码**
+    
+
+### **2. 修改测试配置**
+
+打开 `SshSessionPortManualTest.java`，修改以下常量为你的服务器信息：
+
+Java
+
+```java
+private static final String HOST = "你的服务器IP";
+private static final int PORT = 22;
+private static final String USERNAME = "你的用户名";
+```
+
+### **3. 运行测试**
+
+**方式一：JUnit 测试**
+
+在 IDEA 中右键 `test_connect_and_execute_commands_interactively` 方法，选择 Run。
+
+**方式二：main 方法**（推荐）
+
+直接运行 `SshSessionPortManualTest` 的 `main` 方法。
+
+### **4. 验证连接**
+
+![walissh-1-3-02.png](https://article-images.zsxq.com/Fjh7AMUGbON0HmhSaZbnqV7hdxud)
