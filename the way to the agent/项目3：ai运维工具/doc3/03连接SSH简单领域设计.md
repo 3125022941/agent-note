@@ -112,3 +112,88 @@ public enum ConnectionStatusEnum {
     
 
 > 为什么不用 0、1、2 这些魔法数字？因为枚举值对象能提供类型安全和语义清晰。你看到 AuthTypeEnum.PRIVATE_KEY 就知道是私钥认证，比看到数字 2 要直观得多。
+
+#### **2.2 实体（Entity）**
+
+实体和值对象最大的区别是：**实体有唯一标识（connectionId），有生命周期，可变。**
+
+**SshConnectionEntity — SSH 连接实体**
+
+Java
+
+```java
+@Data @Builder @AllArgsConstructor @NoArgsConstructor
+public class SshConnectionEntity {
+
+    private Long id;
+    private String connectionId;          // 业务主键（UUID）
+    private String connectionName;        // 连接名称
+    private String host;                  // 主机地址
+    private Integer port;                 // 端口号
+    private String username;              // 用户名
+    private AuthTypeEnum authType;        // 认证类型（值对象）
+    private String password;              // 密码
+    private String privateKey;            // 私钥
+    private Integer encrypted;            // 是否加密
+    private ConnectionStatusEnum status;  // 连接状态（值对象）
+    private String userId;                // 用户ID
+    private LocalDateTime createdAt;
+    private LocalDateTime updatedAt;
+
+    /**
+     * 校验必填字段
+     */
+    public void validate() {
+        if (connectionName == null || connectionName.isBlank()) {
+            throw new IllegalArgumentException("连接名称不能为空");
+        }
+        if (host == null || host.isBlank()) {
+            throw new IllegalArgumentException("主机地址不能为空");
+        }
+        if (port == null || port <= 0 || port > 65535) {
+            throw new IllegalArgumentException("端口号不合法");
+        }
+        if (username == null || username.isBlank()) {
+            throw new IllegalArgumentException("用户名不能为空");
+        }
+    }
+}
+```
+
+注意看 `validate()` 方法——这是实体的**业务行为**，校验规则是连接名称、主机地址、端口号、用户名这四个字段必须填写。这就是「富领域模型」的体现：**校验逻辑跟着数据走，而不是散落在 Controller 或 Service 中。**
+
+**SshConnectionConfigEntity — SSH 连接高级配置实体**
+
+Java
+
+```java
+@Data @Builder @AllArgsConstructor @NoArgsConstructor
+public class SshConnectionConfigEntity {
+
+    private Long id;
+    private String connectionId;          // 关联的连接ID
+    private Integer connectTimeout;       // 连接超时（秒）
+    private Integer keepaliveInterval;    // 保活间隔（秒）
+    private String startupCommand;        // 启动命令
+    private Boolean compression;          // 是否压缩
+    private Boolean strictHostKeyCheck;   // 严格主机密钥检查
+    private String knownHosts;            // 已知主机密钥
+    private LocalDateTime updatedAt;
+
+    /**
+     * 设置默认值
+     */
+    public SshConnectionConfigEntity withDefaults() {
+        if (connectTimeout == null) connectTimeout = 10;
+        if (keepaliveInterval == null) keepaliveInterval = 60;
+        if (compression == null) compression = false;
+        if (strictHostKeyCheck == null) strictHostKeyCheck = true;
+        return this;
+    }
+}
+```
+
+`withDefaults()` 方法也是实体的业务行为——当用户不指定高级配置时，自动填充合理的默认值。这比在 Service 里写一堆 if-else 设置默认值要清晰得多。
+
+> 编程的代码是对数据逻辑的呈现。把默认值逻辑放在 Entity 上，就是在表达"这些默认值属于这个实体"的语义。
+
