@@ -251,3 +251,47 @@ public class TerminalSessionEntity {
 - `touch()` **方法在每次 write/read 时调用，更新最后活跃时间。后续可以做会话超时清理——比如 30 分钟没有操作的会话自动关闭。**
     
 - `isActive()` **校验会话有效性，read/write 之前先校验，避免操作已关闭的会话。**
+- 
+
+### **3. 前端终端集成（walissh-client）**
+
+这节前端的核心任务是：把 xterm.js 和后端终端 API 打通，实现真正的远程终端交互。
+
+#### **3.1 终端 API 对接（terminal.ts）**
+
+Java
+
+```java
+const BASE = '/api/v1/ssh/terminal'
+
+/** 打开终端会话 */
+export function openTerminal(payload: TerminalOpenPayload) {
+  return post<TerminalOpenResponse>(`${BASE}/open`, payload)
+}
+
+/** 写入原始输入到终端（逐字节模式） */
+export function writeInput(payload: TerminalWritePayload) {
+  return post<void>(`${BASE}/write`, payload)
+}
+
+/** 读取终端缓冲输出（轮询模式） */
+export function readOutput(sessionId: string) {
+  return get<TerminalReadResponse>(`${BASE}/read`, { sessionId })
+}
+
+/** 调整终端大小 */
+export function resizeTerminal(payload: TerminalResizePayload) {
+  return post<void>(`${BASE}/resize`, payload)
+}
+
+/** 关闭终端会话 */
+export function closeTerminal(sessionId: string) {
+  return post<void>(`${BASE}/close`, undefined, { sessionId })
+}
+```
+
+- **和上一节的** `sshConnection.ts` **一样，这里也是把后端接口一一映射成 TypeScript 函数。**
+    
+- `TerminalOpenPayload` *_包含**_ `_connectionId_`_**、*_`cols`**、**`rows`**，打开终端时告诉后端用哪个 SSH 连接、初始窗口多大。**
+    
+- `TerminalOpenResponse` **返回** `sessionId`**（后续所有操作的凭证）和** `initialOutput`**（Shell 启动时的 MOTD + prompt）。**
