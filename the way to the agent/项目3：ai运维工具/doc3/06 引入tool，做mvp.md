@@ -67,3 +67,88 @@ run(step=0)
 AI 并不是"自己发现"有工具可用——而是**框架在每次调 LLM 时，把工具的 JSON Schema 定义放在** `tools` **字段里一起发给大模型**。整条链路如下：
 
 ![walissh-2-1-03.png](https://article-images.zsxq.com/FoJLAaG8vwV4cmtUcMmCXP9nBnHL)
+上图展示了从 Java 注解到 HTTP 请求的完整 5 步链路：
+
+**①** `@Schema` **注解定义工具参数**
+
+在 `SshExecuteAdkTool.executeCommand` 方法上，用 ADK 的 `@Annotations.Schema` 注解描述参数：
+
+Java
+
+```java
+public Map<String, Object> executeCommand(
+    @Annotations.Schema(name = "command", description = "要执行的 Shell 命令，如: ls -la, apt install docker.io")
+    String command) {
+    // ...
+}
+```
+
+这个注解告诉 ADK：这个工具有一个参数叫 `command`，类型是 `String`，用途是"执行 Shell 命令"。
+
+**②** `FunctionTool.create()` **→ 反射生成** `FunctionDeclaration`
+
+在 `AgentNode` 装配阶段，通过 `FunctionTool.create(sshExecuteAdkTool, "executeCommand")` 创建工具。内部通过 Java 反射读取方法签名和 `@Schema` 注解，生成等价于以下 JSON 的 `FunctionDeclaration`：
+
+JSON
+
+```json
+{
+  "name": "executeCommand",
+  "description": "要执行的 Shell 命令，如: ls -la, apt install docker.io",
+  "parameters": {
+    "type": "object",
+    "properties": {
+      "command": { "type": "string", "description": "要执行的 Shell 命令..." }
+    },
+    "required": ["command"]
+  }
+}
+```
+
+**③** `BaseTool.processLlmRequest()` **— 工具声明注入请求**
+
+在 `BaseLlmFlow.preprocess()` 中，遍历所有注册的工具，调用 `processLlmRequest()` 把 `FunctionDeclaration` 写入 `LlmRequest.config.tools`，同时把 `BaseTool` 实例存入 `LlmRequest.tools`（运行时执行用）。
+
+**④** `MessageConverter.toLlmPrompt()` **— ADK → Spring AI 桥接**
+
+Google ADK 和 Spring AI 是两个独立框架。`MessageConverter` 负责把 ADK 的 `LlmRequest` 转为 Spring AI 的 `Prompt` 对象，其中 `ToolConverter.convertToSpringAiTools()` 把 `FunctionDeclaration` 转为 Spring AI 的 `ToolCallback`。
+
+**⑤ Spring AI** `ChatModel.call()` **→ HTTP 请求大模型**
+
+最终，Spring AI 的 `ChatModel.call(prompt)` 把 `ToolCallback` 转为 OpenAI 兼容的 `tools` 字段，发送 HTTP 请求。大模型看到 `tools` 定义后，根据 system prompt 的指令 + 工具描述，决定是否调用、怎么调用，返回 function call JSON：
+
+JSON
+
+```json
+{
+  "tool_calls": [{
+    "function": {
+      "name": "executeCommand",
+      "arguments": "{\"command\": \"cat /etc/os-release\"}"
+    }
+  }]
+}
+```
+
+框架拦截到 function call 后，在 `postprocess()` 阶段通过 `Functions.handleFunctionCalls()` 匹配到对应的 `BaseTool`，反射调用 `SshExecuteAdkTool.executeCommand(command)`，把结果回传给 LLM，进入下一步循环。
+
+> 💡 **扩展学习**：如果你想深入了解 Google ADK 的源码，可以关注 `com.google.adk.agents.LlmAgent`、`com.google.adk.models.BaseLlmFlow`、`com.google.adk.tools.FunctionTool` 这几个核心类。Spring AI 侧重点关注 `org.springframework.ai.chat.model.ChatModel` 和 `org.springframework.ai.tool.ToolCallback`。
+
+## **三、服务开发**
+
+### **1. 工程结构**
+
+![walissh-2-1-04.png](https://article-images.zsxq.com/Ftu44Z4zH67be0YnwcRUrCsnX1Xv)
+
+本节新增的核心文件集中在 `walissh-server-domain` 模块的 agent 领域：
+
+- **tools/** `SshExecuteAdkTool` **— SSH 命令执行工具，**`@Schema` **注解定义参数，供 LLM 调用**
+    
+- **plugin/** `MyTestPlugin` **— 自定义插件，覆盖 Agent 生命周期全链路日志；**`MyLogPlugin` **继承 ADK 内置** `LoggingPlugin`
+    
+- **node/** `AgentNode` **— 工具注册节点，**`FunctionTool.create()` **包装工具到** `LlmAgent`
+    
+- **chat/** `ChatService` **— 对话服务，**`handleMessageStream` **发起流式对话并绑定终端会话**
+    
+- **resources/** `ssh-agent.yml` **— Agent 配置文件，定义 instruction、模型、插件**
+
