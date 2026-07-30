@@ -23,3 +23,126 @@
 - **用户消息 → LLM 推理 → 决定调用** `executeCommand` **→** `SshExecuteAdkTool` **从 ThreadLocal（或会话级变量）拿到** `terminalSessionId` **→** `TerminalSessionPort.executeCommandAndWait` **写入命令并阻塞等待 Shell 输出完成 → 返回清理后的结果给 LLM。**
     
 - `chatStream` **把 ADK 事件流逐条转为结构化 JSON → 通过** `ResponseBodyEmitter` **以 SSE 方式推送 → 前端** `ReadableStream` **逐行读取解析 → 按事件类型更新 UI（text 流式追加到对话框、tool_call/tool_result 展示工具执行过程）。**
+## **三、服务开发**
+
+### **1. 工程结构**
+
+![walissh-2-2-02.png](https://article-images.zsxq.com/FtVESj_b8grcTvFB-I_qWCPmRQU-)
+
+本节改动包括前后端：
+
+- **后端：**`AgentServiceController.chatStream` *_从"裸转发 ADK 事件"改造为"结构化 SSE 事件流"；*_`TerminalSessionPort` *_新增**_ `_executeCommandAndWait_` _**同步等待执行；*_`SshExecuteAdkTool` **增加会话级回退变量。**
+    
+- **前端：新增** `api/agent.ts`**（Agent API 对接层），**`agentStore` *_从模拟数据改为真实流式对接，*_`RightSidebar` *_从静态面板改为可交互 AI 对话框，*_`connectionStore` **新增** `terminalSessions` **映射打通"终端会话"和"AI 对话"。**
+    
+
+> 完善后后端接口，前端由 AI IDE（[walicode.xiaofuge.cn](http://walicode.xiaofuge.cn/) 负责对接）
+
+### **2. SSE 结构化事件流（AgentServiceController）**
+
+上一节的 `chatStream` 是把 ADK 事件 `stringifyContent()` 后直接推给前端——前端收到的就是一坨纯文本，分不出哪句是 AI 说的、哪段是命令输出。本节改造为**结构化 JSON 事件流**。
+
+Java
+
+```java
+@RequestMapping(value = "chat_stream", method = RequestMethod.POST)
+@Override
+public ResponseBodyEmitter chatStream(@RequestBody ChatRequestDTO requestDTO) {
+    // 1. 会话准备：没有 sessionId 先创建
+    String sessionId = requestDTO.getSessionId();
+    if (sessionId == null || sessionId.isEmpty()) {
+        sessionId = chatService.createSession(requestDTO.getAgentId(), requestDTO.getUserId());
+    }
+
+    // 2. 创建 SSE 发射器（10 分钟超时，AI + SSH 命令执行可能较久）
+    ResponseBodyEmitter emitter = new ResponseBodyEmitter(10 * 60 * 1000L);
+
+    // 3. 绑定终端会话（核心！工具从这里取 terminalSessionId）
+    String terminalSessionId = requestDTO.getTerminalSessionId();
+    if (terminalSessionId != null && !terminalSessionId.isEmpty()) {
+        SshExecuteAdkTool.setCurrentTerminalSession(terminalSessionId);      // ThreadLocal
+        sshExecuteAdkTool.setSessionTerminalSessionId(terminalSessionId);    // 会话级回退
+    }
+
+    // 4. 异步线程执行，避免阻塞 HTTP 线程
+    new Thread(() -> {
+        // 心跳保活：每 15 秒发一行 SSE 注释，防止浏览器/代理超时断开
+        Thread heartbeatThread = ...; // ": heartbeat\n\n"
+
+        try {
+            Flowable<Event> events = chatService.handleMessageStream(
+                    requestDTO.getAgentId(), requestDTO.getUserId(),
+                    sessionId, requestDTO.getMessage(), terminalSessionId);
+
+            StringBuilder textAccumulator = new StringBuilder();
+
+            events.blockingForEach(event -> {
+                // ① 文本事件：AI 的回复内容
+                String eventText = event.stringifyContent();
+                if (!eventText.isBlank()) {
+                    textAccumulator.append(eventText);
+                    emitter.send(toJson(Map.of(
+                        "event", "text",
+                        "content", eventText,
+                        "fullText", textAccumulator.toString())) + "\n");
+                }
+
+                // ② 工具事件：从 stateDelta 检测工具执行结果
+                EventActions actions = event.actions();
+                if (actions != null && actions.stateDelta() != null) {
+                    for (var entry : actions.stateDelta().entrySet()) {
+                        // 发送 tool_call 事件
+                        emitter.send(toJson(Map.of(
+                            "event", "tool_call",
+                            "toolCallId", "call_" + entry.getKey(),
+                            "toolName", "executeCommand",
+                            "status", "success")) + "\n");
+                        // 发送 tool_result 事件（SSH 命令输出）
+                        emitter.send(toJson(Map.of(
+                            "event", "tool_result",
+                            "toolCallId", "call_" + entry.getKey(),
+                            "content", resultContent,
+                            "status", "success")) + "\n");
+                    }
+                }
+            });
+
+            // ③ 完成事件
+            emitter.send(toJson(Map.of("event", "done",
+                "content", textAccumulator.toString())) + "\n");
+            emitter.complete();
+        } finally {
+            // 清理 ThreadLocal 和会话级变量
+            SshExecuteAdkTool.clearCurrentTerminalSession();
+        }
+    }, "mvp-stream-" + sessionId).start();
+
+    return emitter;
+}
+```
+
+👩🏻‍🏫敲黑板，这里有四个关键设计：
+
+**1）为什么要定义事件协议？**
+
+ADK 的事件是给"框架"看的，不是给"UI"看的。前端要渲染"AI 正在说话"和"AI 正在执行命令"两种完全不同的 UI 形态，就必须有类型区分。本节定义了 5 种事件：
+
+|**事件**|**含义**|**前端处理**|
+|---|---|---|
+|`text`|AI 输出的文本片段|流式追加/替换到最后一条助手消息|
+|`tool_call`|AI 决定调用工具|可选：展示"正在执行 xxx"的气泡|
+|`tool_result`|工具执行结果（SSH 输出）|可选：展示命令输出面板|
+|`done`|本轮对话结束|关闭 loading 状态|
+|`error`|异常|展示错误提示|
+
+**2）**`fullText` **字段是干什么的？**
+
+流式输出时，前端如果只做"追加"，网络分包可能导致重复片段。后端每次把**累计完整文本**一起发过来，前端直接整体替换，彻底避免重复。这是流式 UI 的常用技巧——"追加省流量，替换防重复"，两者结合最稳。
+
+**3）工具结果从哪拿？——** `stateDelta`
+
+ADK 的工具执行结果会写入会话状态（`outputKey: ssh_result`），通过 `event.actions().stateDelta()` 暴露。Controller 遍历 stateDelta 的非空条目，生成 `tool_call` + `tool_result` 事件对。
+
+**4）为什么需要心跳线程？**
+
+AI 执行 SSH 命令可能几十秒没有事件输出。浏览器和反向代理（nginx）对 SSE 连接有 idle 超时（通常 60 秒），长时间没数据就断开。每 15 秒发一行 SSE 注释（`: heartbeat`），让连接"活着"，但不影响前端 JSON 解析（前端跳过非 JSON 行）。
