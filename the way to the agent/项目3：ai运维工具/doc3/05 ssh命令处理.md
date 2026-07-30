@@ -295,3 +295,71 @@ export function closeTerminal(sessionId: string) {
 - `TerminalOpenPayload` *_包含**_ `_connectionId_`_**、*_`cols`**、**`rows`**，打开终端时告诉后端用哪个 SSH 连接、初始窗口多大。**
     
 - `TerminalOpenResponse` **返回** `sessionId`**（后续所有操作的凭证）和** `initialOutput`**（Shell 启动时的 MOTD + prompt）。**
+
+#### **3.2 TerminalPanel 终端面板改造**
+
+这是本节最核心的组件改造，从之前的静态欢迎信息，变成真正可交互的远程终端。
+
+**核心设计决策：**
+
+|**问题**|**方案**|**原因**|
+|---|---|---|
+|多连接终端如何管理？|`Map<connectionId, ConnectionTerminalState>`|每个连接独立 Terminal 实例，切换时保留日志|
+|终端切换时如何避免闪烁？|`visibility:hidden` 代替 `display:none`|visibility 不改变尺寸，xterm canvas 不重建|
+|如何减少输入网络请求？|10ms 输入缓冲 + 批量发送|减少网络往返，快速打字时不卡顿|
+|如何检测连接断开？|3 次轮询错误 + 后端断连标记|网络抖动容忍，真断连快速感知|
+|终端大小调整如何去重？|缓存上次发送的 cols/rows|避免重复 resize 导致 Shell 重绘 prompt|
+
+**1) 打开终端会话**
+
+Java
+
+```java
+const openTerminalSession = useCallback(async (connectionId: string) => {
+  // 创建 xterm 实例
+  const term = createTerminalInstance()
+  const fitAddon = new FitAddon()
+  term.loadAddon(fitAddon)
+
+  // 创建独立的 DOM 容器，position:absolute 堆叠
+  const container = document.createElement('div')
+  container.style.cssText = 'position:absolute;top:0;left:0;right:0;bottom:24px;padding:8px;overflow:hidden;'
+  wrapperRef.current.appendChild(container)
+
+  term.open(container)
+  fitAddon.fit()
+
+  // 调用后端 API 打开终端
+  const res = await openTerminal({ connectionId, cols: term.cols, rows: term.rows })
+  const { sessionId, initialOutput } = res.data!
+
+  // 显示初始输出（MOTD + prompt）
+  if (initialOutput) {
+    term.write(initialOutput)
+  }
+
+  // 监听用户输入 → 10ms 缓冲批量发送
+  state.onDataDisposable = term.onData((data) => {
+    if (!state.inputBuffer) {
+      state.inputBuffer = []
+      state.inputFlushTimer = setTimeout(() => {
+        const input = state.inputBuffer!.join('')
+        writeInput({ sessionId, input })
+        state.inputBuffer = null
+      }, 10)
+    }
+    state.inputBuffer.push(data)
+  })
+
+  // 启动输出轮询
+  startPolling(state)
+}, [])
+```
+
+👩🏻‍🏫敲黑板，这里有三个关键细节：
+
+1. **初始输出（initialOutput）：打开终端时，后端会等 Shell 的 MOTD（Message of the Day）和 prompt 积累完，一次性返回给前端。这样前端打开终端就能看到完整的欢迎信息，不会出现"有时显示有时不显示"的时序问题。**
+    
+2. **输入缓冲：用户快速打字时，**`onData` **事件每个字符触发一次。如果每次都发 HTTP 请求，敲** `ls -la` **就要发 6 次请求。10ms 缓冲把相邻字符合并成一次请求，大幅减少网络开销。**
+    
+3. **DOM 容器堆叠：多个连接的终端容器用** `position:absolute` **堆叠在同一个 wrapper 里，通过** `visibility` **切换显示。这样切换连接时不会卸载 DOM，xterm 的 canvas 不需要重建，日志也完整保留。**
