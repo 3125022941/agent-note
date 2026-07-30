@@ -497,3 +497,43 @@ onClick={async () => {
 ```
 
 - **这是一种"快捷操作"的设计——用户点击服务器名称，就自动连接并打开终端，减少操作步骤。就像你双击一个 SSH 配置，它就自动连上了。**
+
+## **四、启动测试**
+
+### **1. 启动后端服务**
+
+![walissh-1-7-04.png](https://article-images.zsxq.com/Fg1BJ78ElbPlDUQgi348FSaKN49B)
+
+后端启动后，可以看到 `SshTerminalController` 注册了 `/api/v1/ssh/terminal` 下的 6 个接口。
+
+### **2. 启动前端开发服务器**
+
+纯文本
+
+```plaintext
+fuzhengwei@fuzhengweideMacBook-Pro-2 walissh-client % npm run tauri dev
+```
+
+- **直接通过** `npm run tauri dev` **或者** `start-dev.sh/bat` **来启动。**
+    
+
+### **3. 测试验证**
+
+1. **连接服务器：左侧栏点击一个 SSH 服务器 → 自动发起连接 → 终端面板显示"正在连接..."**
+    
+2. **终端交互：连接成功后，终端面板显示 Shell 的 MOTD 和 prompt → 输入** `ls -la` **回车 → 看到文件列表输出**
+    
+3. **多连接切换：连接第二台服务器 → 切换回第一台 → 日志保留，不需要重新连接**
+    
+4. **窗口调整：拖动窗口边缘 → 终端自动调整列数和行数 → Shell prompt 跟着换行**
+    
+5. **断连检测：关闭后端服务 → 终端显示"连接已断开" → 底部出现"重新连接"按钮**
+    
+6. **重连操作：点击"重新连接" → 旧终端清空 → 重新打开 Shell 通道**
+    
+
+![walissh-1-7-05.png](https://article-images.zsxq.com/Fm5MPpZyhcqM-zX6BL_5ZNHK6K3F)
+
+- **验证通过后，可以在终端面板中正常执行远程命令，体验和本地终端基本一致。**
+    
+- **可以尝试在多验证一些命令，之后进行迭代开发，补充各类细节。**
