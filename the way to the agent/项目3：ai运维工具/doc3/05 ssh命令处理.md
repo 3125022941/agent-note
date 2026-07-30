@@ -417,3 +417,83 @@ const startPolling = useCallback((state: ConnectionTerminalState) => {
 - **三次错误阈值——不是一次失败就判定断连，网络抖动时容忍偶尔的超时，但连续三次失败就说明真断了。**
     
 - **后端断连标记——当 JSch Shell 通道关闭时，后端的** `read()` **方法会返回** `[连接已断开]` **标记，前端检测到后立即断开，不需要等三次轮询失败。**
+
+**3) 终端切换（visibility 方案）**
+
+Java
+
+```java
+useEffect(() => {
+  terminalStates.current.forEach((state, connId) => {
+    const isActive = connId === currentConnectionId
+    state.container.style.visibility = isActive ? 'visible' : 'hidden'
+    state.container.style.zIndex = isActive ? '1' : '0'
+    // 活跃终端：聚焦，确保键盘输入立即生效
+    if (isActive && state.session && !state.disconnected) {
+      requestAnimationFrame(() => state.terminal.focus())
+    }
+  })
+}, [currentConnectionId])
+```
+
+- `visibility:hidden` *_而不是**_ `_display:none_`_**——这是关键！*_`display:none` *_会让元素的尺寸归零，xterm 的 canvas 被销毁，恢复时需要重建，导致闪烁和 Shell 重绘 prompt。*_`visibility:hidden` **只是不显示，元素尺寸不变，canvas 保持原样。**
+    
+- **切换到活跃终端时** `terminal.focus()`**，确保键盘输入立即生效，不需要先点一下终端区域。**
+
+#### **3.3 心跳检测（connectionStore.ts）**
+
+新增了心跳检测机制，定期检查已连接的 SSH 状态：
+
+Java
+
+```java
+startHeartbeat: () => {
+  heartbeatTimer = setInterval(async () => {
+    const activeConns = get().connections.filter(c => c.status === ConnectionStatus.CONNECTED)
+    for (const conn of activeConns) {
+      try {
+        const res = await sshApi.getConnection(conn.id)
+        if (res.data?.status !== conn.status) {
+          // 后端状态变了，同步到前端
+          set(s => ({
+            connections: s.connections.map(c =>
+              c.id === conn.id ? { ...c, status: res.data!.status } : c
+            )
+          }))
+        }
+      } catch {
+        // 网络异常：标记为失败
+        set(s => ({
+          connections: s.connections.map(c =>
+            c.id === conn.id ? { ...c, status: ConnectionStatus.FAILED } : c
+          )
+        }))
+      }
+    }
+  }, 10000)  // 10秒检测一次
+}
+```
+
+- **每 10 秒检测一次已连接的 SSH 状态。如果后端返回的状态和前端不一致，就同步更新。**
+    
+- **网络异常时标记为** `FAILED`**（红色），告诉用户连接出了问题。这是"兜底"机制——即使轮询检测不到断连（比如后端服务重启），心跳也能发现。**
+
+#### **3.4 左侧栏点击自动连接（LeftSidebar.tsx）**
+
+小优化：点击未连接的服务器时，自动发起 SSH 连接，不需要先选中再点"连接"按钮。
+
+Java
+
+```java
+onClick={async () => {
+  selectConnection(conn.id)
+  // 未连接状态下点击，自动发起 SSH 连接
+  if (conn.status === ConnectionStatus.DISCONNECTED) {
+    setConnectingId(conn.id)
+    await connect(conn.id)
+    setConnectingId(null)
+  }
+}}
+```
+
+- **这是一种"快捷操作"的设计——用户点击服务器名称，就自动连接并打开终端，减少操作步骤。就像你双击一个 SSH 配置，它就自动连上了。**
