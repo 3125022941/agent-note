@@ -195,3 +195,63 @@ ReAct 最大的特点就是“不是一次请求就结束”，而是会经历�
 所以你必须有一个地方，把整条链路中的动态状态都存起来。这个角色就是 `DefaultReActFactory.DynamicContext`。
 
 它可以看作是整个 ReAct 执行过程的“运行时大脑”。
+#### **4.1 会话基本信息**
+
+Java
+
+```java
+private String sessionId;
+private String userId;
+private String agentId;
+private String terminalSessionId;
+private ResponseBodyEmitter emitter;
+```
+
+这些字段决定了本轮对话是“谁在跟谁聊、聊的上下文是谁、命令要下发到哪个终端、结果要发到哪个 SSE 发射器”。
+#### **4.2 消息历史与工具缓存**
+
+Java
+
+```java
+private List<Map<String, Object>> messageHistory = new ArrayList<>();
+private List<Map<String, Object>> currentToolCalls = new ArrayList<>();
+private List<Map<String, Object>> currentToolResults = new ArrayList<>();
+```
+
+这三组数据分别对应：
+
+- `messageHistory`：完整对话历史
+    
+- `currentToolCalls`：本轮 AI 打算调用哪些工具
+    
+- `currentToolResults`：本轮工具调用的执行结果
+    
+
+其中最重要的是 `messageHistory`。因为 ReAct 不是“当前问题单独处理”，而是要把前面的用户问题、AI 回答、工具结果一起带回下一轮，模型才能知道自己已经做过什么。
+#### **4.3 循环控制状态**
+
+Java
+
+```java
+private AtomicInteger currentStep = new AtomicInteger(0);
+private int maxSteps;
+private int maxToolCalls;
+private int maxToolCallsPerRound;
+private AtomicInteger totalToolCallCount = new AtomicInteger(0);
+private AtomicInteger roundToolCallCount = new AtomicInteger(0);
+```
+
+这些字段决定了：
+
+- **当前已经跑到第几轮**
+    
+- **最多能跑多少轮**
+    
+- **总工具调用次数上限是多少**
+    
+- **每一轮允许调用几次工具**
+    
+
+为什么需要这些限制？因为如果不限制，模型一旦陷入循环，就会不断试错、不断调用工具，轻则浪费 token，重则一直不返回。
+
+所以这部分设计，本质是在给 ReAct 引擎装“保险丝”。
