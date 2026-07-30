@@ -499,3 +499,262 @@ if (adkAutoExecuted) {
 这是一种非常典型的工程设计：
 
 > 先支持当前真实跑通的主链路，同时把未来可能替换的执行路径留出扩展位。
+
+#### **6.4 LoopDecisionNode：判断是否继续循环**
+
+`LoopDecisionNode` 的作用，是给整条 ReAct 链路装一个“交通警察”。
+
+它主要检查这些条件：
+
+- **是否已经有** `stopReason`
+    
+- **是否达到** `maxSteps`
+    
+- **是否达到** `maxToolCalls`
+    
+- **assistant 内容里是否出现 finish 指令**
+    
+- **是否存在错误**
+    
+- **上一轮是否有工具调用**
+    
+
+其中 finish 检测还做了多种格式兼容：
+
+- **DSL：**`finish(message=...)`
+    
+- **JSON：**`{"action":"finish"}`
+    
+- **标签：**`<answer>finish(...)</answer>`
+    
+
+如果不满足终止条件，就继续路由回 `AiCallNode`，形成真正的 ReAct 循环。
+
+如果满足终止条件，就路由到 `UserFeedbackNode`。
+
+这部分逻辑的价值，在于它把“什么时候停”从模型输出逻辑里独立出来，变成了**后端可控的工程规则**。
+
+也就是说：
+
+- **模型可以建议结束**
+    
+- **但真正是否结束，由后端节点判断**
+#### **6.5 UserFeedbackNode：结果收口与资源清理**
+
+最后一个节点是 `UserFeedbackNode`，它是整条链路的终点。
+
+它负责：
+
+1. **根据** `DynamicContext` 构建最终 `ReActResultDTO`
+    
+2. **发送** `done` SSE 事件
+    
+3. **调用** `emitter.complete()` 结束流
+    
+4. **清理** `sessionTerminalMapping` 与 ThreadLocal
+    
+
+最终结果里包含：
+
+- `content`
+    
+- `totalSteps`
+    
+- `totalToolCalls`
+    
+- `stopReason`
+    
+- `toolCalls`
+    
+- `toolResults`
+    
+- **各种终止标志位**
+    
+
+所以 `UserFeedbackNode` 的价值不只是“收尾”，而是完成从“运行态上下文”到“可返回结果对象”的最终转换。
+
+你可以把它看成 ReAct 引擎的“出站网关”。
+### **7. 事件协议 DTO 设计**
+
+为了让 Case 层、前端、测试层都能共用统一结构，本节在 API 模块定义了两个 DTO。
+
+#### **7.1 ReActEventDTO**
+
+Java
+
+```java
+private String event;
+private String content;
+private String toolCallId;
+private String toolName;
+private String status;
+private String fullText;
+private StepInfo stepInfo;
+```
+
+支持的事件类型：
+
+|**事件**|**含义**|
+|---|---|
+|`text`|AI 文本片段|
+|`tool_call`|工具调用开始|
+|`tool_result`|工具执行结果|
+|`round_end`|一轮 ReAct 结束|
+|`done`|全部完成|
+|`error`|错误|
+
+这部分设计和上一节 UI 协议完全一致，但现在不再只是 trigger 临时拼装，而是正式进入 API DTO 层。
+
+这意味着它已经从“实现细节”升级为“领域协议”。
+#### **7.2 ReActResultDTO**
+
+Java
+
+```java
+private String content;
+private int totalSteps;
+private int totalToolCalls;
+private booleannprivate String stopReason;
+private List<Map<String, Object>> toolCalls;
+private List<Map<String, Object>> toolResults;
+private String error;
+```
+
+这个 DTO 不是只给前端看的，它其实有三层价值：
+
+- **给同步** `chat()` 直接返回最终结果
+    
+- **给** `done` 事件作为最终负载
+    
+- **给测试层断言 ReAct 是否按预期结束**
+    
+
+这就是为什么 DTO 设计永远不是“随便放几个字段”，而是要围绕“谁会消费这个对象”来设计。
+### **8. 和上一节 MVP 版的关系**
+
+这一节并不是推翻 2-2，而是**在 2-2 的基础上做结构升级做过：
+
+- **SSE 事件协议**
+    
+- **心跳保活**
+    
+- **tool_call / tool_result 事件推送**
+    
+- **ThreadLocal 绑定与清理**
+    
+
+这些设计本身没有错，问题只是“都堆在 trigger 层里”。
+
+所以这一节的意义，不是“再做一遍 SSE”，而是：
+
+- **把流程编排从 Controller 中抽离**
+    
+- **把事件协议发送能力下沉到基类**
+    
+- **把循环控制独立为节点**
+    
+- **把运行态上下文集中到 DynamicContext**
+    
+
+也就是说：
+
+- **2-2 解决的是：功能跑通**
+    
+- **2-3 解决的是：结构可维护、可扩展**
+    
+
+> 先做 MVP，验证价值（是否能跑起来）；之后再做架构收敛，降低后续成本。以及在重构后的版本里，我们可以在各个细节节点扩展功能，如后续的上下文增强意图识别等
+
+## **四、启动测试**
+
+### **1. 测试类位置**
+
+本节已经提供了真实链路测试类：
+
+Java
+
+```java
+walissh-server-app/src/test/java/cn/bugstack/ai/test/trigger/SshAgentReActTest.java
+```
+
+这个测试不是 mock，也不是假数据，而是直接连接真实 SSH 服务器验证 ReAct 流程。
+
+### **2. 测试前准备**
+
+你需要先把测试类里的 SSH 账号改成你自己的：
+
+Java
+
+```java
+private static final String SSH_HOST = "你的服务器IP";
+private static final int SSH_PORT = 22;
+private static final String SSH_USERNAME = "你的用户名";
+private static final String SSH_PASSWORD = "你的密码";
+```
+
+同时确认：
+
+- `agentId` 对应的智能体配置已存在
+    
+- **你的模型 Key / Gateway 配置可用**
+    
+- **SSH 服务端口可连接**
+    
+
+### **3. 测试用例说明**
+
+Java
+
+```java
+@Test
+public void test_ai_shell()
+```
+
+在控制台输入自然语言：
+
+- **查看服务器系统信息**
+    
+- **检查 docker 是否安装**
+    
+- **查看磁盘和内存使用情况**
+    
+
+AI 会通过 ReAct 链路执行命令并返回最终回答。
+
+### **4. 验证要点**
+
+![walissh-2-3-03.png](https://article-images.zsxq.com/FiS8IWymf3AvAp0-tzl_NlzwuPCj)
+
+![walissh-2-3-04.png](https://article-images.zsxq.com/FoejMGKTicBKhGm6a2hwGKxcfEAd)
+
+本节建议你重点观察以下几个点：
+
+1. `RootNode` 是否正确初始化 `DynamicContext`
+    
+2. `AiCallNode` 是否能正确从 `stateDelta` 提结果
+    
+3. `ToolCallNode` 是否能正确处理自动执行结果
+    
+4. `LoopDecisionNode` 是否会在合适时机终止
+    
+5. `UserFeedbackNode` 是否能正确发送 `done` 并清理资源
+    
+
+如果这些都跑通，就说明这套 ReAct Case 已经形成了完整闭环。
+
+## **五、核心类速查**
+
+|**类/文件**|**所属层**|**职责**|
+|---|---|---|
+|`IAIAgentReActServiceCase`|Case 接口|定义 `chat()` / `chatStream()` 两种 ReAct 对|
+|`AIAgentReActServiceCase`|Case 实现|创建 `DynamicContext`、准备 `ResponseBodyEmitter`、启动 `reactRootNode`|
+|`AbstractAIAgentReActSupport`|Case 支撑|提供 ThreadLocal 绑定、SSE 事件发射、Bean 路由、终止判断等通用能力|
+|`DefaultReActFactory.DynamicContext`|Case 上下文|保存会话信息、消息历史、工具结果、循环状态、最终结果|
+|`RootNode`|ReAct 节点|初始化上下文、绑定终端会话、追加首条用户消息|
+|`AiCallNode`|ReAct 节点|调用 ADK Runner、解析事件流、提取 stateDelta、发送 SSE 事件|
+|`ToolCallNode`|ReAct 节点|处理工具执行结果，支持 ADK 自动执行与手动执行两种模式|
+|`LoopDecisionNode`|ReAct 节点|判断 finish / max_steps / max_tool_calls / error 等终止条件|
+|`UserFeedbackNode`|ReAct 节点|构建 `ReActResultDTO`、发送 done 事件、完成清理|
+|`ReActEventDTO`|API DTO|定义 `text / tool_call / tool_result / round_end / done / error` 事件协议|
+|`ReActResultDTO`|API DTO|定义最终结果结构：内容、步数、工具调用次数、终止原因等|
+|`SshAgentReActTest`|App Test|真实 SSH + ReAct 完整链路测试|
