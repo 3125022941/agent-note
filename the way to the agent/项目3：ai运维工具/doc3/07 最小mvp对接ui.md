@@ -500,3 +500,55 @@ const isConnected = currentConnection?.status === ConnectionStatus.CONNECTE
 - **pom.xml：**`maven-compiler-plugin` **升级到 3.11.0 并显式配置 Lombok** `annotationProcessorPaths`**——解决部分 JDK 版本下 Lombok 注解不生效导致编译报错的问题。**
     
 - **ssh-agent.yml：模型从** `gpt-5.4` **换成** `glm-5.1`**（课程统一使用的模型，你也可以换成自己的模型）。**
+
+## **四、启动测试**
+
+### **1. 启动后端与前端**
+
+JavaScript
+
+```javascript
+# 后端：walissh-server 模块，启动 Application
+# 前端：
+fuzhengwei@fuzhengweideMacBook-Pro-2 walissh-client % npm run tauri dev
+```
+
+### **2. 测试验证**
+
+1. **建立终端会话：左侧栏点击 SSH 服务器 → 自动连接 → 终端面板显示 Shell prompt。此时** `terminalSessionId` **已同步到 store。**
+    
+2. **发送 AI 消息：右侧面板输入"帮我查看服务器系统信息"→ 回车 → 观察三个联动：**
+    
+    - **左侧终端：实时回显 AI 执行的命令（**`cat /etc/os-release`**、**`nproc && free -m`**）**
+        
+    - **右侧对话框：AI 文本流式输出，逐字追加**
+        
+    - **底部状态：**`WaLiSSH 正在思考...` **→ 完成后恢复**
+        
+3. **停止生成：AI 输出过程中点击红色停止按钮 → 流式中断，loading 结束。**
+    
+4. **未连接拦截：断开 SSH 连接 → 右侧出现黄色警告条，发送按钮置灰。**
+    
+5. **多轮对话：追问"哪个分区占用最高？"→ AI 能基于上下文（之前的** `df -h` **结果）回答，说明** `backendSessionId` **的上下文记忆生效。**
+    
+
+![walissh-2-2-03.png](https://article-images.zsxq.com/Fo42NYDsOJQhh7e9xQHRuXtYHMqY)
+
+- **验证通过后，WaLiSSH 已经是一个"能用"的 AI Shell 智能终端——自然语言进，命令自动执行，结果智能分析。**
+    
+- **可以尝试更多场景："帮我看看磁盘哪个目录最大"、"检查 docker 是否安装，没有就装一下"，观察 ReAct 多步循环在 UI 上的表现。**
+    
+
+## **五、核心类速查**
+
+|**类/文件**|**所属端**|**职责**|
+|---|---|---|
+|`AgentServiceController`|后端 Trigger|`chatStream` 改造：ADK 事件流 → 结构化 SSE JSON 事件，心跳保活，ThreadLocal 双写双清|
+|`TerminalSessionPort`|后端 Infrastructure|新增 `executeCommandAndWait`：双缓冲区 + wait/notifyAll 等待输出稳定 + prompt 检测 + 输出清理|
+|`SshExecuteAdkTool`|后端 Domain/Tools|新增 `sessionTerminalSessionId` 会话级回退，解决线程池下 ThreadLocal 失效|
+|`SshTerminalService`|后端 Domain|`executeCommand` 从 write+read 改为 `executeCommandAndWait` 同步等待|
+|`api/agent.ts`|前端 API|新增：queryAgentList / createSession / chatStream（fetch ReadableStream 解析 SSE）|
+|`agentStore.ts`|前端 Store|流式发送、fullText 替换防重、AbortController 停止生成、ensureBackendSession 绑定|
+|`connectionStore.ts`|前端 Store|新增 `terminalSessions` 映射，打通终端会话与 AI 对话|
+|`RightSidebar.tsx`|前端组件|智能体选择器、连接状态警告、停止按钮、Markdown 表格渲染|
+|`TerminalPanel.tsx`|前端组件|打开终端后同步 `terminalSessionId` 到 store，断开时清除|
