@@ -581,3 +581,40 @@ public Flowable<Event> handleMessageStream(String agentId, String userId, 
 - `runner.runAsync()` **返回** `Flowable<Event>` **响应式流，前端通过 SSE（Server-Sent Events）接收流式输出。**
     
 - **整个链路：前端发消息 →** `AgentServiceController.chatStream` **→** `ChatService.handleMessageStream` **→** `InMemoryRunner.runAsync` **→** `LlmAgent.runAsyncImpl` **→ ReAct 循环。**
+### **9. Trigger 层（AgentServiceController）**
+
+Java
+
+```java
+@RequestMapping(value = "chat_stream", method = RequestMethod.POST)
+@Override
+public ResponseBodyEmitter chatStream(@RequestBody ChatRequestDTO requestDTO) {
+    ResponseBodyEmitter emitter = new ResponseBodyEmitter(3 * 60 * 1000L);
+    
+    String sessionId = requestDTO.getSessionId();
+    if (sessionId == null || sessionId.isEmpty()) {
+        sessionId = chatService.createSession(requestDTO.getAgentId(), requestDTO.getUserId());
+    }
+
+    // 传递终端会话ID，启动流式对话
+    chatService.handleMessageStream(
+                    requestDTO.getAgentId(),
+                    requestDTO.getUserId(),
+                    sessionId,
+                    requestDTO.getMessage(),
+                    requestDTO.getTerminalSessionId())
+            .subscribe(
+                    event -> emitter.send(event.stringifyContent()),
+                    emitter::completeWithError,
+                    emitter::complete
+            );
+    
+    return emitter;
+}
+```
+
+- `ResponseBodyEmitter` **是 Spring MVC 的流式响应接口，配合** `subscribe` **把 RxJava 的** `Flowable<Event>` **转为 HTTP SSE 流。**
+    
+- `ChatRequestDTO` **新增了** `terminalSessionId` **字段，前端在打开终端后把会话 ID 传过来。**
+    
+- **3 分钟超时保护，防止长时间无响应挂起。**
