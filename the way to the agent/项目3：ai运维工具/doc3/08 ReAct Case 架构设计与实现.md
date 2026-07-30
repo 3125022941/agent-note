@@ -48,3 +48,31 @@
 - `DynamicContext` 负责保存状态
     
 - **抽象基类负责发送统一 SSE 事件**
+## **三、服务开发**
+
+### **1. 工程结构**
+
+本节主要改动集中在 `student/walissh-server/walissh-server-case` 和 API / 测试模块。
+
+如果上一节你还会觉得“代码都写在一起也能跑”，到这一节就要开始建立一个更工程化的意识：**能跑不等于结构合理**。而这一节新增的这些类，正是在把“功能代码”升级成“可维护代码”。
+
+![walissh-2-3-02.png](https://article-images.zsxq.com/FomrmqQMcaKrg00Xp68yvGzGoqym)
+
+本节的职责划分非常清晰：
+
+- **API 层：定义** `ReActEventDTO`、`ReActResultDTO`，统一前后端与节点间的数据结构。
+    
+- **Case 接口层：定义** `IAIAgentReActServiceCase`，屏蔽底层节点实现细节。
+    
+- **Case 实现层：**`AIAgentReActServiceCase` 负责创建上下文、决定流式/非流式调用方式。
+    
+- **Case 抽象支撑层：**`AbstractAIAgentReActSupport` 提供 SSE 事件发送、ThreadLocal 绑定、Bean 路由等通用能力。
+    
+- **Case 工厂层：**`DefaultReActFactory.DynamicContext` 负责保存 ReAct 整个运行期的动态状态。
+    
+- **Case 节点层：5 个节点构成完整路由链。**
+    
+- **测试层：**`SshAgentReActTest` 负责跑通真实 SSH + ReAct 的完整闭环。
+    
+
+这部分架构落地以后，trigger 层就可以逐步“瘦身”，而 Case 层成为 AI 执行编排的真正承载者。
