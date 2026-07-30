@@ -541,14 +541,14 @@ fuzhengwei@fuzhengweideMacBook-Pro-2 walissh-client % npm run tauri dev
 
 ## **五、核心类速查**
 
-|**类/文件**|**所属端**|**职责**|
-|---|---|---|
-|`AgentServiceController`|后端 Trigger|`chatStream` 改造：ADK 事件流 → 结构化 SSE JSON 事件，心跳保活，ThreadLocal 双写双清|
-|`TerminalSessionPort`|后端 Infrastructure|新增 `executeCommandAndWait`：双缓冲区 + wait/notifyAll 等待输出稳定 + prompt 检测 + 输出清理|
-|`SshExecuteAdkTool`|后端 Domain/Tools|新增 `sessionTerminalSessionId` 会话级回退，解决线程池下 ThreadLocal 失效|
-|`SshTerminalService`|后端 Domain|`executeCommand` 从 write+read 改为 `executeCommandAndWait` 同步等待|
-|`api/agent.ts`|前端 API|新增：queryAgentList / createSession / chatStream（fetch ReadableStream 解析 SSE）|
-|`agentStore.ts`|前端 Store|流式发送、fullText 替换防重、AbortController 停止生成、ensureBackendSession 绑定|
-|`connectionStore.ts`|前端 Store|新增 `terminalSessions` 映射，打通终端会话与 AI 对话|
-|`RightSidebar.tsx`|前端组件|智能体选择器、连接状态警告、停止按钮、Markdown 表格渲染|
-|`TerminalPanel.tsx`|前端组件|打开终端后同步 `terminalSessionId` 到 store，断开时清除|
+| **类/文件**                 | **所属端**           | **职责**                                                                      |
+| ------------------------ | ----------------- | --------------------------------------------------------------------------- |
+| `AgentServiceController` | 后端 Trigger        | `chatStream` 改造：ADK 事件流 → 结构化 SSE JSON 事件，心跳保活，ThreadLocal 双写双清             |
+| `TerminalSessionPort`    | 后端 Infrastructure | 新增 `executeCommandAndWait`：双缓冲区 + wait/notifyAll 等待输出稳定 + prompt 检测 + 输出清理  |
+| `SshExecuteAdkTool`      | 后端 Domain/Tools   | 新增 `sessionTerminalSessionId` 会话级回退，解决线程池下 ThreadLocal 失效                   |
+| `SshTerminalService`     | 后端 Domain         | `executeCommand` 从 write+read 改为 `executeCommandAndWait` 同步等待               |
+| `api/agent.ts`           | 前端 API            | 新增：queryAgentList / createSession / chatStream（fetch ReadableStream 解析 SSE） |
+| `agentStore.ts`          | 前端 Store          | 流式发送、fullText 替换防重、AbortController 停止生成、ensureBackendSession 绑定             |
+| `connectionStore.ts`     | 前端 Store          | 新增 `terminalSessions` 映射，打通终端会话与 AI 对话                                      |
+| `RightSidebar.tsx`       | 前端组件              | 智能体选择器、连接状态警告、停止按钮、Markdown 表格渲染                                            |
+| `TerminalPanel.tsx`      | 前端组件              | 打开终端后同步 `terminalSessionId` 到 store，断开时清除                                   |
