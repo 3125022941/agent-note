@@ -255,3 +255,102 @@ private AtomicInteger roundToolCallCount = new AtomicInteger(0);
 为什么需要这些限制？因为如果不限制，模型一旦陷入循环，就会不断试错、不断调用工具，轻则浪费 token，重则一直不返回。
 
 所以这部分设计，本质是在给 ReAct 引擎装“保险丝”。
+#### **4.4 AI 响应与结果状态**
+
+Java
+
+```java
+private StringBuilder assistantContent = new StringBuilder();
+private StringBuilder assistantReasoning = new StringBuilder();
+private String lastReasoningContent;
+private String stopReason;
+private String errorMessage;
+private ReActResultDTO result;
+```
+
+这里保存了：
+
+- **模型已经输出的文本**
+    
+- **推理过程缓冲**
+    
+- **最终停止原因**
+    
+- **最终结果 DTO**
+    
+
+最终 `UserFeedbackNode` 就是从这里取出结果，封装成 `ReActResultDTO` 返回给前端或调用方。
+
+👩🏻‍🏫敲黑板：为什么 `assistantContent` 要用 `StringBuilder`？
+
+因为流式输出过程中，文本是一段一段拼出来的，用 `StringBuilder` 累积，既高效又自然，还方便给 SSE 的 `fullText` 直接回传累计文本。
+### **5. 抽象支撑类（AbstractAIAgentReActSupport）**
+
+如果你观察 5 个节点，会发现它们都有很多共性：
+
+- **都要操作** `DynamicContext`
+    
+- **都要发 SSE 事件**
+    
+- **都可能要获取 Spring Bean 做下一跳**
+    
+- **都依赖终端会话 ThreadLocal**
+    
+
+如果每个节点都自己写一遍，那很快就会出现重复代码。于是本节把这些共性统一抽到 `AbstractAIAgentReActSupport`。
+
+#### **5.1 上下文绑定能力**
+
+Java
+
+```java
+protected static final Map<String, String> sessionTerminalMapping = new ConcurrentHashMap<>();
+protected static final InheritableThreadLocal<String> currentTerminalSession = new InheritableThreadLocal<>();
+```
+
+这部分能力负责：
+
+- **把** `sessionId` 和 `terminalSessionId` 建立映射
+    
+- **把当前终端会话绑定到 ThreadLocal**
+    
+- **在节点间、异步线程间尽可能传递终端会话信息**
+    
+
+这里延续了上一节“ThreadLocal + 会话级回退”的设计思路，不过 Case 层进一步把它纳入统一支撑能力里
+#### **5.2 统一 SSE 事件发送**
+
+基类里封装了以下方法：
+
+- `sendTextEvent()`
+    
+- `sendToolCallEvent()`
+    
+- `sendToolResultEvent()`
+    
+- `sendRoundEndEvent()`
+    
+- `sendDoneEvent()`
+    
+- `sendErrorEvent()`
+    
+
+例如：
+
+Java
+
+```java
+protected void sendTextEvent(ResponseBodyEmitter emitter, String content, String fullText)
+protected void sendDoneEvent(ResponseBodyEmitter emitter, ReActResultDTO result)
+```
+
+好处非常直接：
+
+- **事件结构不会在不同节点里写乱**
+    
+- **前端拿到的协议稳定**
+    
+- **节点只关心“什么时候发”，不关心“怎么拼 JSON”**
+    
+
+这就是典型的“把协议层收敛到基类”。
