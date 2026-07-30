@@ -76,3 +76,102 @@
     
 
 这部分架构落地以后，trigger 层就可以逐步“瘦身”，而 Case 层成为 AI 执行编排的真正承载者。
+### **2. ReAct 对外接口（IAIAgentReActServiceCase）**
+
+先看最外层抽象：
+
+Java
+
+```java
+public interface IAIAgentReActServiceCase {
+    ResponseBodyEmitter chatStream(ChatRequestDTO requestDTO);
+    String chat(ChatRequestDTO requestDTO);
+}
+```
+
+这个接口非常克制，只暴露两个能力：
+
+- `chatStream()`：流式对话，走 SSE
+    
+- `chat()`：普通对话，同步返回字符串
+    
+
+看起来简单，但架构意义很大。
+
+上一节里“流式 chat 怎么处理”“同步 chat 怎么处理”这些逻辑，都散在 trigger 层和 service 层之间。现在统一收口到 Case 接口，意味着：
+
+- **trigger 层只负责 HTTP 入参出参**
+    
+- **Case 层统一承担执行编排**
+    
+- **后续如果想替换执行链，只换 Case 实现即可**
+    
+
+这就是经典的“面向行为抽象”，不是先想技术细节，而是先定义“系统对外到底提供什么能力”。
+### **3. ReAct 服务实现（AIAgentReActServiceCase）**
+
+`AIAgentReActServiceCase` 是这一节真正的“总装配入口”：
+
+Java
+
+```java
+@Service
+public class AIAgentReActServiceCase implements IAIAgentReActServiceCase {
+
+    @Resource(name = "reactRootNode")
+    private RootNode rootNode;
+
+    @Override
+    public ResponseBodyEmitter chatStream(ChatRequestDTO requestDTO) {
+        ResponseBodyEmitter emitter = new ResponseBodyEmitter(3 * 60 * 1000L);
+        DefaultReActFactory.DynamicContext dynamicContext = DefaultReActFactory.DynamicContext.builder()
+                .emitter(emitter)
+                .build();
+        Thread streamThread = getThread(requestDTO, dynamicContext, emitter);
+        streamThread.start();
+        return emitter;
+    }
+
+    @Override
+    public String chat(ChatRequestDTO requestDTO) {
+        DefaultReActFactory.DynamicContext dynamicContext = DefaultReActFactory.DynamicContext.builder()
+                .emitter(new ResponseBodyEmitter(60 * 1000L))
+                .build();
+        ReActResultDTO result = rootNode.apply(requestDTO, dynamicContext);
+        return result.getContent();
+    }
+}
+```
+
+这里最值得注意的不是代码多少，而是它的职责边界划得非常准：
+
+**1）它只做“会话级装配”**
+
+- **创建** `ResponseBodyEmitter`
+    
+- **创建** `DynamicContext`
+    
+- **调用** `reactRootNode`
+    
+
+它不关心“某一步怎么解析 tool_call”，也不关心“什么时候终止循环”，这些都交给节点处理。
+
+**2）它同时支持两种工作模式**
+
+- **流式对话：异步线程 + SSE**
+    
+- **普通对话：同步执行 + 直接取最终内容**
+    
+
+这样做的好处是：**一套 ReAct 节点链，支持两种输出模式**。不需要为同步/异步各写一遍业务逻辑。
+
+**3）它是节点链的启动器，但不是节点链的实现者**
+
+这一点很关键。Case 层和 Node 层形成“入口-执行器”的关系：
+
+- **Case 决定什么时候启动**
+    
+- **Node 决定怎么运行**
+    
+
+这才叫真正的职责分离。
