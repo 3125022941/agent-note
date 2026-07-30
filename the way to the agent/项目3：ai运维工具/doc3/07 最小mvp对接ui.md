@@ -146,3 +146,57 @@ ADK 的工具执行结果会写入会话状态（`outputKey: ssh_result`），�
 **4）为什么需要心跳线程？**
 
 AI 执行 SSH 命令可能几十秒没有事件输出。浏览器和反向代理（nginx）对 SSE 连接有 idle 超时（通常 60 秒），长时间没数据就断开。每 15 秒发一行 SSE 注释（`: heartbeat`），让连接"活着"，但不影响前端 JSON 解析（前端跳过非 JSON 行）。
+### **3. AI 命令同步执行（TerminalSessionPort）**
+
+这是本节后端最核心的改动。上一节 `SshTerminalService.executeCommand` 是 `write + read` 两步——写完立刻读，问题是 **Shell 命令输出是异步的**，`ls -la` 可能 50ms 出结果，`apt update` 可能 10 秒。立刻读大概率读到空或半截输出，LLM 拿到错误数据就开始"一本正经地胡说八道"。
+
+本节新增 `executeCommandAndWait`（这个是必须加的，不加前端拿不到执行结果）：**写入命令 → 阻塞等待输出稳定 → 清理后返回**。
+
+#### **3.1 双缓冲区设计**
+
+Java
+
+```java
+/** sessionId -> 未读输出缓冲区（前端轮询消费） */
+private final Map<String, StringBuilder> outputBuffers = new ConcurrentHashMap<>();
+
+/** sessionId -> AI命令执行的独立缓冲区（不受前端轮询影响） */
+private final Map<String, StringBuilder> aiCommandBuffers = new ConcurrentHashMap<>();
+
+/** sessionId -> 是否正在执行AI命令 */
+private final Map<String, Boolean> aiCommandMode = new ConcurrentHashMap<>();
+```
+
+为什么要两套缓冲区？因为前端终端面板还在 50ms 轮询 `read()`，它会"抢走"缓冲区数据——AI 这边等半天，输出全被前端读走了。双缓冲区后：
+
+YAML
+
+```yaml
+正常模式：reader 线程 → outputBuffers（前端轮询消费）
+AI 模式：reader 线程 → aiCommandBuffers（executeCommandAndWait 消费）
+                   ↘ outputBuffers（同时写一份，前端能看到命令回显）
+```
+
+后台读取线程按模式分流：
+
+Java
+
+```java
+while ((len = in.read(buf)) != -1) {
+    String text = new String(buf, 0, len, StandardCharsets.UTF_8);
+    if (Boolean.TRUE.equals(aiCommandMode.get(sessionId))) {
+        // AI 命令模式：写独立缓冲区 + notifyAll 唤醒等待线程
+        synchronized (aiBuffer) {
+            aiBuffer.append(text);
+            aiBuffer.notifyAll();
+        }
+        // 同时写前端缓冲区，让用户在终端里也能看到 AI 执行了什么
+        synchronized (frontBuffer) { frontBuffer.append(text); }
+    } else {
+        // 正常模式：只写前端缓冲区
+        synchronized (buffer) { buffer.append(text); }
+    }
+}
+```
+
+注意这里 AI 模式下**两个缓冲区都写**——独立缓冲区给 AI 拿结果，前端缓冲区让终端面板实时回显。这样用户在左侧终端能亲眼看到 AI 敲了 `df -h`、输出了什么，体验上"AI 真的在操作我的服务器"，而不是黑盒。
