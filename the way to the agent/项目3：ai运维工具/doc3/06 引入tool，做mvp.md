@@ -497,3 +497,87 @@ public class MyLogPlugin extends LoggingPlugin {
 ```
 
 两个插件可以同时使用——`MyTestPlugin` 提供结构化日志（方便定位问题），`MyLogPlugin` 提供 ADK 标准日志（方便对照源码）。如果你想扩展点啥，可以在 `MyLogPlugin` 扩展下，监听你想监听的数据。
+### **7. Agent 配置（ssh-agent.yml）**
+
+Java
+
+```java
+ai:
+  agent:
+    config:
+      tables:
+        sshAgent:
+          app-name: sshAgent
+          agent:
+            agent-id: 100000
+            agent-name: SSH AI Agent
+            agent-desc: SSH 智能运维助手，可执行远程命令并智能分析结果
+          module:
+            ai-api:
+              base-url: https://apis.itedus.cn
+              api-key: sk-xxx
+              completions-path: v1/chat/completions
+            chat-model:
+              model: gpt-5.4
+            agents:
+              - name: sshOperator
+                description: SSH 命令执行与结果分析智能体
+                instruction: |
+                  你是一个 SSH 智能运维助手，帮助用户在远程服务器上执行命令并智能处理结果。
+                  
+                  **你拥有 executeCommand 工具，必须直接调用它来执行命令。**
+                  
+                  禁止行为：
+                  - ❌ 只用文字描述「我将执行 xxx 命令」但不实际调用工具
+                  - ❌ 告诉用户「你可以运行 xxx」让用户自己执行
+                  
+                  正确行为：
+                  - ✅ 需要执行命令时，立即调用 executeCommand 工具
+                  - ✅ 调用工具后再根据结果向用户报告
+                  ...
+                output-key: ssh_result
+            runner:
+              agent-name: sshOperator
+              plugin-name-list:
+                - myTestPlugin
+```
+
+👩🏻‍🏫敲黑板，`instruction` 是整个 Agent 的"灵魂"——它告诉大模型"你是谁、你能做什么、你应该怎么做"。这里有几个关键点：
+
+1. **最高优先级规则：明确告诉 LLM "必须直接调用工具"，禁止只描述不执行。因为有些模型会"偷懒"——只说"你可以运行 xxx 命令"但不实际调用 function call。**
+    
+2. **工作流程示例：给出"安装 docker"的完整步骤（检测系统→执行安装→验证→报告），引导 LLM 形成多步的习惯。**
+    
+3. **错误处理策略：告诉 LLM 遇到** `permission denied` **建议用** `sudo`**，遇到** `command not found` **建议安装软件——和工具里的** `analyzeError()` **形成双重保障。**
+    
+4. **安全规则：危险命令拦截、敏感信息保护——Agent 安全无。**
+### **8. 对话服务（ChatService）— 终端会话绑定**
+
+`ChatService.handleMessageStream` 是前端调用 AI 对话的入口，本节新增了 `terminalSessionId` 参数，绑定到 `ThreadLocal` 供工具使用：
+
+Java
+
+```java
+@Override
+public Flowable<Event> handleMessageStream(String agentId, String userId, 
+        String sessionId, String message, String terminalSessionId) {
+    
+    AiAgentRegisterVO aiAgentRegisterVO = defaultArmoryFactory.getAiAgentRegisterVO(agentId);
+    InMemoryRunner runner = aiAgentRegisterVO.getRunner();
+
+    // ★ 设置终端会话ID到ThreadLocal，供工具使用
+    if (terminalSessionId != null && !terminalSessionId.isEmpty()) {
+        log.info("设置终端会话ID: {}", terminalSessionId);
+        SshExecuteAdkTool.setCurrentTerminalSession(terminalSessionId);
+    }
+
+    Content userMsg = Content.fromParts(Part.fromText(message));
+    return runner.runAsync(userId, sessionId, userMsg);
+}
+```
+
+- `terminalSessionId` **是第 1-7 节终端会话的 ID，通过** `ThreadLocal` **传递给** `SshExecuteAdkTool`**。**
+    
+- `runner.runAsync()` **返回** `Flowable<Event>` **响应式流，前端通过 SSE（Server-Sent Events）接收流式输出。**
+    
+- **整个链路：前端发消息 →** `AgentServiceController.chatStream` **→** `ChatService.handleMessageStream` **→** `InMemoryRunner.runAsync` **→** `LlmAgent.runAsyncImpl` **→ ReAct 循环。**
