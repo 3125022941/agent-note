@@ -367,3 +367,136 @@ export async function chatStream(
 TCP 流不保证一次 `read()` 正好是一行完整 JSON——可能半行就来了。所以每次 `split('\n')` 后，`pop()` 出最后一段（可能不完整）留在 buffer，等下一段数据拼上再解析。这就是经典的"粘包/拆包"处理。
 
 另外 `chatStream` 还做了 10 分钟超时控制（`AbortController + setTimeout`），并支持外部 signal 转发——用户点"停止生成"时，前端 abort 请求，后端 SSE 发送失败自动断开。
+### **6. agentStore 流式状态管理**
+
+`agentStore` 从上一节的"setTimeout 模拟回复"改造为真实流式对接，核心是 `sendMessage`：
+
+Java
+
+```java
+sendMessage: async (content, terminalSessionId) => {
+  // 1. 添加用户消息 + 进入 loading
+  get().addMessage(sessionId, userMessage)
+  get().setLoading(true, 'WaLiSSH 正在思考...')
+
+  // 2. 确保后端会话已创建（首次发消息时调用 create_session）
+  const backendSessionId = await get().ensureBackendSession()
+
+  // 3. 预插一条空的助手消息，后续流式往里填
+  get().addMessage(sessionId, { role: 'assistant', content: '', ... })
+
+  // 4. 发起流式请求
+  const controller = new AbortController()
+  get().setAbortController(controller)
+
+  await agentApi.chatStream(
+    { agentId, userId, sessionId: backendSessionId, message: content, terminalSessionId },
+    (event) => {
+      if (event.event === 'text') {
+        // 优先 fullText 整体替换（防重复），回退 content 追加
+        if (event.fullText) {
+          get().replaceLastAssistant(sessionId, event.fullText)
+        } else if (event.content) {
+          get().appendToLastAssistant(sessionId, event.content)
+        }
+      } else if (event.event === 'error') {
+        get().appendToLastAssistant(sessionId, `\n\n⚠️ ${event.content}`)
+      }
+    },
+    controller.signal,
+  )
+}
+```
+
+配套新增了几个状态方法：
+
+|**方法**|**作用**|
+|---|---|
+|`appendToLastAssistant`|流式追加到最后一条助手消息|
+|`replaceLastAssistant`|用 fullText 整体替换（防流式片段重复）|
+|`stopGeneration`|调用 `abortController.abort()` 中断流式请求|
+|`ensureBackendSession`|前端会话首次发消息时，创建并绑定后端 `backendSessionId`|
+
+注意前端会话和后端会话是**两个 ID**：前端 `session_xxx` 管 UI 展示，后端 `backendSessionId` 管 ADK 的上下文记忆（多轮对话时 LLM 能记住之前聊过什么）。首次发消息时创建后端会话并绑定，后续复用。
+### **7. 终端会话打通（TerminalPanel + connectionStore）**
+
+AI 要在哪台服务器上执行命令？答案是通过 `terminalSessionId` 绑定。但 `terminalSessionId` 之前只存在 `TerminalPanel` 组件的 `ref` 里，AI 面板（RightSidebar）拿不到。
+
+本节在 `connectionStore` 新增了映射：
+
+TypeScript
+
+```typescript
+// 连接ID -> 终端会话ID 映射
+terminalSessions: Record<string, string>
+
+setTerminalSession: (connectionId, sessionId) => { /* 设置/清除 */ }
+getCurrentTerminalSession: () => {
+  // 返回当前选中连接的终端会话ID
+}
+```
+
+`TerminalPanel` 在打开终端成功后同步到 store：
+
+TypeScript
+
+```typescript
+const { sessionId, initialOutput } = res.data!
+state.session = { sessionId, connectionId }
+// 同步 terminalSessionId 到 store，供 AI 对话使用
+setTerminalSession(connectionId, sessionId)
+```
+
+终端断开或销毁时，同步清除。这样 `RightSidebar` 通过 `getCurrentTerminalSession()` 就能拿到当前连接的终端会话 ID，发消息时带给后端。
+### **8. RightSidebar 对话面板改造**
+
+`RightSidebar` 从"静态假面板"变为真实 AI 对话框，四个核心改动：
+
+**1）发送逻辑：模拟 → 真实**
+
+TypeScript
+
+```typescript
+const handleSend = async () => {
+  if (!inputText.trim() || !currentSessionId || isLoading) return
+  const text = inputText.trim()
+  setInputText('')
+  await sendMessage(text, terminalSessionId)   // ← 真实流式请求
+}
+```
+
+**2）智能体选择器**
+
+底部工具栏新增下拉选择器，加载 `queryAgentList` 返回的智能体列表，显示 `agentName` + `agentDesc`，选中后 `setCurrentAgent(agentId)`。为多智能体扩展预留了入口——以后加"文件传输助手"、"日志分析助手"，都在这里切换。
+
+**3）连接状态提示**
+
+TypeScript
+
+```typescript
+const isConnected = currentConnection?.status === ConnectionStatus.CONNECTED 
+                    && !!terminalSessionId
+
+{!isConnected && (
+  <div className="..."> 
+    ⚠️ {currentConnectionId
+      ? '当前 SSH 未连接或无活跃终端会话，AI 将无法执行服务器命令'
+      : '请先选择一个 SSH 连接并建立终端会话'}
+  </div>
+)}
+```
+
+未连接时黄色警告条提示，且 `canSend` 为 false 禁止发送——没有终端会话，AI 就是"没手的嘴"，只能聊天不能干活，提前拦住体验更好。
+
+**4）停止生成按钮**
+
+`isLoading` 时发送按钮切换为红色停止按钮，点击调 `stopGeneration()` → `abortController.abort()` → fetch 流中断 → UI 停止 loading。用户可以打断 AI 的"长篇大论"或卡住的命令。
+
+另外 `formatMarkdown` 渲染也增强了——新增表格、标题（h1/h2/h3）、分隔线的渲染支持。因为 AI 返回的系统信息分析结果经常带 Markdown 表格（比如把 `df -h` 输出整理成表格），渲染能力得跟上。
+### **9. 其他细节改动**
+
+- **vite.config.ts：代理** `/api` **增加** `timeout: 30 分钟`**——SSE 长连接默认会被 vite 代理 120 秒超时切断，必须调大。**
+    
+- **pom.xml：**`maven-compiler-plugin` **升级到 3.11.0 并显式配置 Lombok** `annotationProcessorPaths`**——解决部分 JDK 版本下 Lombok 注解不生效导致编译报错的问题。**
+    
+- **ssh-agent.yml：模型从** `gpt-5.4` **换成** `glm-5.1`**（课程统一使用的模型，你也可以换成自己的模型）。**
