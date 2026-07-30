@@ -67,3 +67,144 @@ public interface ISshTerminalService {
 |`writeToTerminal`|逐字节模式|用户交互输入时使用，每次按键都发|
 
 👩🏻‍🏫敲黑板：为什么需要逐字节模式？因为终端交互不是"敲完一整行命令再发送"的，像方向键上下翻历史、Tab 补全、Ctrl+C 中断——这些都是单个字符事件，必须立即发到 Shell 才能响应。如果等用户敲完回车再发，这些交互就全废了。
+
+#### **2.2 领域服务**
+
+领域服务 `SshTerminalService` 负责终端会话的生命周期管理，核心逻辑如下：
+
+Java
+
+```java
+@Slf4j
+@Service
+public class SshTerminalService implements ISshTerminalService {
+
+    private final ISshSessionPort sshSessionService;
+    private final ITerminalSessionPort terminalSessionService;
+
+    /** 会话ID → 终端会话实体 映射 */
+    private final Map<String, TerminalSessionEntity> sessionCache = new ConcurrentHashMap<>();
+
+    @Override
+    public TerminalSessionEntity openTerminal(String connectionId, int cols, int rows) {
+        // 1. 检查 SSH 连接是否已建立
+        if (!sshSessionService.isConnected(connectionId)) {
+            throw new IllegalStateException("SSH连接未建立，请先连接");
+        }
+
+        // 2. 清理同一 connectionId 的旧会话
+        sessionCache.entrySet().removeIf(entry -> 
+            connectionId.equals(entry.getValue().getConnectionId()));
+
+        // 3. 通过基础设施层打开终端会话
+        String sessionId = terminalSessionService.openTerminal(connectionId, cols, rows);
+
+        // 4. 创建并缓存会话实体
+        TerminalSessionEntity entity = TerminalSessionEntity.builder()
+                .sessionId(sessionId)
+                .connectionId(connectionId)
+                .cols(cols).rows(rows)
+                .status(1)
+                .createdAt(LocalDateTime.now())
+                .build();
+
+        sessionCache.put(sessionId, entity);
+        return entity;
+    }
+    
+    // readTerminal / writeTerminal / resizeTerminal / closeTerminal ...
+}
+```
+
+- `ConcurrentHashMap` **缓存会话实体，sessionId 作为 key。后续的 read/write/resize 都通过 sessionId 查找对应的会话。**
+    
+- **打开终端前，先检查 SSH 连接是否已建立——没有连接就开终端，等于没通电话就想说话，显然不行。**
+    
+- **同一个 connectionId 只允许一个终端会话——开新的之前先清理旧的，避免 Shell 通道冲突。**
+
+#### **2.3 基础设施层实现（TerminalSessionPort）**
+
+这是整个终端功能最核心的部分——通过 JSch 打开 Shell 通道，并管理输入输出流。
+
+![walissh-1-7-03.png](https://article-images.zsxq.com/FrLdKq_QBQ7k9ZzUEcerK0GQzFSb)
+
+上图展示了 `TerminalSessionPort` 的核心结构：每个终端会话对应一个 JSch `ChannelShell`，后台线程持续从 `InputStream` 读取 Shell 输出到 `StringBuilder` 缓冲区，前端轮询时直接从缓冲区取数据。
+
+关键实现点：
+
+**1) 打开 Shell 通道**
+
+Java
+
+```java
+ChannelShell channel = (ChannelShell) session.openChannel("shell");
+channel.setPty(true);                           // 启用伪终端
+channel.setPtySize(cols, rows, 480, 640);       // 设置终端尺寸
+channel.connect(5000);                          // 5秒连接超时
+```
+
+- `setPty(true)` **是必须的——没有 PTY 的话，Shell 不会输出 prompt，也不会处理 Tab 补全、方向键等交互。**
+    
+- `setPtySize` **设置终端的列数和行数，以及像素宽高（480×640 是默认值，实际显示由 xterm.js 的 CSS 控制）。**
+    
+
+**2) 后台输出读取线程**
+
+Java
+
+```java
+private void startOutputReader(String sessionId, InputStream in) {
+    readerAlive.put(sessionId, true);
+    Thread reader = new Thread(() -> {
+        byte[] buf = new byte[4096];
+        try {
+            int len;
+            while ((len = in.read(buf)) != -1) {
+                String text = new String(buf, 0, len, StandardCharsets.UTF_8);
+                StringBuilder buffer = outputBuffers.get(sessionId);
+                if (buffer != null) {
+                    synchronized (buffer) {
+                        buffer.append(text);
+                    }
+                }
+            }
+            // in.read() 返回 -1，说明 Shell Channel EOF
+            log.warn("终端 Shell Channel EOF sessionId={}", sessionId);
+        } catch (IOException e) {
+            // 处理断连 ...
+        } finally {
+            readerAlive.put(sessionId, false);
+        }
+    }, "terminal-reader-" + sessionId);
+    reader.setDaemon(true);
+    reader.start();
+}
+```
+
+- **这是一个守护线程，持续从 JSch 的** `InputStream` **读取 Shell 输出，追加到** `StringBuilder` **缓冲区。**
+    
+- `in.read()` **是阻塞的，有数据就返回，没数据就等着。当 Shell 通道关闭时返回 -1，线程退出。**
+    
+- `synchronized (buffer)` **保证读取和消费（前端轮询取走数据时的** `buffer.setLength(0)`**）不会并发冲突。**
+    
+
+**3) 读取缓冲区（非阻塞）**
+
+Java
+
+```java
+@Override
+public String read(String sessionId) {
+    StringBuilder buffer = outputBuffers.get(sessionId);
+    synchronized (buffer) {
+        if (buffer.isEmpty()) return "";
+        String output = buffer.toString();
+        buffer.setLength(0);   // 清空缓冲区，避免重复发送
+        return output;
+    }
+}
+```
+
+- **前端每次轮询调用** `read`**，直接取走缓冲区当前所有内容并清空。这是"消费一次"的模式——取走就没了，不会重复发送。**
+    
+- **如果缓冲区为空，返回空字符串，前端不做任何渲染。这样 50ms 一次的轮询在没有输出时几乎零开销。**
