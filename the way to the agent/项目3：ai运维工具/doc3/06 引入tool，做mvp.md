@@ -152,3 +152,164 @@ JSON
     
 - **resources/** `ssh-agent.yml` **— Agent 配置文件，定义 instruction、模型、插件**
 
+### **2. SSH 命令执行工具（SshExecuteAdkTool）**
+
+这是整个 MVP 的核心——一个能被大模型"看到"并"调用"的工具。
+
+Java
+
+```java
+@Slf4j
+@Service
+public class SshExecuteAdkTool {
+
+    @Resource
+    private ISshTerminalService sshTerminalService;
+
+    // 当前线程的终端会话 ID（使用 InheritableThreadLocal 支持异步线程继承）
+    private static final InheritableThreadLocal<String> currentTerminalSession = new InheritableThreadLocal<>();
+
+    public Map<String, Object> executeCommand(
+            @Annotations.Schema(name = "command", description = "要执行的 Shell 命令，如: ls -la, apt install docker.io, docker --version")
+            String command) {
+
+        // 优先从 ThreadLocal 获取终端会话ID
+        String terminalSessionId = currentTerminalSession.get();
+
+        if (terminalSessionId == null || terminalSessionId.isEmpty()) {
+            return Map.of(
+                    "success", false,
+                    "output", "未绑定 SSH 终端会话。请先打开 SSH 终端连接。",
+                    "command", command
+            );
+        }
+
+        try {
+            log.info("SSH 执行命令: session={}, command={}", terminalSessionId, command);
+
+            // 执行命令
+            String output = sshTerminalService.executeCommand(terminalSessionId, command);
+
+            // 分析输出，判断是否成功
+            boolean success = isExecutionSuccessful(output);
+
+            Map<String, Object> result = new java.util.HashMap<>();
+            result.put("command", command);
+            result.put("output", output);
+            result.put("success", success);
+
+            if (!success) {
+                result.put("suggestion", analyzeError(output));
+            }
+
+            return result;
+
+        } catch (Exception e) {
+            log.error("SSH 命令执行异常: session={}, command={}", terminalSessionId, command, e);
+            return Map.of(
+                    "success", false,
+                    "output", "命令执行异常: " + e.getMessage(),
+                    "command", command
+            );
+        }
+    }
+}
+```
+
+👩🏻‍🏫敲黑板，这里有三个关键设计：
+
+**1）**`@Annotations.Schema` **注解 — 工具的"说明书"**
+
+这个注解是 LLM 能识别工具的起点。`name = "command"` 告诉 LLM 参数名叫 command，`description` 告诉 LLM 这个参数是干什么的。LLM 正是根据这个描述来决定"要不要调用这个工具"和"传什么参数"。
+
+**2）**`InheritableThreadLocal` **— 跨线程传递终端会话**
+
+为什么用 `InheritableThreadLocal` 而不是普通 `ThreadLocal`？因为 Google ADK 内部用 RxJava 响应式流，工具执行可能在子线程中触发。`InheritableThreadLocal` 保证子线程能继承父线程设置的终端会话 ID。
+
+**3）返回** `Map<String, Object>` **— 结构化结果给 LLM**
+
+工具返回的不是纯文本，而是包含 `success`、`output`、`suggestion` 的结构化 Map。LLM 拿到后能精确判断命令是否成功，失败时还能参考 `suggestion` 给用户建议。这比返回一坨纯文本让 LLM 自己猜要好得多。
+
+**错误分析与建议**
+
+工具内置了 `isExecutionSuccessful()` 和 `analyzeError()` 两个辅助方法：
+
+Java
+
+```java
+private boolean isExecutionSuccessful(String output) {
+    String lowerOutput = output.toLowerCase();
+    String[] errorIndicators = {
+            "command not found", "no such file or directory", "permission denied",
+            "operation not permitted", "error:", "failed",
+            "fatal:", "unable to", "connection refused", "network is unreachable"
+    };
+    for (String indicator : errorIndicators) {
+        if (lowerOutput.contains(indicator)) {
+            return false;
+        }
+    }
+    return true;
+}
+```
+
+当检测到 `command not found` 时，`analyzeError` 返回"命令不存在。可能原因：命令拼写错误、软件未安装..."这样的建议。LLM 拿到建议后，可能会主动尝试安装软件或修正命令——这就是 ReAct 循环中"行动后推理"的价值。
+
+### **3. 工具注册节点（AgentNode）**
+
+`AgentNode` 是装配链路中负责"给 Agent 配工具"的节点。
+
+Java
+
+```java
+@Slf4j
+@Service
+public class AgentNode extends AbstractArmorySupport {
+
+    @Resource
+    private AgentWorkflowNode agentWorkflowNode;
+
+    @Resource
+    private SshExecuteAdkTool sshExecuteAdkTool;
+
+    @Override
+    protected AiAgentRegisterVO doApply(ArmoryCommandEntity requestParameter, 
+            DefaultArmoryFactory.DynamicContext dynamicContext) throws Exception {
+        log.info("Ai Agent 装配操作 - AgentNode");
+
+        ChatModel chatModel = dynamicContext.getChatModel();
+        AiAgentConfigTableVO.Module.Agent agentConfig = ...;
+
+        // 构建 LlmAgent
+        LlmAgent.Builder builder = LlmAgent.builder()
+                .name(agentConfig.getName())
+                .description(agentConfig.getDescription())
+                .model(new SpringAI(chatModel))
+                .instruction(agentConfig.getInstruction())
+                .outputKey(agentConfig.getOutputKey());
+
+        // ★ 核心：构建 ADK 工具列表
+        List<Object> adkTools = new ArrayList<>();
+
+        // 添加 SSH 执行工具（ADK 原生 FunctionTool）
+        FunctionTool sshTool = FunctionTool.create(sshExecuteAdkTool, "executeCommand");
+        adkTools.add(sshTool);
+
+        // 注册工具到 Agent
+        if (!adkTools.isEmpty()) {
+            builder.tools(adkTools);
+        }
+
+        LlmAgent llmAgent = builder.build();
+        dynamicContext.getAgentGroup().put(agentConfig.getName(), llmAgent);
+
+        return router(requestParameter, dynamicContext);
+    }
+}
+```
+
+- `FunctionTool.create(sshExecuteAdkTool, "executeCommand")` **— 这是工具注册的核心一行。Google ADK 通过反射读取** `executeCommand` **方法上的** `@Schema` **注解，生成** `FunctionDeclaration`**，包装成** `FunctionTool`**。**
+    
+- `builder.tools(adkTools)` **— 把工具列表注册到** `LlmAgent`**。后续每次调 LLM 时，这些工具的声明会作为** `tools` **字段发送给大模型。**
+    
+- **这里也可以提炼到配置文件——目前先硬编码，后续可以通过** `ssh-agent.yml` **配置动态注册多个工具。**
