@@ -618,3 +618,124 @@ public ResponseBodyEmitter chatStream(@RequestBody ChatRequestDTO requestDTO
 - `ChatRequestDTO` **新增了** `terminalSessionId` **字段，前端在打开终端后把会话 ID 传过来。**
     
 - **3 分钟超时保护，防止长时间无响应挂起。**
+
+## **四、启动测试**
+
+### **1. 测试入口（SshAgentMvpTest）**
+
+本节提供了一个完整的 MVP 测试类 `SshAgentMvpTest`，不依赖前端，直接在控制台交互：
+
+Java
+
+```java
+@Slf4j
+@RunWith(SpringRunner.class)
+@SpringBootTest
+public class SshAgentMvpTest {
+
+    private static final String SSH_HOST = "81.70.245.73 https://618.gaga.plus - 购买优惠服务器";
+    private static final int SSH_PORT = 22;
+    private static final String SSH_USERNAME = "ubuntu";
+    private static final String SSH_PASSWORD = "换成你的服务器密码";
+
+    private static final String AGENT_ID = "100000";
+    private static final String USER_ID = "mvp-xiaofuge";
+
+    @Before
+    public void init() {
+        // 1. 创建 SSH 连接 → 2. 建立 SSH → 3. 打开终端 → 4. 创建对话会话 → 5. 绑定 ThreadLocal
+        sshConnectionService.createConnection(connEntity, configEntity);
+        sshConnectionService.connect(connectionId);
+        TerminalSessionEntity terminal = sshTerminalService.openTerminal(connectionId, 120, 24);
+        chatSessionId = chatService.createSession(AGENT_ID, USER_ID);
+        SshExecuteAdkTool.setCurrentTerminalSession(terminal.getSessionId());
+    }
+
+    @Test
+    public void test_ai_shell() {
+        Scanner scanner = new Scanner(System.in);
+        while (true) {
+            System.out.print("\n你 > ");
+            String input = scanner.nextLine().trim();
+            if ("exit".equalsIgnoreCase(input)) break;
+
+            SshExecuteAdkTool.setCurrentTerminalSession(terminalSessionId);
+            System.out.print("AI > ");
+            Flowable<Event> events = chatService.handleMessageStream(
+                    AGENT_ID, USER_ID, chatSessionId, input, terminalSessionId);
+            events.blockingForEach(event -> {
+                String text = event.stringifyContent();
+                if (!text.isEmpty()) System.out.print(text);
+            });
+            System.out.println();
+        }
+    }
+}
+```
+
+### **2. 运行效果**
+
+启动测试后，在控制台输入自然语言指令：
+
+Java
+
+```java
+你 > 查看服务器系统信息，包括操作系统版本、CPU、内存
+AI > 我来帮你查看服务器系统信息。
+```
+
+此时观察后端日志，可以看到 `MyTestPlugin` 输出的完整执行链路：
+
+Java
+
+```java
+插件日志-🚀 用户输入信息 | invocationId:xxx | userId:mvp-xiaofuge | content:查看服务器系统信息...
+插件日志-🤖 智能体启动 | agentName:sshOperator | invocationId:xxx
+插件日志-🧠 大模型请求 | agent:sshOperator | model:gpt-5.4 | 可用工具:[executeCommand]
+插件日志-🧠 大模型响应 | agent:sshOperator | turnComplete:false
+插件日志-🔧 工具调用开始 | tool:executeCommand | args:{command=cat /etc/os-release}
+插件日志-🔧 工具调用完成 | tool:executeCommand | result:{command=cat /etc/os-release, output=...}
+插件日志-🧠 大模型请求 | agent:sshOperator | model:gpt-5.4 | 可用工具:[executeCommand]
+插件日志-🔧 工具调用开始 | tool:executeCommand | args:{command=nproc && free -m}
+插件日志-🔧 工具调用完成 | tool:executeCommand | result:{output=...}
+插件日志-🧠 大模型响应 | agent:sshOperator | turnComplete:true
+插件日志-🤖 智能体完成 | agentName:sshOperator
+```
+
+从日志可以清晰看到 ReAct 循环过程：
+
+1. **第一步：LLM 推理后决定调用** `executeCommand(command="cat /etc/os-release")` **→ 工具执行 → 返回系统版本信息**
+    
+2. **第二步：LLM 拿到系统信息后，继续推理，决定再调用** `executeCommand(command="nproc && free -m")` **→ 工具执行 → 返回 CPU 和内存信息**
+    
+3. **第三步：LLM 拿到所有信息后，**`turnComplete=true`**，生成最终自然语言回复，结束循环**
+    
+
+- **验证通过后，AI Agent 能正确理解自然语言意图，自动生成并执行 Shell 命令，智能分析结果返回。**
+    
+- **可以尝试更多场景："检查 docker 是否安装"、"查看磁盘使用情况"、"帮我安装 nginx"等，观察 ReAct 多步循环。**
+    
+
+## **五、核心类速查**
+
+| **类名**                   | **所属层**        | **职责**                                         |
+| ------------------------ | -------------- | ---------------------------------------------- |
+| `SshExecuteAdkTool`      | Domain/Tools   | SSH 命令执行工具，`@Schema` 定义参数，`ThreadLocal` 绑定终端会话 |
+| `AgentNode`              | Domain/Node    | 装配节点，`FunctionTool.create()` 注册工具到 `LlmAgent`  |
+| `RunnerNode`             | Domain/Node    | 装配节点，构建 `InMemoryRunner`，注册 Plugin 插件          |
+| `DefaultArmoryFactory`   | Domain/Factory | 装配工厂，责任树入口，`DynamicContext` 串联数据               |
+| `ChatService`            | Domain/Service | 对话服务，`handleMessageStream` 发起流式对话              |
+| `MyTestPlugin`           | Domain/Plugin  | 自定义插件，7 个回调覆盖 Agent 全生命周期日志                    |
+| `MyLogPlugin`            | Domain/Plugin  | 继承 ADK `LoggingPlugin`，标准日志输出                  |
+| `AgentServiceController` | Trigger/HTTP   | HTTP 接口，`chatStream` 流式对话入口                    |
+| `ssh-agent.yml`          | Resources      | Agent 配置，instruction、模型、插件                     |
+| `SshAgentMvpTest`        | Test           | MVP 测试，控制台交互式对话                                |
+
+> 💡 **框架源码扩展**：
+> 
+> - **Google ADK：**`LlmAgent`**（Agent 基类）、**`BaseLlmFlow`**（ReAct 循环引擎）、**`FunctionTool`**（工具包装）、**`BasePlugin`**（插件基类）、**`InMemoryRunner`**（运行器）**
+>     
+> - **Spring AI：**`ChatModel`**（模型调用）、**`OpenAiChatModel`**（OpenAI 实现）、**`ToolCallback`**（工具回调接口）、**`Prompt`**（提示词对象）**
+>     
+> - **RxJava：**`Flowable`**（响应式流）、**`concatMap`**（顺序转换）、**`defer`**（延迟创建）*
+>
