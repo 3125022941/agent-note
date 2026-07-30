@@ -175,3 +175,23 @@ public class AIAgentReActServiceCase implements IAIAgentReActServiceCase {
     
 
 这才叫真正的职责分离。
+### **4. 动态上下文设计（DefaultReActFactory.DynamicContext）**
+
+ReAct 最大的特点就是“不是一次请求就结束”，而是会经历多轮：
+
+- **用户发起问题**
+    
+- **模型思考**
+    
+- **调用工具**
+    
+- **获取结果**
+    
+- **再思考**
+    
+- **再决定要不要继续**
+    
+
+所以你必须有一个地方，把整条链路中的动态状态都存起来。这个角色就是 `DefaultReActFactory.DynamicContext`。
+
+它可以看作是整个 ReAct 执行过程的“运行时大脑”。
