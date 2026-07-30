@@ -363,3 +363,57 @@ const openTerminalSession = useCallback(async (connectionId: string) => {
 2. **输入缓冲：用户快速打字时，**`onData` **事件每个字符触发一次。如果每次都发 HTTP 请求，敲** `ls -la` **就要发 6 次请求。10ms 缓冲把相邻字符合并成一次请求，大幅减少网络开销。**
     
 3. **DOM 容器堆叠：多个连接的终端容器用** `position:absolute` **堆叠在同一个 wrapper 里，通过** `visibility` **切换显示。这样切换连接时不会卸载 DOM，xterm 的 canvas 不需要重建，日志也完整保留。**
+
+**2) 输出轮询**
+
+Java
+
+```java
+const startPolling = useCallback((state: ConnectionTerminalState) => {
+  const sessionId = state.session!.sessionId
+  let errorCount = 0
+
+  state.pollTimer = setInterval(async () => {
+    try {
+      const res = await readOutput(sessionId)
+
+      if (res.code === '0000') {
+        errorCount = 0
+        if (res.data?.output) {
+          const output = res.data.output
+          // 检测后端断连标记
+          if (output.includes('[连接已断开]')) {
+            markDisconnected(state, '连接已断开')
+            return
+          }
+          state.terminal.write(output)
+        }
+        return
+      }
+
+      // 会话不存在 → 立即断开
+      if (res.code === 'ILLEGAL_PARAMETER' && res.info?.includes('不存在')) {
+        markDisconnected(state, '会话已失效')
+        return
+      }
+
+      // 其他错误 → 累计计数
+      errorCount++
+      if (errorCount >= 3) {
+        markDisconnected(state, '连接异常')
+      }
+    } catch {
+      errorCount++
+      if (errorCount >= 3) {
+        markDisconnected(state, '网络异常')
+      }
+    }
+  }, 50)  // 50ms 轮询间隔
+}, [])
+```
+
+- **50ms 轮询间隔——人眼感知延迟的阈值大约是 100ms，50ms 的间隔让终端操作感觉"跟手"。**
+    
+- **三次错误阈值——不是一次失败就判定断连，网络抖动时容忍偶尔的超时，但连续三次失败就说明真断了。**
+    
+- **后端断连标记——当 JSch Shell 通道关闭时，后端的** `read()` **方法会返回** `[连接已断开]` **标记，前端检测到后立即断开，不需要等三次轮询失败。**
