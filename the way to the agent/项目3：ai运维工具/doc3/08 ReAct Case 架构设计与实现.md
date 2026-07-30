@@ -354,3 +354,148 @@ protected void sendDoneEvent(ResponseBodyEmitter emitter, ReActResultDTO re
     
 
 这就是典型的“把协议层收敛到基类”。
+#### **5.3 路由与辅助解析**
+
+基类里还封装了：
+
+- `getBean()`：通过 BeanName 获取下一节点
+    
+- `parseActionString()`：兼容 JSON / Markdown JSON / DSL / answer 标签等多种 action 格式
+    
+- `shouldTerminate()`：统一判断是否应该终止
+    
+
+这说明本节的设计不是“只是节点拆分”，而是已经开始考虑未来扩展：
+
+- **模型输出格式可能变化**
+    
+- **终止信号可能不止一种**
+    
+- **节点链可能继续扩展**
+    
+
+所以要把这些变化点留在公共支撑层做统一处理
+### **6. 五节点拆解：把 ReAct 执行过程拆成五个节点**
+
+这一部分是本节最核心的设计。别看只是把一坨逻辑拆成 5 个类，但背后真正的价值是：**让每个节点只做一件事**。这样以后你想替换某个节点的实现、补一个新节点、或者在某一段逻辑前后插入安全校验，都不会影响整条链路的可维护性。
+
+从课程视角来看，你要重点抓住一句话：
+
+> ReAct 不是一个“大方法”，而是一条“节点链”。
+
+每个节点只负责一段流程，不相互越界。
+
+---
+
+#### **6.1 RootNode：初始化上下文**
+
+`RootNode` 的职责很纯粹：
+
+1. **从** `ChatRequestDTO` 提取参数
+    
+2. **绑定终端会话 ID**
+    
+3. **初始化** `DynamicContext`
+    
+4. **构造初始** `ReActResultDTO`
+    
+5. **把用户消息追加到 history**
+    
+6. **路由到** `AiCallNode`
+    
+
+代码里默认值也在这里统一定义：
+
+Java
+
+```java
+private static final int DEFAULT_MAX_STEPS = 50;
+private static final int_MAX_TOOL_CALLS_PER_ROUND = 10;
+```
+
+也就是说，RootNode 相当于 ReAct 执行链的“上下文启动器”。
+
+它不做推理、不做工具执行，只负责把整个运行环境准备好。
+#### **6.2 AiCallNode：调用模型并解析事件流**
+
+`AiCallNode` 是 ReAct 循环最核心的节点。
+
+它负责：
+
+1. **根据** `agentId` 从 `DefaultArmoryFactory` 取到 `AiAgentRegisterVO`
+    
+2. **从中拿到** `Runner`
+    
+3. **绑定** `terminalSessionId` 到 `SshExecuteAdkTool`
+    
+4. **构造 ADK 的** `Content`
+    
+5. **调用** `runner.runAsync()` 获取事件流
+    
+6. **处理文本内容并发送** `text` 事件
+    
+7. **从** `event.actions().stateDelta()` 中提取工具执行结果
+    
+8. **生成** `tool_call` / `tool_result` 事件
+    
+9. **更新步数和工具调用统计**
+    
+10. **根据状态决定下一跳**
+    
+
+最关键的地方在这句：
+
+Java
+
+```java
+Map<String, Object> stateDelta = actions.stateDelta();
+```
+
+为什么？因为这里正是上一节 MVP 已经验证过的设计继续被沉淀下来：
+
+- **ADK / SpringAI 内部会自动执行工具**
+    
+- **你未必能Delta()` 会暴露工具执行后的状态变更
+    
+
+所以 `AiCallNode` 并不是“单纯调模型”，而是“调模型 + 解析推理过程 + 提取工具回执 + 推送 SSE”的综合节点。
+
+它是整个节点链中信息量最大、职责最重的节点。
+#### **6.3 ToolCallNode：处理工具执行结果**
+
+很多人第一次看 ReAct，会以为“工具调用”一定是模型先输出 tool_call，再由后端手工去执行工具。实际上这节代码里已经支持了两种模式：
+
+- **ADK 自动执行模式（当前主力）**
+    
+- **手动执行模式（鲁棒设计）**
+    
+
+对应代码里是这样分支的：
+
+Java
+
+```java
+boolean adkAutoExecuted = toolResults != null && !toolResults.isEmpty();
+if (adkAutoExecuted) {
+    handleAdkToolResults(...);
+} else {
+    handleManualToolExecution(...);
+}
+```
+
+当前主力模式下，ADK 已经把工具跑完了，`ToolCallNode` 的职责主要变成：
+
+- **接收** `AiCallNode` **放到上下文里的工具调用与结果
+    
+- **做日志记录**
+    
+- **清理当前轮次工具调用标记**
+    
+- **决定是否回到** `AiCallNode` 继续对话
+    
+
+而在手.executeCommand()` 的能力。
+
+这是一种非常典型的工程设计：
+
+> 先支持当前真实跑通的主链路，同时把未来可能替换的执行路径留出扩展位。
