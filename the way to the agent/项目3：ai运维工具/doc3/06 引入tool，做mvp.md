@@ -52,3 +52,18 @@ run(step=0)
 ```
 
 👩🏻‍🏫敲黑板：`concatWith` 的作用是——先把当前步的事件**全部输出给用户**（流式），输出完了再判断要不要继续下一步。用户看到的是流畅的"思考→执行→回答"过程，不会卡顿。`Flowable.defer` 保证延迟递归，不会立即执行导致爆栈。
+
+**③** `BaseLlmFlow.runOneStep` — 单步三段式
+
+每一步内部分三个阶段：
+
+|**阶段**|**方法**|**职责**|
+|---|---|---|
+|预处理|`preprocess()`|注入 system prompt（instruction）+ 工具声明（FunctionDeclaration）|
+|调用模型|`callLlm()`|构建 LlmRequest，调用 Spring AI ChatModel → HTTP 请求大模型 API|
+|后处理|`postprocess()`|检查响应中是否有 function call，有则执行工具，无则返回最终文本|
+### **3. LLM 工具识别与调用流程**
+
+AI 并不是"自己发现"有工具可用——而是**框架在每次调 LLM 时，把工具的 JSON Schema 定义放在** `tools` **字段里一起发给大模型**。整条链路如下：
+
+![walissh-2-1-03.png](https://article-images.zsxq.com/FoJLAaG8vwV4cmtUcMmCXP9nBnHL)
