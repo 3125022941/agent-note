@@ -313,3 +313,187 @@ public class AgentNode extends AbstractArmorySupport {
 - `builder.tools(adkTools)` **— 把工具列表注册到** `LlmAgent`**。后续每次调 LLM 时，这些工具的声明会作为** `tools` **字段发送给大模型。**
     
 - **这里也可以提炼到配置文件——目前先硬编码，后续可以通过** `ssh-agent.yml` **配置动态注册多个工具。**
+### **4. 装配链路全貌（DefaultArmoryFactory）**
+
+`AgentNode` 只是装配链路中的一环。整个 Agent 的装配过程是一个**责任树**（`StrategyHandler` 链），由 `DefaultArmoryFactory` 发起：
+
+Java
+
+```java
+DefaultArmoryFactory.armoryStrategyHandler()
+  → RootNode          // 根节点，路由入口
+    → AiApiNode       // 构建 OpenAiApi（baseUrl、apiKey）
+      → ChatModelNode  // 构建 ChatModel（模型名、MCP工具、Skills）
+        → AgentNode    // ★ 构建 LlmAgent + 注册 FunctionTool
+          → AgentWorkflowNode  // 工作流编排（Loop/Parallel/Sequential）
+            → RunnerNode  // 构建 InMemoryRunner + 注册 Plugin
+```
+
+每个节点干一件事，通过 `DynamicContext` 上下文对象串联数据：
+
+|**节点**|**输入**|**输出到 DynamicContext**|
+|---|---|---|
+|`AiApiNode`|yml 中的 api 配置|`OpenAiApi`|
+|`ChatModelNode`|OpenAiApi + 模型配置|`ChatModel`|
+|`AgentNode`|ChatModel + agent 配置|`LlmAgent`（含工具）|
+|`RunnerNode`|LlmAgent + plugin 配置|`InMemoryRunner`（含插件）|
+
+最终 `RunnerNode` 把 `InMemoryRunner` 包装到 `AiAgentRegisterVO`，注册到 Spring 容器。后续 `ChatService` 通过 `agentId` 从容器中取出 `runner`，执行对话。
+### **5. 运行器节点（RunnerNode）— 插件注册**
+
+Java
+
+```java
+@Slf4j
+@Service
+public class RunnerNode extends AbstractArmorySupport {
+
+    private InMemoryRunner getRunner(DynamicContext dynamicContext, 
+            AiAgentConfigTableVO config, String appName) {
+        
+        AiAgentConfigTableVO.Module.Runner runnerConfig = config.getModule().getRunner();
+        String agentName = runnerConfig.getAgentName();
+        BaseAgent baseAgent = dynamicContext.getAgentGroup().get(agentName);
+
+        // ★ 从 Spring 容器获取插件 Bean
+        List<BasePlugin> plugins;
+        List<String> pluginNameList = runnerConfig.getPluginNameList();
+        if (null != pluginNameList && !pluginNameList.isEmpty()) {
+            plugins = new ArrayList<>();
+            for (String pluginName : pluginNameList) {
+                BasePlugin plugin = getBean(pluginName);
+                plugins.add(plugin);
+            }
+        } else {
+            plugins = ImmutableList.of();
+        }
+
+        return new InMemoryRunner(baseAgent, appName, plugins);
+    }
+}
+```
+
+- **插件通过** `ssh-agent.yml` *_中的**_ `_plugin-name-list_` _**配置，*_`RunnerNode` **根据 Bean 名称从 Spring 容器获取。**
+    
+- **本节配置了** `myTestPlugin`**，后续可以加** `myLogPlugin`**（ADK 内置日志插件）等。**
+    
+- `InMemoryRunner` **是 Google ADK 的运行器，负责管理会话、调度 Agent 执行、触发插件回调。**
+### **6. 插件日志（MyTestPlugin）**
+
+`MyTestPlugin` 继承 Google ADK 的 `BasePlugin`，覆盖了 Agent 执行全生命周期的 7 个回调方法，在每个关键节点输出日志，让整个 Agent 执行过程"可见"。
+
+Java
+
+```java
+@Slf4j
+@Service("myTestPlugin")
+public class MyTestPlugin extends BasePlugin {
+
+    public MyTestPlugin() {
+        super("MyTestPlugin");
+    }
+
+    // ① 用户消息进入
+    @Override
+    public Maybe<Content> onUserMessageCallback(InvocationContext ctx, Content userMessage) {
+        return Maybe.fromAction(() -> {
+            log.info("插件日志-🚀 用户输入信息 | invocationId:{} | userId:{} | content:{}",
+                    ctx.invocationId(), ctx.userId(), userMessage.text());
+        });
+    }
+
+    // ② Agent 启动前
+    @Override
+    public Maybe<Content> beforeAgentCallback(BaseAgent agent, CallbackContext ctx) {
+        return Maybe.fromAction(() -> {
+            log.info("插件日志-🤖 智能体启动 | agentName:{} | invocationId:{}",
+                    agent.name(), ctx.invocationId());
+        });
+    }
+
+    // ③ 调用 LLM 前 — 可以看到注入了哪些工具
+    @Override
+    public Maybe<LlmResponse> beforeModelCallback(CallbackContext ctx, LlmRequest.Builder req) {
+        return Maybe.fromAction(() -> {
+            LlmRequest request = req.build();
+            String toolNames = request.tools().isEmpty()
+                    ? "无"
+                    : String.join(", ", request.tools().keySet());
+            log.info("插件日志-🧠 大模型请求 | agent:{} | model:{} | 可用工具:[{}]",
+                    ctx.agentName(), request.model().orElse("default"), toolNames);
+        });
+    }
+
+    // ④ 调用 LLM 后 — 可以看到响应内容和 Token 消耗
+    @Override
+    public Maybe<LlmResponse> afterModelCallback(CallbackContext ctx, LlmResponse resp) {
+        return Maybe.fromAction(() -> {
+            log.info("插件日志-🧠 大模型响应 | agent:{} | turnComplete:{}",
+                    ctx.agentName(), resp.turnComplete().orElse(false));
+            resp.usageMetadata().ifPresent(usage -> {
+                log.info("插件日志-🧠 Token 消耗 | input:{} | output:{}",
+                        usage.promptTokenCount(), usage.candidatesTokenCount());
+            });
+        });
+    }
+
+    // ⑤ 工具调用前 — 可以看到 LLM 决定调用什么工具、传什么参数
+    @Override
+    public Maybe<Map<String, Object>> beforeToolCallback(BaseTool tool, 
+            Map<String, Object> args, ToolContext ctx) {
+        return Maybe.fromAction(() -> {
+            log.info("插件日志-🔧 工具调用开始 | tool:{} | agent:{} | args:{}",
+                    tool.name(), ctx.agentName(), formatArgs(args));
+        });
+    }
+
+    // ⑥ 工具调用后 — 可以看到工具返回的结果
+    @Override
+    public Maybe<Map<String, Object>> afterToolCallback(BaseTool tool, 
+            Map<String, Object> args, ToolContext ctx, Map<String, Object> result) {
+        return Maybe.fromAction(() -> {
+            log.info("插件日志-🔧 工具调用完成 | tool:{} | result:{}",
+                    tool.name(), formatArgs(result));
+        });
+    }
+
+    // ⑦ Agent 完成后
+    @Override
+    public Maybe<Content> afterAgentCallback(BaseAgent agent, CallbackContext ctx) {
+        return Maybe.fromAction(() -> {
+            log.info("插件日志-🤖 智能体完成 | agentName:{} | invocationId:{}",
+                    agent.name(), ctx.invocationId());
+        });
+    }
+}
+```
+
+7 个回调方法覆盖了 Agent 执行的**完整生命周期**：
+
+Java
+
+```java
+用户输入 → onUserMessageCallback     ① 用户消息进入
+         → beforeAgentCallback        ② Agent 启动
+         → beforeModelCallback        ③ LLM 请求（含工具列表）
+         → [LLM 推理]                 
+         → afterModelCallback         ④ LLM 响应（含 Token 消耗）
+         → beforeToolCallback         ⑤ 工具调用开始（含参数）
+         → [工具执行]                 
+         → afterToolCallback          ⑥ 工具调用完成（含结果）
+         → [可能多轮循环 ③→⑥]         
+         → afterAgentCallback         ⑦ Agent 完成
+```
+
+另外还有一个 `MyLogPlugin`，直接继承 ADK 内置的 `LoggingPlugin`，提供标准日志输出：
+
+Java
+
+```java
+@Slf4j
+@Service("myLogPlugin")
+public class MyLogPlugin extends LoggingPlugin {
+}
+```
+
+两个插件可以同时使用——`MyTestPlugin` 提供结构化日志（方便定位问题），`MyLogPlugin` 提供 ADK 标准日志（方便对照源码）。如果你想扩展点啥，可以在 `MyLogPlugin` 扩展下，监听你想监听的数据。
