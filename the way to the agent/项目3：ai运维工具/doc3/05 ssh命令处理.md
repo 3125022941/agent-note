@@ -208,3 +208,46 @@ public String read(String sessionId) {
 - **前端每次轮询调用** `read`**，直接取走缓冲区当前所有内容并清空。这是"消费一次"的模式——取走就没了，不会重复发送。**
     
 - **如果缓冲区为空，返回空字符串，前端不做任何渲染。这样 50ms 一次的轮询在没有输出时几乎零开销。**
+
+#### **2.4 终端会话实体**
+
+Java
+
+```java
+@Data
+@Builder
+@AllArgsConstructor
+@NoArgsConstructor
+public class TerminalSessionEntity {
+    /** 会话ID */
+    private String sessionId;
+    /** SSH连接ID */
+    private String connectionId;
+    /** 终端列数 */
+    private int cols;
+    /** 终端行数 */
+    private int rows;
+    /** 通道ID (JSch Channel ID) */
+    private String channelId;
+    /** 创建时间 */
+    private LocalDateTime createdAt;
+    /** 最后活跃时间 */
+    private LocalDateTime lastActiveAt;
+    /** 会话状态: 0-未激活, 1-活跃, 2-已关闭 */
+    private int status;
+
+    /** 校验会话是否有效 */
+    public boolean isActive() {
+        return status == 1 && sessionId != null && !sessionId.isBlank();
+    }
+
+    /** 更新最后活跃时间 */
+    public void touch() {
+        this.lastActiveAt = LocalDateTime.now();
+    }
+}
+```
+
+- `touch()` **方法在每次 write/read 时调用，更新最后活跃时间。后续可以做会话超时清理——比如 30 分钟没有操作的会话自动关闭。**
+    
+- `isActive()` **校验会话有效性，read/write 之前先校验，避免操作已关闭的会话。**
