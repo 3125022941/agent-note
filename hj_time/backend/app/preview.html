@@ -116,15 +116,43 @@
   .heatmap-weekday { text-align: center; font-size: 11px; font-weight: 600; color: var(--text-secondary); }
   .heatmap-cells { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
   .heatmap-cell {
-    aspect-ratio: 1; border-radius: 8px;
-    display: flex; flex-direction: column; align-items: center; justify-content: center;
-    font-size: 12px; font-weight: 700; cursor: pointer; transition: transform .15s;
+    aspect-ratio: 1; border-radius: 10px;
+    display: flex; flex-direction: column;
+    padding: 4px 5px 5px;
+    font-size: 12px; font-weight: 700; cursor: pointer;
+    transition: transform .15s, box-shadow .2s;
+    position: relative; min-height: 52px;
   }
-  .heatmap-cell:active { transform: scale(0.95); }
+  .heatmap-cell:active { transform: scale(0.96); }
   .heatmap-cell.empty { background: transparent; cursor: default; pointer-events: none; }
-  .heatmap-cell.today { border: 1.5px solid var(--primary-light); }
-  .heatmap-cell.selected { border: 2px solid var(--primary); }
-  .heatmap-cell .ratio { font-size: 9px; font-weight: 500; opacity: .7; }
+  .heatmap-cell.today { box-shadow: inset 0 0 0 1.5px var(--primary-light); }
+  .heatmap-cell.selected { box-shadow: inset 0 0 0 2px var(--primary); }
+  .heatmap-cell .cell-row { display: flex; justify-content: space-between; align-items: center; }
+  .heatmap-cell .cell-date { font-size: 12px; line-height: 1; }
+  .heatmap-cell .cell-badge {
+    font-size: 11px; line-height: 1; color: #D97706;
+    filter: drop-shadow(0 0 2px rgba(217, 119, 6, .35));
+  }
+  .heatmap-cell .cell-ratio { font-size: 9px; font-weight: 600; opacity: .7; text-align: center; margin-top: 1px; }
+  .heatmap-cell .cell-bar {
+    height: 2px; background: rgba(0, 0, 0, .08);
+    border-radius: 999px; margin-top: auto; overflow: hidden;
+  }
+  .heatmap-cell .cell-bar-fill {
+    height: 100%; background: var(--primary);
+    border-radius: 999px; transition: width .3s ease;
+  }
+  .heatmap-cell.all-done {
+    background: linear-gradient(135deg, #FEF3C7 0%, #FDE68A 100%) !important;
+  }
+  .heatmap-cell.all-done .cell-ratio { color: #92400E; opacity: .85; }
+  .heatmap-cell.all-done .cell-bar { background: rgba(146, 64, 14, .15); }
+  .heatmap-cell.all-done .cell-bar-fill { background: #D97706; }
+  .heatmap-cell.all-done.today { box-shadow: inset 0 0 0 1.5px #D97706; }
+  .heatmap-cell.all-done.selected { box-shadow: inset 0 0 0 2px #B45309; }
+  @media (prefers-reduced-motion: reduce) {
+    .heatmap-cell, .heatmap-cell .cell-bar-fill { transition: none; }
+  }
   /* Week view */
   .week-day-section { margin-bottom: 16px; }
   .week-day-title { font-size: 14px; font-weight: 700; margin-bottom: 8px; display: flex; align-items: center; gap: 8px; }
