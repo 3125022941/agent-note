@@ -7,7 +7,8 @@ from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlmodel import Session
 
 from app.db import get_session
-from app.repositories import item_repo
+from app.models import ItemStatus
+from app.repositories import farm_repo, item_repo
 from app.schemas.api import ItemCreate, ItemOut, ItemUpdate
 
 router = APIRouter(prefix="/items", tags=["items"])
@@ -41,6 +42,22 @@ def update_item(
     if item is None:
         raise HTTPException(status_code=404, detail="Item not found")
     return ItemOut.model_validate(item)
+
+
+@router.post("/{item_id}/complete", response_model=ItemOut)
+def complete_item(item_id: str, session: Session = Depends(get_session)) -> ItemOut:
+    """标记完成 + 农场奖励。前端点击完成按钮应调此端点，而非 PATCH。"""
+    item = item_repo.get_item(session, item_id)
+    if item is None:
+        raise HTTPException(status_code=404, detail="Item not found")
+    if item.is_read_only:
+        raise HTTPException(status_code=400, detail="Read-only item cannot be completed")
+    if item.status == ItemStatus.completed.value:
+        return ItemOut.model_validate(item)
+    item_repo.update_item(session, item_id, ItemUpdate(status=ItemStatus.completed))
+    farm_repo.reward_for_completion(session)
+    refreshed = item_repo.get_item(session, item_id)
+    return ItemOut.model_validate(refreshed) if refreshed else ItemOut.model_validate(item)
 
 
 @router.delete("/{item_id}", status_code=204)
