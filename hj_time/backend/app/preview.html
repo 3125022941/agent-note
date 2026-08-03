@@ -619,6 +619,7 @@ document.querySelectorAll('.view-chip').forEach(c => {
 async function api(path, opts = {}) {
   const res = await fetch(API + path, {
     headers: { 'Content-Type': 'application/json' },
+    cache: 'no-store',
     ...opts,
   });
   if (!res.ok) throw new Error(`${res.status} ${res.statusText}`);

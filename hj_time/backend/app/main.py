@@ -60,7 +60,10 @@ def create_app() -> FastAPI:
     def preview() -> HTMLResponse:
         """联通预览页：模拟 Flutter UI，调用 REST + SSE。"""
         html_path = Path(__file__).parent / "preview.html"
-        return HTMLResponse(html_path.read_text(encoding="utf-8"))
+        return HTMLResponse(
+            html_path.read_text(encoding="utf-8"),
+            headers={"Cache-Control": "no-cache, no-store, must-revalidate"},
+        )
 
     @app.get("/export", tags=["meta"])
     def export_snapshot(session: Session = Depends(get_session)) -> dict:
