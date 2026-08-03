@@ -45,6 +45,70 @@
   "processingScope": "current-note",
   "historyData": [
     {
+      "fileName": "07 安卓API版本策略.md",
+      "filePath": "the way to the agent/项目7：手机龙虾/07 安卓API版本策略.md",
+      "codeBlock": {
+        "content": "class LegacyStrategy(service: GatewayAccessibilityService) : BaseGatewayStrategy(service) {\n    override fun performScreenshot(command: Command, onResult: (GatewayResponse) -> Unit) {\n        // 使用 MediaProjection 进行截图\n        ScreenCaptureManager.capture(service) { bitmap ->\n            if (bitmap != null) {\n                try {\n                    val outputStream = ByteArrayOutputStream()\n                    bitmap.compress(\n                        Bitmap.CompressFormat.JPEG,\n                        40,\n                        outputStream\n                    )\n                    val byteArray = outputStream.toByteArray()\n                    val base64String = Base64.encodeToString(byteArray, Base64.NO_WRAP)\n\n                    val screenWidth = service.resources.displayMetrics.widthPixels\n                    val screenHeight = service.resources.displayMetrics.heightPixels\n                    val screenOrientation = service.resources.configuration.orientation\n                    val imageInfo = ImageInfo(\n                        base64String,\n                        screenWidth,\n                        screenHeight,\n                        screenOrientation,\n                    )\n\n                    onResult(\n                        GatewayResponse(\n                            command.id,\n                            \"success\",\n                            \"Screenshot taken via MediaProjection\",\n                            imageInfo\n                        )\n                    )\n                    bitmap.recycle()\n                } catch (e: Exception) {\n                    Log.e(\"LegacyStrategy\", \"Screenshot processing error\", e)\n                    onResult(\n                        GatewayResponse(\n                            command.id,\n                            \"error\",\n                            \"Screenshot processing failed: ${e.message}\",\n                            null\n                        )\n                    )\n                }\n            } else {\n                onResult(\n                    GatewayResponse(\n                        command.id,\n                        \"error\",\n                        \"Failed to capture screenshot (Permission denied or error)\",\n                        null\n                    )\n                )\n            }\n        }\n    }\n}",
+        "startLine": 59,
+        "endLine": 118,
+        "hasLanguage": false
+      },
+      "detectedLanguage": "ini",
+      "confidence": 100,
+      "method": "vscode-ml",
+      "applied": true,
+      "id": "1785736137848-sa2k8bcq8",
+      "timestamp": 1785736137848
+    },
+    {
+      "fileName": "07 安卓API版本策略.md",
+      "filePath": "the way to the agent/项目7：手机龙虾/07 安卓API版本策略.md",
+      "codeBlock": {
+        "content": "class AndroidRStrategy(service: GatewayAccessibilityService) : BaseGatewayStrategy(service) {\n    override fun performScreenshot(command: Command, onResult: (GatewayResponse) -> Unit) {\n        performScreenshotInternal(command, onResult, 3)\n    }\n\n    private fun performScreenshotInternal(command: Command, onResult: (GatewayResponse) -> Unit, retryCount: Int) {\n        val executor = service.mainExecutor\n        service.takeScreenshot(\n            Display.DEFAULT_DISPLAY,\n            executor,\n            object : AccessibilityService.TakeScreenshotCallback {\n                override fun onSuccess(screenshotResult: AccessibilityService.ScreenshotResult) {\n                    try {\n                        val hardwareBuffer = screenshotResult.hardwareBuffer\n                        val colorSpace = screenshotResult.colorSpace\n                        val bitmap = Bitmap.wrapHardwareBuffer(hardwareBuffer, colorSpace)\n\n                        if (bitmap != null) {\n                            val softwareBitmap = bitmap.copy(Bitmap.Config.ARGB_8888, false)\n                            val outputStream = ByteArrayOutputStream()\n                            softwareBitmap.compress(\n                                Bitmap.CompressFormat.JPEG,\n                                40,\n                                outputStream\n                            )\n                            val byteArray = outputStream.toByteArray()\n                            val base64String = Base64.encodeToString(byteArray, Base64.NO_WRAP)\n\n                            val screenWidth = service.resources.displayMetrics.widthPixels\n                            val screenHeight = service.resources.displayMetrics.heightPixels\n                            val screenOrientation = service.resources.configuration.orientation\n                            val imageInfo = ImageInfo(\n                                base64String,\n                                screenWidth,\n                                screenHeight,\n                                screenOrientation,\n                            )\n\n                            onResult(\n                                GatewayResponse(\n                                    command.id,\n                                    \"success\",\n                                    \"Screenshot taken\",\n                                    imageInfo\n                                )\n                            )\n\n                            softwareBitmap.recycle()\n                            bitmap.recycle()\n                        } else {\n                            onResult(\n                                GatewayResponse(\n                                    command.id,\n                                    \"error\",\n                                    \"Bitmap is null\",\n                                    null\n                                )\n                            )\n                        }\n                        hardwareBuffer.close()\n                    } catch (e: Exception) {\n                        Log.e(\"GatewayService\", \"Screenshot processing error\", e)\n                        if (retryCount > 0) {\n                            Log.w(\"GatewayService\", \"Screenshot processing failed, retrying... ($retryCount left)\")\n                            android.os.Handler(android.os.Looper.getMainLooper()).postDelayed({\n                                performScreenshotInternal(command, onResult, retryCount - 1)\n                            }, 500)\n                        } else {\n                            onResult(\n                                GatewayResponse(\n                                    command.id,\n                                    \"error\",\n                                    \"Screenshot processing failed: ${e.message}\",\n                                    null\n                                )\n                            )\n                        }\n                    }\n                }\n\n                override fun onFailure(errorCode: Int) {\n                    Log.e(\"GatewayService\", \"Screenshot capture failed with code: $errorCode\")\n                    if (retryCount > 0) {\n                        Log.w(\"GatewayService\", \"Retrying screenshot... ($retryCount left)\")\n                        android.os.Handler(android.os.Looper.getMainLooper()).postDelayed({\n                            performScreenshotInternal(command, onResult, retryCount - 1)\n                        }, 500)\n                    } else {\n                        onResult(\n                            GatewayResponse(\n                                command.id,\n                                \"error\",\n                                \"Screenshot failed with error code: $errorCode\",\n                                null\n                            )\n                        )\n                    }\n                }\n            }\n        )\n    }\n}",
+        "startLine": 122,
+        "endLine": 225,
+        "hasLanguage": false
+      },
+      "detectedLanguage": "ini",
+      "confidence": 100,
+      "method": "vscode-ml",
+      "applied": true,
+      "id": "1785736137848-c5mfcwdtt",
+      "timestamp": 1785736137848
+    },
+    {
+      "fileName": "07 安卓API版本策略.md",
+      "filePath": "the way to the agent/项目7：手机龙虾/07 安卓API版本策略.md",
+      "codeBlock": {
+        "content": "private lateinit var strategy: GatewayStrategy\n\noverride fun onServiceConnected() {\n    super.onServiceConnected()\n    Log.d(\"GatewayService\", \"Service Connected\")\n    \n    strategy = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {\n        AndroidRStrategy(this)\n    } else {\n        LegacyStrategy(this)\n    }\n    \n    GatewayController.setService(this)\n}\n\nfun executeCommand(command: Command, onResult: (GatewayResponse) -> Unit) {\n    Log.d(\"GatewayService\", \"Executing command: ${command.action}\")\n    try {\n        when (command.action) {\n            \"click\" -> strategy.performClick(command, onResult)\n            \"double_tap\" -> strategy.performDoubleTap(command, onResult)\n            \"long_press\" -> strategy.performLongPress(command, onResult)\n            \"swipe\" -> strategy.performSwipe(command, onResult)\n            \"input\" -> strategy.performInput(command, onResult)\n            \"open\" -> strategy.performOpenApp(command, onResult)\n            \"back\" -> strategy.performGlobalAction(GLOBAL_ACTION_BACK, command, onResult)\n            \"home\" -> strategy.performGlobalAction(GLOBAL_ACTION_HOME, command, onResult)\n            \"recents\" -> strategy.performGlobalAction(GLOBAL_ACTION_RECENTS, command, onResult)\n            \"screenshot\" -> strategy.performScreenshot(command, onResult)\n            \"apps\" -> strategy.performGetInstalledApps(command, onResult)\n            else -> onResult(\n                GatewayResponse(\n                    command.id,\n                    \"error\",\n                    \"Unknown command: ${command.action}\",\n                    null\n                )\n            )\n        }\n    } catch (e: Exception) {\n        Log.e(\"GatewayService\", \"Error executing command\", e)\n        onResult(GatewayResponse(command.id, \"error\", e.message, null))\n    }\n}",
+        "startLine": 232,
+        "endLine": 278,
+        "hasLanguage": false
+      },
+      "detectedLanguage": "ini",
+      "confidence": 100,
+      "method": "vscode-ml",
+      "applied": true,
+      "id": "1785736137848-lus92h4y9",
+      "timestamp": 1785736137848
+    },
+    {
+      "fileName": "07 安卓API版本策略.md",
+      "filePath": "the way to the agent/项目7：手机龙虾/07 安卓API版本策略.md",
+      "codeBlock": {
+        "content": "interface GatewayStrategy {\n    fun performClick(command: Command, onResult: (GatewayResponse) -> Unit)\n    fun performDoubleTap(command: Command, onResult: (GatewayResponse) -> Unit)\n    fun performLongPress(command: Command, onResult: (GatewayResponse) -> Unit)\n    fun performSwipe(command: Command, onResult: (GatewayResponse) -> Unit)\n    fun performInput(command: Command, onResult: (GatewayResponse) -> Unit)\n    fun performOpenApp(command: Command, onResult: (GatewayResponse) -> Unit)\n    fun performGlobalAction(action: Int, command: Command, onResult: (GatewayResponse) -> Unit)\n    fun performGetInstalledApps(command: Command, onResult: (GatewayResponse) -> Unit)\n    fun performScreenshot(command: Command, onResult: (GatewayResponse) -> Unit)\n}",
+        "startLine": 38,
+        "endLine": 50,
+        "hasLanguage": false
+      },
+      "detectedLanguage": "ini",
+      "confidence": 96,
+      "method": "vscode-ml",
+      "applied": true,
+      "id": "1785736137847-rj4zpb6h7",
+      "timestamp": 1785736137847
+    },
+    {
       "fileName": "04 智能体工作流编排.md",
       "filePath": "the way to the agent/项目7：手机龙虾/04 智能体工作流编排.md",
       "codeBlock": {
@@ -1579,70 +1643,6 @@
       "applied": true,
       "id": "1781164059634-2lfuvrnlw",
       "timestamp": 1781164059634
-    },
-    {
-      "fileName": "11 智能旅行助手.md",
-      "filePath": "hello-agent/11 智能旅行助手.md",
-      "codeBlock": {
-        "content": "frontend/\n├── src/\n│   ├── views/              # 页面组件\n│   │   ├── Home.vue        # 首页(表单)\n│   │   └── Result.vue      # 结果页\n│   ├── services/           # API服务\n│   │   └── api.ts\n│   ├── types/              # 类型定义\n│   │   └── index.ts\n│   ├── router/             # 路由配置\n│   │   └── index.ts\n│   ├── App.vue\n│   └── main.ts\n├── package.json\n├── vite.config.ts\n└── tsconfig.json",
-        "startLine": 926,
-        "endLine": 943,
-        "hasLanguage": false
-      },
-      "detectedLanguage": "ini",
-      "confidence": 100,
-      "method": "vscode-ml",
-      "applied": true,
-      "id": "1781110076601-bsjocaak8",
-      "timestamp": 1781110076601
-    },
-    {
-      "fileName": "11 智能旅行助手.md",
-      "filePath": "hello-agent/11 智能旅行助手.md",
-      "codeBlock": {
-        "content": "helloagents-trip-planner/\n├── backend/                    # 后端代码\n│   ├── app/\n│   │   ├── agents/            # 智能体实现\n│   │   ├── api/               # API路由\n│   │   ├── models/            # 数据模型\n│   │   ├── services/          # 服务层\n│   │   └── config.py          # 配置文件\n│   └── requirements.txt       # Python依赖\n│\n└── frontend/                   # 前端代码\n    ├── src/\n    │   ├── views/             # 页面组件\n    │   ├── services/          # API服务\n    │   ├── types/             # 类型定义\n    │   └── router/            # 路由配置\n    └── package.json           # npm依赖",
-        "startLine": 51,
-        "endLine": 69,
-        "hasLanguage": false
-      },
-      "detectedLanguage": "ini",
-      "confidence": 100,
-      "method": "vscode-ml",
-      "applied": true,
-      "id": "1781110076600-jfg4u729f",
-      "timestamp": 1781110076600
-    },
-    {
-      "fileName": "13 赛博小镇.md",
-      "filePath": "hello-agent/13 赛博小镇.md",
-      "codeBlock": {
-        "content": "Player (CharacterBody2D)  ← 根节点,负责物理移动\n├─ AnimatedSprite2D       ← 子节点,显示角色动画\n├─ CollisionShape2D       ← 子节点,定义碰撞形状\n└─ Camera2D               ← 子节点,摄像机跟随玩家",
-        "startLine": 1010,
-        "endLine": 1015,
-        "hasLanguage": false
-      },
-      "detectedLanguage": "ini",
-      "confidence": 98,
-      "method": "vscode-ml",
-      "applied": true,
-      "id": "1780980260130-g7xl8g2hs",
-      "timestamp": 1780980260130
-    },
-    {
-      "fileName": "13 赛博小镇.md",
-      "filePath": "hello-agent/13 赛博小镇.md",
-      "codeBlock": {
-        "content": "============================================================\n🎮 赛博小镇后端服务启动中...\n============================================================\n✅ 所有服务已启动!\n📡 API地址: http://0.0.0.0:8000\n📚 API文档: http://0.0.0.0:8000/docs\n============================================================",
-        "startLine": 119,
-        "endLine": 127,
-        "hasLanguage": false
-      },
-      "detectedLanguage": "ini",
-      "confidence": 99,
-      "method": "vscode-ml",
-      "applied": true,
-      "id": "1780980260129-uffizndbr",
-      "timestamp": 1780980260129
     }
   ],
   "uiState": {
