@@ -37,15 +37,29 @@
   /* Header */
   .header {
     position: relative;
-    background: var(--background);
-    padding: 16px 16px 8px;
+    background:
+      radial-gradient(circle at 15% 20%, rgba(244, 114, 182, 0.12), transparent 50%),
+      radial-gradient(circle at 85% 80%, rgba(236, 72, 153, 0.08), transparent 45%),
+      var(--background);
+    padding: 20px 16px 12px;
+    border-radius: 0 0 24px 24px;
   }
+  .header-top { display: flex; align-items: center; gap: 12px; }
+  .cat-avatar {
+    width: 48px; height: 48px; border-radius: 16px;
+    background: linear-gradient(135deg, #FCE7F3, #FBCFE8);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 28px; flex-shrink: 0;
+    box-shadow: 0 4px 12px rgba(219, 39, 119, 0.15);
+    border: 2px solid white;
+  }
+  .header-text { flex: 1; min-width: 0; }
   .header h1 {
-    font-size: 22px;
-    font-weight: 700;
-    color: var(--text-primary);
+    font-size: 22px; font-weight: 800;
+    color: var(--text-primary); line-height: 1.2;
+    letter-spacing: -0.02em;
   }
-  .header .sub { font-size: 13px; color: var(--text-secondary); margin-top: 2px; }
+  .header .sub { font-size: 12px; color: var(--text-secondary); margin-top: 2px; }
   .api-status {
     display: inline-flex; align-items: center; gap: 6px;
     margin-top: 8px; padding: 4px 10px;
@@ -99,6 +113,31 @@
   }
   .card-check.done { background: var(--completed-bar); border-color: var(--completed-bar); color: white; }
   .empty { text-align: center; padding: 40px 0; color: var(--text-secondary); font-size: 14px; }
+  /* Bento stats summary */
+  .stats-bento {
+    display: grid;
+    grid-template-columns: 1.3fr 1fr 1fr;
+    gap: 8px;
+    margin-bottom: 16px;
+  }
+  .stat-tile {
+    background: white;
+    border-radius: 16px;
+    padding: 14px 10px;
+    text-align: center;
+    box-shadow: var(--card-shadow);
+    transition: transform .15s;
+  }
+  .stat-tile:active { transform: scale(0.97); }
+  .stat-tile .stat-icon { font-size: 18px; line-height: 1; }
+  .stat-tile .stat-num { font-size: 22px; font-weight: 800; color: var(--primary); line-height: 1.2; margin-top: 4px; }
+  .stat-tile .stat-label { font-size: 10px; color: var(--text-secondary); margin-top: 2px; }
+  .stat-tile.hero {
+    background: linear-gradient(135deg, #FCE7F3, #FBCFE8);
+    border: none;
+  }
+  .stat-tile.hero .stat-num { color: #DB2777; }
+  .stat-tile.done-tile .stat-num { color: #059669; }
   /* View mode chips */
   .view-modes { display: flex; gap: 8px; margin-bottom: 12px; }
   .view-chip {
@@ -420,8 +459,13 @@
 <body>
 
 <div class="header">
-  <h1>🌱 小助手计划</h1>
-  <div class="sub">Claudian Planner · 后端联通预览</div>
+  <div class="header-top">
+    <div class="cat-avatar">🐈‍⬛</div>
+    <div class="header-text">
+      <h1>小助手计划</h1>
+      <div class="sub">Claudian Planner · 后端联通预览</div>
+    </div>
+  </div>
   <div class="api-status" id="apiStatus">
     <span class="dot" id="statusDot"></span>
     <span id="statusText">连接中…</span>
@@ -592,6 +636,28 @@ function fmtDate(s) {
   return d.toLocaleDateString('zh-CN', {month:'short', day:'numeric'}) + ' ' + d.toTimeString().slice(0,5);
 }
 
+function renderStatsBento(stats) {
+  const pct = stats.total > 0 ? Math.round(stats.done / stats.total * 100) : 0;
+  return `
+    <div class="stats-bento">
+      <div class="stat-tile hero">
+        <div class="stat-icon">🐾</div>
+        <div class="stat-num">${stats.active}</div>
+        <div class="stat-label">进行中</div>
+      </div>
+      <div class="stat-tile done-tile">
+        <div class="stat-icon">✅</div>
+        <div class="stat-num">${stats.done}</div>
+        <div class="stat-label">已完成</div>
+      </div>
+      <div class="stat-tile">
+        <div class="stat-icon">📊</div>
+        <div class="stat-num">${pct}%</div>
+        <div class="stat-label">完成率</div>
+      </div>
+    </div>`;
+}
+
 function renderTodayView(items) {
   const now = new Date();
   const today = [], todos = [], upcoming = [], done = [];
@@ -606,12 +672,18 @@ function renderTodayView(items) {
       else done.push(it);
     } else { todos.push(it); }
   }
+  const stats = {
+    active: today.length + todos.length + upcoming.length,
+    done: done.length,
+    total: today.length + todos.length + upcoming.length + done.length,
+  };
   const section = (title, color, list) => `
     <div class="section">
       <div class="section-title"><div class="section-bar" style="background:${color}"></div>${title}（${list.length}）</div>
       ${list.map(renderCard).join('') || '<div class="empty">暂无</div>'}
     </div>`;
   document.getElementById('boardContent').innerHTML =
+    renderStatsBento(stats) +
     section('今天', 'var(--today-bar)', today) +
     section('待办', 'var(--todo-bar)', todos) +
     section('即将到来', 'var(--upcoming-bar)', upcoming) +
