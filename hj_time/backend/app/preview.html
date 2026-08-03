@@ -444,9 +444,6 @@
     <div class="view-chip" data-view="month">月</div>
   </div>
   <div id="boardContent"><div class="empty">加载中…</div></div>
-  <div style="margin-top:12px;text-align:center">
-    <button id="importIcsBtn" class="btn-secondary" style="font-size:13px;padding:8px 16px">📅 导入日历(ICS)</button>
-  </div>
 </div>
 
 <!-- Farm Page -->
@@ -488,7 +485,10 @@
       <button class="icon-btn" id="modalCloseBtn" title="关闭">✕</button>
     </div>
     <div class="modal-body">
-      <button class="btn btn-export" id="exportBtn">📦 导出数据</button>
+      <div style="display:flex;gap:8px;margin-bottom:16px">
+        <button class="btn btn-export" id="exportBtn" style="margin-bottom:0">📦 导出数据</button>
+        <button class="btn btn-export" id="importIcsBtn" style="margin-bottom:0;background:linear-gradient(135deg,#A5B4FC,#818CF8)">📅 导入日历</button>
+      </div>
       <div class="config-row">
         <div class="config-label">飞书推送 Webhook</div>
         <div class="config-hint">用于将计划/提醒推送到飞书群</div>
