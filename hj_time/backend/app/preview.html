@@ -229,7 +229,7 @@
     display: flex; justify-content: center; gap: 6px; margin-top: 12px;
   }
   .nutrient { width: 14px; height: 14px; border-radius: 50%; background: #E5E7EB; transition: all .4s; }
-  .nutrient.filled { background: var(--primary); transform: scale(1.1); box-shadow: 0 0 8px rgba(139,92,246,.5); }
+  .nutrient.filled { background: var(--primary); transform: scale(1.1); box-shadow: 0 0 8px rgba(219,39,119,.5); }
   .nutrient.just-filled { animation: nutrientPop .6s ease; }
   @keyframes nutrientPop { 0%{transform:scale(0)} 50%{transform:scale(1.4)} 100%{transform:scale(1.1)} }
   .farm-emoji { font-size: 72px; line-height: 1; transition: transform .4s; }
@@ -805,7 +805,7 @@ async function renderMonthView() {
     const titleExtra = total > 0 ? `${done}/${total}` : '';
     const headLabel = `${ds.slice(5).replace('-', '/')} ${total > 0 ? '· ' + titleExtra : ''}`.trim();
     if (dayItems.length === 0) {
-      detail.innerHTML = `<div class="month-detail-empty"><div class="empty">🍃 这天没有安排</div></div>`;
+      detail.innerHTML = `<div class="month-detail-empty"><div class="empty">🐾 这天没有安排</div></div>`;
       return;
     }
     const allDoneBanner = isAllDone ? `<div class="all-done-banner"><span>🌟</span><span>全部完成，干得漂亮！</span></div>` : '';
@@ -941,7 +941,7 @@ function renderFarm(farm, opts = {}) {
       <div class="section-title"><div class="section-bar" style="background:var(--primary)"></div>农场说明</div>
       <div style="font-size:13px;color:var(--text-secondary);line-height:1.6;padding:0 4px">
         每完成一项计划，小苗就会吸收一点养分。攒满 3 点养分，小苗就会成长到下一阶段。
-        让计划落地，让小苗开花 🌻。
+        让计划落地，让小苗开花，猫咪会在旁边陪你 🐾。
       </div>
     </div>`;
 
