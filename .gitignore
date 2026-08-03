@@ -72,3 +72,6 @@ repos_cache/
 
 # Local git worktrees
 .worktrees/
+
+# Plugin settings may contain API credentials; keep local only
+.obsidian/plugins/codeblock-language-detector/data.json
