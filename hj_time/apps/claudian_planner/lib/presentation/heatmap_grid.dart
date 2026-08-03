@@ -255,7 +255,7 @@ class _DayCell extends StatelessWidget {
     }
     if (completed <= 4) {
       // 中紫 opacity 0.7
-      return const Color(0xFFC4B5FD); // primaryLight
+      return const Color(0xFFA78BFA); // primaryLight
     }
     // 5+ 深紫
     return ClaudianColors.primary;
@@ -309,7 +309,7 @@ class _Legend extends StatelessWidget {
       case 1:
         return const Color(0xFFDDD6FE);
       case 3:
-        return const Color(0xFFC4B5FD);
+        return const Color(0xFFA78BFA);
       default:
         return ClaudianColors.primary;
     }

@@ -431,7 +431,7 @@ class _MessageBubble extends StatelessWidget {
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
         color: isProactive
-            ? const Color(0xFFF3E8FF) // primaryUltraLight
+            ? ClaudianColors.primaryUltraLight
             : const Color(0xFFF0F1F4),
         borderRadius: const BorderRadius.only(
           topLeft: Radius.circular(6),

@@ -45,6 +45,54 @@
   "processingScope": "current-note",
   "historyData": [
     {
+      "fileName": "08.md",
+      "filePath": "the way to the agent/项目7：手机龙虾/08.md",
+      "codeBlock": {
+        "content": "class GatewayAccessibilityService : AccessibilityService() {\n\n    private lateinit var strategy: GatewayStrategy\n\n    override fun onServiceConnected() {\n        super.onServiceConnected()\n        Log.d(\"GatewayService\", \"Service Connected\")\n\n        strategy = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {\n            MediaProjectionStrategy(this)\n        } else {\n            LegacyStrategy(this)\n        }\n\n        GatewayController.setService(this)\n    }\n    \n    // ... 省略部分代码\n}",
+        "startLine": 170,
+        "endLine": 190,
+        "hasLanguage": false
+      },
+      "detectedLanguage": "ini",
+      "confidence": 100,
+      "method": "vscode-ml",
+      "applied": true,
+      "id": "1785736167416-yo99vwf6v",
+      "timestamp": 1785736167416
+    },
+    {
+      "fileName": "08.md",
+      "filePath": "the way to the agent/项目7：手机龙虾/08.md",
+      "codeBlock": {
+        "content": "chatCommandEntity = ChatCommandEntity.builder()\n        .agentId(requestParameter.getAgentId())\n        .userId(requestParameter.getUserId())\n        .sessionId(requestParameter.getSessionId())\n        .texts(List.of(\n                new ChatCommandEntity.Content.Text(requestParameter.getMessage()),\n                new ChatCommandEntity.Content.Text(feedbackText))\n        )\n        .inlineDatas(List.of(new ChatCommandEntity.Content.InlineData(dynamicContext.getCurrentScreenshotImageBytes(), MimeTypeUtils.IMAGE_PNG_VALUE)))\n        .build();",
+        "startLine": 37,
+        "endLine": 48,
+        "hasLanguage": false
+      },
+      "detectedLanguage": "ini",
+      "confidence": 100,
+      "method": "vscode-ml",
+      "applied": true,
+      "id": "1785736167415-plczvgpig",
+      "timestamp": 1785736167415
+    },
+    {
+      "fileName": "08.md",
+      "filePath": "the way to the agent/项目7：手机龙虾/08.md",
+      "codeBlock": {
+        "content": "public class MySpringAI extends BaseLlm {\n\n    private final ChatModel chatModel;\n    private final StreamingChatModel streamingChatModel;\n    private final ObjectMapper objectMapper;\n    private final MessageConverter messageConverter;\n    private final SpringAIObservabilityHandler observabilityHandler;\n\n    @Override\n    public Flowable<LlmResponse> generateContent(LlmRequest llmRequest, boolean stream) {\n        if (stream) {\n            if (this.streamingChatModel == null) {\n                return Flowable.error(new IllegalStateException(\"StreamingChatModel is not configured\"));\n            }\n\n            return generateStreamingContent(llmRequest);\n        } else {\n            if (this.chatModel == null) {\n                return Flowable.error(new IllegalStateException(\"ChatModel is not configured\"));\n            }\n\n            List<Content> contents = llmRequest.contents();\n\n\n            LlmRequest newLlmRequest = new LlmRequest() {\n                @Override\n                public Optional<String> model() {\n                    return llmRequest.model();\n                }\n\n                @Override\n                public List<Content> contents() {\n                    int size = contents.size();\n                    List<Content> list = new ArrayList<>();\n\n                    if (size >= 3) {\n                        // 3条以上数据，倒序检查，Content 中 role 角色，为 user 的取1条，为model 的取2条。\n                        int userCount = 0;\n                        int modelCount = 0;\n                        List<Content> temp = new ArrayList<>();\n                        for (int i = size - 1; i >= 0; i--) {\n                            Content content = contents.get(i);\n                            String role = content.role().orElse(\"\");\n                            if (\"user\".equals(role) && userCount < 1) {\n                                temp.add(content);\n                                userCount++;\n                            } else if (\"model\".equals(role) && modelCount < 3) {\n                                temp.add(content);\n                                modelCount++;\n                            }\n                            if (userCount >= 1 && modelCount >= 3) {\n                                break;\n                            }\n                        }\n                        Collections.reverse(temp);\n                        list.addAll(temp);\n                    } else {\n                        // 1、2条数据，直接填充\n                        list.addAll(contents);\n                    }\n\n                    log.info(\"请求信息:{}\", list);\n\n                    // 返回结果\n                    return list;\n                }\n\n                @Override\n                public Optional<GenerateContentConfig> config() {\n                    return llmRequest.config();\n                }\n\n                @Override\n                public LiveConnectConfig liveConnectConfig() {\n                    return llmRequest.liveConnectConfig();\n                }\n\n                @Override\n                public Map<String, BaseTool> tools() {\n                    return llmRequest.tools();\n                }\n\n                @Override\n                public Builder toBuilder() {\n                    return llmRequest.toBuilder();\n                }\n            };\n\n            return generateContent(newLlmRequest);\n        }\n    }\n\n    // ... 省略部分\n\n}",
+        "startLine": 55,
+        "endLine": 151,
+        "hasLanguage": false
+      },
+      "detectedLanguage": "ini",
+      "confidence": 100,
+      "method": "vscode-ml",
+      "applied": true,
+      "id": "1785736167415-4g4kat6ig",
+      "timestamp": 1785736167415
+    },
+    {
       "fileName": "07 安卓API版本策略.md",
       "filePath": "the way to the agent/项目7：手机龙虾/07 安卓API版本策略.md",
       "codeBlock": {
@@ -1595,54 +1643,6 @@
       "applied": true,
       "id": "1781164059641-zan7dp1yv",
       "timestamp": 1781164059641
-    },
-    {
-      "fileName": "Agent应用开发实践踩坑与经验分享.md",
-      "filePath": "hello-agent/extra/Agent应用开发实践踩坑与经验分享.md",
-      "codeBlock": {
-        "content": "Thought: 看来这个函数可能不存在，或者我搜错了目录。让我先列出目录结构。\nAction: find src/ -name \"*.py\" | xargs grep -l \"process_data\"",
-        "startLine": 125,
-        "endLine": 128,
-        "hasLanguage": false
-      },
-      "detectedLanguage": "ini",
-      "confidence": 88,
-      "method": "vscode-ml",
-      "applied": true,
-      "id": "1781164059640-baap58og2",
-      "timestamp": 1781164059640
-    },
-    {
-      "fileName": "Agent应用开发实践踩坑与经验分享.md",
-      "filePath": "hello-agent/extra/Agent应用开发实践踩坑与经验分享.md",
-      "codeBlock": {
-        "content": "如果 Edit 返回 CONFLICT，你应该：\n1. 重新 Read 该文件\n2. 对比你的改动和文件当前内容\n3. 如果需要，调整 old_string 以匹配新内容\n4. 再次尝试 Edit",
-        "startLine": 722,
-        "endLine": 728,
-        "hasLanguage": false
-      },
-      "detectedLanguage": "ini",
-      "confidence": 96,
-      "method": "vscode-ml",
-      "applied": true,
-      "id": "1781164059640-3swcktgdk",
-      "timestamp": 1781164059640
-    },
-    {
-      "fileName": "Agent应用开发实践踩坑与经验分享.md",
-      "filePath": "hello-agent/extra/Agent应用开发实践踩坑与经验分享.md",
-      "codeBlock": {
-        "content": "Thought: 看起来没找到，可能是搜索范围太窄了。让我扩大搜索范围。\nAction: rg -n \"process_data\" | head -100",
-        "startLine": 109,
-        "endLine": 112,
-        "hasLanguage": false
-      },
-      "detectedLanguage": "ini",
-      "confidence": 85,
-      "method": "vscode-ml",
-      "applied": true,
-      "id": "1781164059634-2lfuvrnlw",
-      "timestamp": 1781164059634
     }
   ],
   "uiState": {
