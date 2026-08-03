@@ -31,7 +31,7 @@ void main() {
       final now = DateTime(2026, 8, 5, 10);
       final weekStart = DateTime(2026, 8, 3); // 周一
       final controller = _FakeController(now: now);
-      controller.weekItems = [
+      controller.weekItemsValue = [
         _makeItem('周一站会', scheduledAt: weekStart.add(const Duration(hours: 9))),
         _makeItem('周三健身', scheduledAt: now),
       ];
@@ -61,7 +61,7 @@ void main() {
       final now = DateTime(2026, 8, 5, 10); // 周三
       final monday = DateTime(2026, 8, 3);
       final controller = _FakeController(now: now);
-      controller.weekItems = [
+      controller.weekItemsValue = [
         _makeItem('A', scheduledAt: monday),
         _makeItem('B', scheduledAt: monday.add(const Duration(hours: 2))),
         _makeItem('C', scheduledAt: monday.add(const Duration(days: 1))),
@@ -81,7 +81,7 @@ void main() {
     testWidgets('tapping 月 switches to month view with heatmap grid', (tester) async {
       final now = DateTime(2026, 8, 5, 10);
       final controller = _FakeController(now: now);
-      controller.heatmap = [
+      controller.heatmapValue = [
         const api.HeatmapPointDto(date: '2026-08-01', completed: 2, scheduled: 3),
         const api.HeatmapPointDto(date: '2026-08-15', completed: 5, scheduled: 5),
       ];
@@ -170,9 +170,9 @@ PlannerItem _makeItem(String title, {required DateTime scheduledAt}) {
 // ---------- Fake Controller ----------
 
 class _FakeController extends PlannerControllerBase {
-  _FakeController({required this.now});
+  _FakeController({required DateTime now}) : _nowValue = now;
 
-  final DateTime now;
+  final DateTime _nowValue;
 
   // 可变测试数据
   List<PlannerItem> weekItemsValue = const [];
@@ -197,7 +197,7 @@ class _FakeController extends PlannerControllerBase {
   @override
   String? get lastImportMessage => null;
   @override
-  DateTime Function() get now => () => this.now;
+  DateTime Function() get now => () => _nowValue;
   @override
   String Function() get timeZone => () => 'Asia/Shanghai';
   @override
