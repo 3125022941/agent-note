@@ -485,6 +485,8 @@ let activeTab = 'board';
 let conversationId = null;
 let isSending = false;
 let agentEvents = [];
+let boardViewMode = 'today';
+let lastBoardItems = [];
 
 const EMOJI = { calendar: '🏃‍♀️', todo: '🛒', memo: '💡' };
 const FARM_EMOJI = ['🌰','🌱','🌿','🌸','🌻'];
@@ -500,6 +502,16 @@ document.querySelectorAll('.tab').forEach(t => {
     document.getElementById(activeTab + 'Page').classList.add('active');
     document.getElementById('inputBar').style.display = activeTab === 'chat' ? 'flex' : 'none';
     if (activeTab === 'chat') document.getElementById('chatInput').focus();
+  });
+});
+
+// ---- Board view mode switching ----
+document.querySelectorAll('.view-chip').forEach(c => {
+  c.addEventListener('click', () => {
+    document.querySelectorAll('.view-chip').forEach(x => x.classList.remove('active'));
+    c.classList.add('active');
+    boardViewMode = c.dataset.view;
+    refreshBoard();
   });
 });
 
