@@ -28,7 +28,7 @@
 
 #### 2.1 节点流转
 
-```
+```java
 @Slf4j
 @Service
 public class SequentialAgentNode extends AbstractArmorySupport {
