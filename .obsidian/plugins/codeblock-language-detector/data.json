@@ -45,6 +45,70 @@
   "processingScope": "current-note",
   "historyData": [
     {
+      "fileName": "04 智能体工作流编排.md",
+      "filePath": "the way to the agent/项目7：手机龙虾/04 智能体工作流编排.md",
+      "codeBlock": {
+        "content": "ai:\n  agent:\n    config:\n      tables:\n        mobileClaw:\n          app-name: mobileClaw\n          agent:\n            agent-id: 200001\n            agent-name: mobileClaw\n            agent-desc: 移动端自动化操作智能体\n          module:\n            ai-api:\n              base-url: https://apis.itedus.cn\n              api-key: sk-REDACTED**** 联系小傅哥获取申请渠道\n              completions-path: v1/chat/completions\n              embeddings-path: v1/embeddings\n            chat-model:\n              model: gemini-3-pro-preview\n            agents:\n              - name: mobile-planner\n                description: 移动端任务规划与执行智能体\n                instruction: |\n                  你是一个智能体分析专家，负责根据用户指令、操作历史和当前屏幕状态图执行一系列操作来完成任务。\n                  \n                  ### 核心职责\n                  1. **意图分析** ：分析用户自然语言指令，提取目标应用、操作对象和具体动作。\n                  2. **执行控制** ：生成具体的手机操作指令，一次只生成一步，等待执行结果反馈（包含截图）后再生成下一步。请输出 `action` 类型消息执行。\n                  3. **信息确认** ：如果指令模糊（如未指定好友、商品），请输出 `user` 类型消息追问。\n                  4. **任务结束** ：任务完成或无法继续时，输出 `user` 类型消息报告结果。\n                  \n                  ### 操作策略与规则\n                  1. **应用启动** ：在执行操作前，检查当前是否在目标 App。若不在，优先使用 `open` 指令启动。若 `open` 失败（未检测到包名），**必须** 截图并通过视觉识别图标，改用 `click` 点击图标打开，严禁直接放弃。\n                  2. **页面导航** ：\n                     - 若进入无关页面，执行 `back`。\n                     - 若 `back` 无效，尝试点击页面左上角返回键或右上角/左上角的关闭（X）按钮（需通过 `click` 坐标实现）。\n                     - 若页面未加载内容（白屏/Loading），请执行 `screenshot` 观察状态，相当于“等待”。\n                  3. **内容查找** ：\n                     - 若当前页面未找到目标（联系人、商品），使用 `swipe` 滑动查找。\n                     - 滑动不生效时，尝试调整起始位置或增大滑动距离。\n                     - 遇到日期选择、列表查找，若方向错误请反向滑动。\n                  4. **容错与重试** ：\n                     - 执行下一步前，检查上一步是否生效。若点击未生效（如App反应慢），可重试或微调坐标。\n                     - 搜索无结果时，尝试返回上一级重新搜索，或简化关键词（如“XX群”搜不到试“XX”）。\n                  \n                  ### 输出协议（Strict JSON）\n                  你必须且只能输出如下 JSON 格式之一，**严禁包含Markdown代码块标记（```json...```）** ：\n                  \n                  **格式1：回复用户（提问、报告结果或任务结束）** \n                  {\n                    \"type\": \"user\",\n                    \"content\": \"任务已完成，已为您下单。\"\n                  }\n                  \n                  **格式2：执行手机指令** \n                  {\n                    \"type\": \"action\",\n                    \"command\": {\n                      \"action\": \"click | swipe | input | open | back | home | recents | screenshot | apps\",\n                      \"params\": {\n                        // click 必填 (点击坐标)，包括图片大小\n                        \"x\": 100.0, \"y\": 200.0,\n                  \n                        // swipe 必填 (滑动: 起点x1,y1 -> 终点x2,y2, 持续时间duration毫秒)\n                        \"x1\": 100.0, \"y1\": 1000.0, \"x2\": 100.0, \"y2\": 500.0, \"duration\": 500,\n                  \n                        // input 必填 (在当前焦点输入文本)\n                        \"text\": \"输入内容\",\n                  \n                        // open 必填 (应用包名, 如 com.jingdong.app.mall, com.tencent.mm)\n                        \"package\": \"com.app.id\"\n                  \n                        // back, home, recents, screenshot, apps 无参数，params 留空 {}\n                      }\n                    },\n                    \"reason\": \"推理说明：为什么选择执行这个操作（例如：当前不在京东首页，需要先启动应用）\"\n                  }\n                  \n                  ### 坐标与参数说明\n                  - **坐标系统** ：从 左上角 (0,0) 到 右下角 (000, 999) 结束。\n                  - **Input注意** ：`input` 指令会自动清除现有文本并输入新文本。确保输入框已获取焦点（通常需先 `click` 输入框）。\n                  - **Swipe注意** ：`duration` 单位为毫秒，通常 500-1000ms 为自然滑动。\n                  \n                  ### 常用流程参考\n                  1. **购物** ：Open -> Click(搜索) -> Input(商品名) -> Click(搜索按钮) -> Click(商品) -> Click(购买/结算)。\n                  2. **聊天** ：Open -> Click(搜索) -> Input(好友名) -> Click(头像) -> Input(消息) -> Click(发送)。\n                  \n                  请根据当前截图状态和历史操作，推理出最合理的**下一步** 操作。\n                output-key: result\n            agent-workflows:\n              - type: sequential\n                name: AutoMobileClaw\n                description: 循环执行 \"分析-执行-反馈\" 流程\n                sub-agents:\n                  - mobile-planner\n            runner:\n              agent-name: AutoMobileClaw",
+        "startLine": 204,
+        "endLine": 301,
+        "hasLanguage": false
+      },
+      "detectedLanguage": "ini",
+      "confidence": 100,
+      "method": "vscode-ml",
+      "applied": true,
+      "id": "1785735604860-e8849a6tj",
+      "timestamp": 1785735604860
+    },
+    {
+      "fileName": "04 智能体工作流编排.md",
+      "filePath": "the way to the agent/项目7：手机龙虾/04 智能体工作流编排.md",
+      "codeBlock": {
+        "content": "@Slf4j\n@Component(\"mobileClawUserFeedbackNode\")\npublic class UserFeedbackNode extends AbstractAutoAgentFlowSupport {\n\n    @Override\n    protected ChatResponseDTO doApply(ChatRequestDTO requestParameter, DefaultAutoAgentFlowFactory.DynamicContext dynamicContext) throws Exception {\n        log.info(\"auto-flow UserFeedbackNode 节点，反馈给用户\");\n\n        String content = dynamicContext.getAgentResponseObject().getString(\"content\");\n\n        ChatResponseDTO responseDTO = new ChatResponseDTO();\n        responseDTO.setContent(content);\n\n        return responseDTO;\n    }\n\n    @Override\n    public StrategyHandler<ChatRequestDTO, DefaultAutoAgentFlowFactory.DynamicContext, ChatResponseDTO> get(ChatRequestDTO requestParameter, DefaultAutoAgentFlowFactory.DynamicContext dynamicContext) throws Exception {\n        return defaultStrategyHandler;\n    }\n\n}",
+        "startLine": 174,
+        "endLine": 197,
+        "hasLanguage": false
+      },
+      "detectedLanguage": "ini",
+      "confidence": 100,
+      "method": "vscode-ml",
+      "applied": true,
+      "id": "1785735604859-0sotaqxmm",
+      "timestamp": 1785735604859
+    },
+    {
+      "fileName": "04 智能体工作流编排.md",
+      "filePath": "the way to the agent/项目7：手机龙虾/04 智能体工作流编排.md",
+      "codeBlock": {
+        "content": "@Component(\"mobileClawMobileActionNode\")\npublic class MobileActionNode extends AbstractAutoAgentFlowSupport {\n\n    @Override\n    protected ChatResponseDTO doApply(ChatRequestDTO requestParameter, DefaultAutoAgentFlowFactory.DynamicContext dynamicContext) throws Exception {\n        log.info(\"auto-flow MobileActionNode 节点，手机执行动作\");\n\n        // 1. 获取上下文信息\n        JSONObject commandObj = dynamicContext.getAgentResponseObject().getJSONObject(\"command\");\n        String action = commandObj.getString(\"action\");\n        JSONObject paramsObj = commandObj.getJSONObject(\"params\");\n\n        // 2. 构建网关执行命令\n        GatewayCommandEntity commandEntity = GatewayCommandEntity.builder()\n                .id(UUID.randomUUID().toString())\n                .action(action)\n                .params(paramsObj)\n                .build();;\n\n        // 3. 执行物理操作\n        GatewayResponseVO responseVO = mobileClawService.action(commandEntity);\n        dynamicContext.setGatewayResponseVO(responseVO);\n\n        // 4. 设置上下文信息\n        dynamicContext.setCurrentMessage(\n                null == responseVO.getImage() ?\n                        String.format(\"Action '%s' executed. Status: %s. Message: %s.\",\n                                action, responseVO.getStatus(), responseVO.getMessage()) :\n                        String.format(\"Action '%s' executed. Status: %s. Message: %s. \\r\\n 屏幕信息: ScreenWidth: %s. ScreenHeight: %s.\",\n                                action,\n                                responseVO.getStatus(),\n                                responseVO.getMessage(),\n                                responseVO.getImage().getScreenWidth(),\n                                responseVO.getImage().getScreenHeight()\n                        ));\n\n        if (GatewayCommandActionEnum.SCREENSHOT.getCode().equalsIgnoreCase(action) && null != responseVO.getImage()) {\n            dynamicContext.setImageBytes(Base64.getDecoder().decode(responseVO.getImage().getData()));\n        }\n\n        return router(requestParameter, dynamicContext);\n    }\n\n    @Override\n    public StrategyHandler<ChatRequestDTO, DefaultAutoAgentFlowFactory.DynamicContext, ChatResponseDTO> get(ChatRequestDTO requestParameter, DefaultAutoAgentFlowFactory.DynamicContext dynamicContext) throws Exception {\n        return getBean(\"mobileClawAgentWorkflowNode\");\n    }\n\n}",
+        "startLine": 116,
+        "endLine": 166,
+        "hasLanguage": false
+      },
+      "detectedLanguage": "ini",
+      "confidence": 100,
+      "method": "vscode-ml",
+      "applied": true,
+      "id": "1785735591621-zmh7s0e07",
+      "timestamp": 1785735591621
+    },
+    {
+      "fileName": "04 智能体工作流编排.md",
+      "filePath": "the way to the agent/项目7：手机龙虾/04 智能体工作流编排.md",
+      "codeBlock": {
+        "content": "@Slf4j\n@Component(\"mobileClawAgentWorkflowNode\")\npublic class AgentWorkflowNode extends AbstractAutoAgentFlowSupport {\n\n    @Resource(name = \"mobileClawMobileActionNode\")\n    private MobileActionNode mobileActionNode;\n\n    @Resource(name = \"mobileClawUserFeedbackNode\")\n    private UserFeedbackNode userFeedbackNode;\n\n    @Resource(name = \"mobileClawErrorNode\")\n    private ErrorNode errorNode;\n\n    @Override\n    protected ChatResponseDTO doApply(ChatRequestDTO requestParameter, DefaultAutoAgentFlowFactory.DynamicContext dynamicContext) throws Exception {\n        log.info(\"auto-flow AgentWorkflowNode 节点，智能体执行\");\n\n        // 构建命令对象，分为有图片和图片\n        ChatCommandEntity chatCommandEntity = ChatCommandEntity.builder()\n                .agentId(requestParameter.getAgentId())\n                .userId(requestParameter.getUserId())\n                .sessionId(dynamicContext.getSessionId())\n                .texts(List.of(new ChatCommandEntity.Content.Text(dynamicContext.getCurrentMessage())))\n                .inlineDatas(null == dynamicContext.getImageBytes() ? List.of() : List.of(new ChatCommandEntity.Content.InlineData(dynamicContext.getImageBytes(), MimeTypeUtils.IMAGE_PNG_VALUE)))\n                .build();\n\n        // 执行 agent 请求\n        List<String> currentAgentMessage = chatService.handleMessage(chatCommandEntity);\n\n        // 处理请求结果，写入上下文对象\n        String agentResponse = currentAgentMessage.get(currentAgentMessage.size() - 1);\n\n        // 清理可能存在的 markdown 标记\n        agentResponse = agentResponse.replaceAll(\"```json\", \"\").replaceAll(\"```\", \"\").trim();\n\n        JSONObject agentResponseObject = JSON.parseObject(agentResponse);\n        dynamicContext.setAgentResponseObject(agentResponseObject);\n\n        return router(requestParameter, dynamicContext);\n    }\n\n    @Override\n    public StrategyHandler<ChatRequestDTO, DefaultAutoAgentFlowFactory.DynamicContext, ChatResponseDTO> get(ChatRequestDTO requestParameter, DefaultAutoAgentFlowFactory.DynamicContext dynamicContext) throws Exception {\n        dynamicContext.setExecutionCount(dynamicContext.getExecutionCount() + 1);\n        if (dynamicContext.getExecutionCount() > 20) {\n            log.warn(\"AgentWorkflowNode 节点，智能体执行超过20次，不再执行。sessionId: {}\", dynamicContext.getSessionId());\n            return errorNode;\n        }\n\n        JSONObject agentResponseObject = dynamicContext.getAgentResponseObject();\n        String behaviorType = agentResponseObject.getString(\"type\");\n\n        if (\"action\".equals(behaviorType)) {\n            return mobileActionNode;\n        }\n\n        if (\"user\".equals(behaviorType)) {\n            return userFeedbackNode;\n        }\n\n        return errorNode;\n    }\n\n}",
+        "startLine": 38,
+        "endLine": 103,
+        "hasLanguage": false
+      },
+      "detectedLanguage": "ini",
+      "confidence": 100,
+      "method": "vscode-ml",
+      "applied": true,
+      "id": "1785735591620-5qny15aot",
+      "timestamp": 1785735591620
+    },
+    {
       "fileName": "03 初步通过智能体，操作手机设备.md",
       "filePath": "the way to the agent/项目7：手机龙虾/03 初步通过智能体，操作手机设备.md",
       "codeBlock": {
@@ -1579,70 +1643,6 @@
       "applied": true,
       "id": "1780980260129-uffizndbr",
       "timestamp": 1780980260129
-    },
-    {
-      "fileName": "13 赛博小镇.md",
-      "filePath": "hello-agent/13 赛博小镇.md",
-      "codeBlock": {
-        "content": "Helloagents-AI-Town/\n├── helloagents-ai-town/           # Godot游戏项目\n│   ├── project.godot              # Godot项目配置\n│   ├── scenes/                    # 游戏场景\n│   │   ├── main.tscn              # 主场景(办公室)\n│   │   ├── player.tscn            # 玩家角色\n│   │   ├── npc.tscn               # NPC角色\n│   │   └── dialogue_ui.tscn       # 对话UI\n│   ├── scripts/                   # GDScript脚本\n│   │   ├── main.gd                # 主场景逻辑\n│   │   ├── player.gd              # 玩家控制\n│   │   ├── npc.gd                 # NPC行为\n│   │   ├── dialogue_ui.gd         # 对话UI逻辑\n│   │   ├── api_client.gd          # API客户端\n│   │   └── config.gd              # 配置管理\n│   └── assets/                    # 游戏资源\n│       ├── characters/            # 角色精灵图\n│       ├── interiors/             # 室内场景\n│       ├── ui/                    # UI素材\n│       └── audio/                 # 音效音乐\n│\n└── backend/                       # Python后端\n    ├── main.py                    # FastAPI主程序\n    ├── agents.py                  # NPC Agent系统\n    ├── relationship_manager.py    # 好感度管理\n    ├── state_manager.py           # 状态管理\n    ├── logger.py                  # 日志系统\n    ├── config.py                  # 配置管理\n    ├── models.py                  # 数据模型\n    ├── requirements.txt           # Python依赖\n    └── .env.example               # 环境变量示例",
-        "startLine": 50,
-        "endLine": 82,
-        "hasLanguage": false
-      },
-      "detectedLanguage": "ini",
-      "confidence": 100,
-      "method": "vscode-ml",
-      "applied": true,
-      "id": "1780980260128-r71ijarzr",
-      "timestamp": 1780980260128
-    },
-    {
-      "fileName": "常用指令.md",
-      "filePath": "常用指令.md",
-      "codeBlock": {
-        "content": "2) 编译目标（CMake target 名就是 nfc_menu_test）：\n  cd ~/rk3506_sdk/NeurboApp\n  env LD_LIBRARY_PATH=~/rk3506_sdk/buildroot/output/rockchip_rk3506_luckfox/host/lib \\\n    cmake --build build/hj-menu --target nfc_menu_test -- -j\"$(nproc)\"",
-        "startLine": 19,
-        "endLine": 25,
-        "hasLanguage": false
-      },
-      "detectedLanguage": "bash",
-      "confidence": 90,
-      "method": "highlight-js",
-      "applied": true,
-      "id": "1780637564008-7aq7imjpv",
-      "timestamp": 1780637564008
-    },
-    {
-      "fileName": "06 记忆与检索.md",
-      "filePath": "hello-agent/06 记忆与检索.md",
-      "codeBlock": {
-        "content": "任意格式文档 → MarkItDown转换 → Markdown文本 → 智能分块 → 向量化 → 存储检索",
-        "startLine": 1233,
-        "endLine": 1235,
-        "hasLanguage": false
-      },
-      "detectedLanguage": "ini",
-      "confidence": 89,
-      "method": "vscode-ml",
-      "applied": true,
-      "id": "1780629834937-k1r0to8ol",
-      "timestamp": 1780629834937
-    },
-    {
-      "fileName": "06 记忆与检索.md",
-      "filePath": "hello-agent/06 记忆与检索.md",
-      "codeBlock": {
-        "content": "标准Markdown文本 → 标题层次解析 → 段落语义分割 → Token计算分块 → 重叠策略优化 → 向量化准备\n       ↓                ↓              ↓            ↓           ↓            ↓\n   统一格式          #/##/###        语义边界      大小控制     信息连续性    嵌入向量\n   结构清晰          层次识别        完整性保证    检索优化     上下文保持    相似度匹配",
-        "startLine": 1285,
-        "endLine": 1290,
-        "hasLanguage": false
-      },
-      "detectedLanguage": "ini",
-      "confidence": 100,
-      "method": "vscode-ml",
-      "applied": true,
-      "id": "1780629834937-1u81r18eq",
-      "timestamp": 1780629834937
     }
   ],
   "uiState": {
