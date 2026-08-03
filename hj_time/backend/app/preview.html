@@ -548,7 +548,7 @@ function fmtDate(s) {
   return d.toLocaleDateString('zh-CN', {month:'short', day:'numeric'}) + ' ' + d.toTimeString().slice(0,5);
 }
 
-function renderBoard(items) {
+function renderTodayView(items) {
   const now = new Date();
   const today = [], todos = [], upcoming = [], done = [];
   for (const it of items) {
@@ -572,6 +572,115 @@ function renderBoard(items) {
     section('待办', 'var(--todo-bar)', todos) +
     section('即将到来', 'var(--upcoming-bar)', upcoming) +
     section('已完成', 'var(--completed-bar)', done);
+  attachCardCheckListeners();
+}
+
+function renderWeekView(items) {
+  const now = new Date();
+  const weekday = now.getDay() === 0 ? 7 : now.getDay();
+  const weekStart = new Date(now);
+  weekStart.setHours(0, 0, 0, 0);
+  weekStart.setDate(now.getDate() - weekday + 1);
+
+  const dayNames = ['周一', '周二', '周三', '周四', '周五', '周六', '周日'];
+  const dayColors = ['var(--today-bar)', '#F472B6', '#A5B4FC', '#34D399', '#FBBF24', '#FBCFE8', '#A78BFA'];
+
+  let html = '';
+  for (let i = 0; i < 7; i++) {
+    const day = new Date(weekStart);
+    day.setDate(weekStart.getDate() + i);
+    const nextDay = new Date(day);
+    nextDay.setDate(day.getDate() + 1);
+    const dayItems = items.filter(it => {
+      if (!it.scheduled_at) return false;
+      const d = new Date(it.scheduled_at);
+      return d >= day && d < nextDay;
+    });
+    const isToday = day.toDateString() === now.toDateString();
+    const dateLabel = `${day.getMonth() + 1}/${day.getDate()}`;
+    const titleLabel = isToday ? `${dayNames[i]} · 今天` : `${dayNames[i]} · ${dateLabel}`;
+    html += `<div class="week-day-section"><div class="week-day-title"><div class="dot" style="background:${dayColors[i]}"></div>${titleLabel}（${dayItems.length}）</div>${dayItems.map(renderCard).join('') || '<div class="empty">暂无</div>'}</div>`;
+  }
+  document.getElementById('boardContent').innerHTML = html;
+  attachCardCheckListeners();
+}
+
+async function renderMonthView() {
+  const now = new Date();
+  const year = now.getFullYear();
+  const month = now.getMonth();
+  const monthStart = new Date(year, month, 1);
+  const monthEnd = new Date(year, month + 1, 1);
+  const fmt = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+
+  const [items, heatmap] = await Promise.all([
+    getJson(`/items?date_from=${encodeURIComponent(fmt(monthStart))}&date_to=${encodeURIComponent(fmt(monthEnd))}`),
+    getJson(`/stats/heatmap?date_from=${encodeURIComponent(fmt(monthStart))}&date_to=${encodeURIComponent(fmt(monthEnd))}&tz=Asia/Shanghai`),
+  ]);
+  lastBoardItems = items;
+
+  const hmMap = {};
+  for (const p of heatmap) hmMap[p.date] = p;
+  const firstCol = monthStart.getDay() === 0 ? 6 : monthStart.getDay() - 1;
+  const daysInMonth = new Date(year, month + 1, 0).getDate();
+  const todayStr = fmt(now);
+  const wdLabels = ['一', '二', '三', '四', '五', '六', '日'];
+
+  let cells = '';
+  for (let i = 0; i < firstCol; i++) cells += '<div class="heatmap-cell empty"></div>';
+  for (let d = 1; d <= daysInMonth; d++) {
+    const date = new Date(year, month, d);
+    const ds = fmt(date);
+    const pt = hmMap[ds] || { completed: 0, scheduled: 0 };
+    const bg = heatColor(pt.completed);
+    const isToday = ds === todayStr;
+    const ratio = pt.scheduled > 0 ? `<span class="ratio">${pt.completed}/${pt.scheduled}</span>` : '';
+    cells += `<div class="heatmap-cell${isToday ? ' today' : ''}" style="background:${bg}" data-date="${ds}"><span>${d}</span>${ratio}</div>`;
+  }
+
+  document.getElementById('boardContent').innerHTML = `
+    <div class="heatmap-grid">
+      <div class="heatmap-title"><span>${year} 年 ${month + 1} 月</span>
+        <div class="heatmap-legend"><span>少</span>
+          <span class="swatch" style="background:${heatColor(0)}"></span>
+          <span class="swatch" style="background:${heatColor(2)}"></span>
+          <span class="swatch" style="background:${heatColor(4)}"></span>
+          <span class="swatch" style="background:${heatColor(6)}"></span>
+          <span>多</span></div>
+      </div>
+      <div class="heatmap-weekdays">${wdLabels.map(l => `<div class="heatmap-weekday">${l}</div>`).join('')}</div>
+      <div class="heatmap-cells">${cells}</div>
+    </div>
+    <div id="monthDayDetail"></div>`;
+
+  document.querySelectorAll('.heatmap-cell[data-date]').forEach(c => {
+    c.addEventListener('click', () => {
+      document.querySelectorAll('.heatmap-cell').forEach(x => x.classList.remove('selected'));
+      c.classList.add('selected');
+      const ds = c.dataset.date;
+      const dayItems = items.filter(it => {
+        if (!it.scheduled_at) return false;
+        return fmt(new Date(it.scheduled_at)) === ds;
+      });
+      const detail = document.getElementById('monthDayDetail');
+      if (dayItems.length === 0) {
+        detail.innerHTML = `<div class="empty">${ds} 暂无安排</div>`;
+      } else {
+        detail.innerHTML = `<div class="section"><div class="section-title"><div class="section-bar" style="background:var(--today-bar)"></div>${ds}（${dayItems.length}）</div>${dayItems.map(renderCard).join('')}</div>`;
+        attachCardCheckListeners();
+      }
+    });
+  });
+}
+
+function heatColor(completed) {
+  if (completed === 0) return '#F5F3FF';
+  if (completed <= 2) return '#DDD6FE';
+  if (completed <= 4) return '#A78BFA';
+  return '#7C3AED';
+}
+
+function attachCardCheckListeners() {
   document.querySelectorAll('.card-check').forEach(c => {
     c.addEventListener('click', async (e) => {
       e.stopPropagation();
@@ -606,8 +715,29 @@ function renderCard(it) {
 
 async function refreshBoard() {
   try {
-    const items = await getJson('/items');
-    renderBoard(items);
+    if (boardViewMode === 'month') {
+      await renderMonthView();
+      document.getElementById('statusDot').classList.remove('err');
+      document.getElementById('statusText').textContent = `已连接 · ${lastBoardItems.length} 项`;
+      return;
+    }
+    let items;
+    if (boardViewMode === 'week') {
+      const now = new Date();
+      const weekday = now.getDay() === 0 ? 7 : now.getDay();
+      const weekStart = new Date(now);
+      weekStart.setHours(0, 0, 0, 0);
+      weekStart.setDate(now.getDate() - weekday + 1);
+      const weekEnd = new Date(weekStart);
+      weekEnd.setDate(weekStart.getDate() + 7);
+      const fmt = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+      items = await getJson(`/items?date_from=${encodeURIComponent(fmt(weekStart))}&date_to=${encodeURIComponent(fmt(weekEnd))}`);
+    } else {
+      items = await getJson('/items');
+    }
+    lastBoardItems = items;
+    if (boardViewMode === 'week') renderWeekView(items);
+    else renderTodayView(items);
     document.getElementById('statusDot').classList.remove('err');
     document.getElementById('statusText').textContent = `已连接 · ${items.length} 项`;
   } catch (e) {
