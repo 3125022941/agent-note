@@ -50,7 +50,7 @@ agent-workflows:
 
 #### 3.1 枚举定义
 
-```
+```ini
 public enum AgentTypeEnum {
 
     Loop("循环执行","loop","loopAgentNode"),
@@ -79,6 +79,108 @@ public enum AgentTypeEnum {
 ```
 
 - 为了方便使用不同类型的流转操作，这里把几种类型定义枚举，并提供通过 yml 文件配置 agent 的 type 获取到对应的智能体。
+#### 3.2 主流转节点
+
+```ini
+@Slf4j
+@Service
+public class AgentWorkflowNode extends AbstractArmorySupport {
+
+    @Resource
+    private LoopAgentNode loopAgentNode;
+
+    @Resource
+    private ParallelAgentNode parallelAgentNode;
+
+    @Resource
+    private SequentialAgentNode sequentialAgentNode;
+
+    @Override
+    protected AiAgentRegisterVO doApply(ArmoryCommandEntity requestParameter, DefaultArmoryFactory.DynamicContext dynamicContext) throws Exception {
+        log.info("Ai Agent 装配操作 - AgentWorkflowNode");
+
+        AiAgentConfigTableVO aiAgentConfigTableVO = requestParameter.getAiAgentConfigTableVO();
+        List<AiAgentConfigTableVO.Module.AgentWorkflow> agentWorkflows = aiAgentConfigTableVO.getModule().getAgentWorkflows();
+
+        if (null == agentWorkflows || agentWorkflows.isEmpty()) {
+            throw new RuntimeException("agentWorkflows is null");
+        }
+
+        dynamicContext.setAgentWorkflows(agentWorkflows);
+
+        return router(requestParameter, dynamicContext);
+    }
+
+    @Override
+    public StrategyHandler<ArmoryCommandEntity, DefaultArmoryFactory.DynamicContext, AiAgentRegisterVO> get(ArmoryCommandEntity requestParameter, DefaultArmoryFactory.DynamicContext dynamicContext) throws Exception {
+
+        List<AiAgentConfigTableVO.Module.AgentWorkflow> agentWorkflows = dynamicContext.getAgentWorkflows();
+        AiAgentConfigTableVO.Module.AgentWorkflow agentWorkflow = agentWorkflows.get(0);
+
+        String type = agentWorkflow.getType();
+        AgentTypeEnum agentTypeEnum = AgentTypeEnum.fromType(type);
+
+        if (null == agentTypeEnum) {
+            throw new RuntimeException("agentWorkflow type is error!");
+        }
+
+        String node = agentTypeEnum.getNode();
+
+        return switch (node) {
+            case "loopAgentNode" -> loopAgentNode;
+            case "parallelAgentNode" -> parallelAgentNode;
+            case "sequentialAgentNode" -> sequentialAgentNode;
+            default -> defaultStrategyHandler;
+        };
+
+    }
+
+}
+```
+
+- 通过 AgentWorkflowNode 的判断，可以流转到任意一个类型的节点。
+    
+
+- 注意，如果用户配置的流转节点不在此枚举范围会报错，那么如果用户只想配置一个 LlmAgent 不配置任何的包装动作，loop、parallel、sequential，则会报错。后续也会对这块在做处理，我们先来学习最基础的流转（如果你学习透彻了，也可以自己扩展）。
+
+
+#### 3.3 子流转节点
+##### 3.3.1 loop 循环
+
+```ini
+@Slf4j
+@Service
+public class LoopAgentNode extends AbstractArmorySupport {
+  
+    @Override
+    public StrategyHandler<ArmoryCommandEntity, DefaultArmoryFactory.DynamicContext, AiAgentRegisterVO> get(ArmoryCommandEntity requestParameter, DefaultArmoryFactory.DynamicContext dynamicContext) throws Exception {
+        List<AiAgentConfigTableVO.Module.AgentWorkflow> agentWorkflows = dynamicContext.getAgentWorkflows();
+        if (null == agentWorkflows || agentWorkflows.isEmpty()) {
+            return defaultStrategyHandler;
+        }
+
+        AiAgentConfigTableVO.Module.AgentWorkflow agentWorkflow = agentWorkflows.get(0);
+
+        String type = agentWorkflow.getType();
+        AgentTypeEnum agentTypeEnum = AgentTypeEnum.fromType(type);
+
+        if (null == agentTypeEnum) {
+            throw new RuntimeException("agentWorkflow type is error!");
+        }
+
+        String node = agentTypeEnum.getNode();
+
+        return switch (node) {
+            case "parallelAgentNode" -> getBean("parallelAgentNode");
+            case "sequentialAgentNode" -> getBean("sequentialAgentNode");
+            default -> defaultStrategyHandler;
+        };
+    }
+
+}
+```
+
+- 进入 LoopAgentNode 可以流转到 parallelAgentNode、sequentialAgentNode
 ##### 3.3.2 parallel 并行
 
 ```ini
