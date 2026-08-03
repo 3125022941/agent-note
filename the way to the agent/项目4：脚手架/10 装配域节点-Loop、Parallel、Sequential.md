@@ -25,7 +25,7 @@
 
 #### 2.1 Loop 循环
 
-```ini
+```java
 @Service
 public class LoopAgentNode extends AbstractArmorySupport {
 
@@ -60,39 +60,3 @@ public class LoopAgentNode extends AbstractArmorySupport {
 
 - 所以要注意，agentWorkflow.getName() 这些配置的智能体名称都是唯一的。### 2. 核心模块
 
-#### 2.1 Loop 循环
-
-```ini
-@Service
-public class LoopAgentNode extends AbstractArmorySupport {
-
-    @Override
-    protected AiAgentRegisterVO doApply(ArmoryCommandEntity requestParameter, DefaultArmoryFactory.DynamicContext dynamicContext) throws Exception {
-        log.info("Ai Agent 装配操作 - LoopAgentNode");
-
-        List<AiAgentConfigTableVO.Module.AgentWorkflow> agentWorkflows = dynamicContext.getAgentWorkflows();
-        AiAgentConfigTableVO.Module.AgentWorkflow agentWorkflow = agentWorkflows.remove(0);
-
-        List<BaseAgent> subAgents = dynamicContext.queryAgentList(agentWorkflow.getSubAgents());
-
-        LoopAgent loopAgent =
-                LoopAgent.builder()
-                        .name(agentWorkflow.getName())
-                        .description(agentWorkflow.getDescription())
-                        .subAgents(subAgents)
-                        .maxIterations(agentWorkflow.getMaxIterations())
-                        .build();
-
-        dynamicContext.getAgentGroup().put(agentWorkflow.getName(), loopAgent);
-
-        return router(requestParameter, dynamicContext);
-    }
-    
-    // ... 省略 get，前面章节已经体现过
-}    
-```
-
-- 通过上下文获取装配节点，拿到当前节点所需的子节点，装配到 LoopAgent 中，并写入到上下文对象里。
-    
-
-- 所以要注意，agentWorkflow.getName() 这些配置的智能体名称都是唯一的。
