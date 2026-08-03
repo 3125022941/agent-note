@@ -141,6 +141,7 @@ class ApiPlannerController extends PlannerControllerBase {
   }
 
   /// 加载本月（1 日→月末）items + 热力图。
+  @override
   Future<void> refreshMonth() async {
     try {
       final now = this.now();
@@ -163,6 +164,7 @@ class ApiPlannerController extends PlannerControllerBase {
   }
 
   /// 月视图点击某日展开。加载单日 items 并缓存。
+  @override
   Future<void> loadDayItems(DateTime date) async {
     final key = _dateKey(date);
     if (_selectedMonthDay == date && _monthDayItems.containsKey(key)) {
@@ -198,6 +200,7 @@ class ApiPlannerController extends PlannerControllerBase {
   // ---- 主动消息轮询 ----
 
   /// 启动 60s 轮询。立即拉一次。
+  @override
   void startProactivePolling() {
     _proactivePollTimer?.cancel();
     _proactivePollTimer = Timer.periodic(
@@ -208,6 +211,7 @@ class ApiPlannerController extends PlannerControllerBase {
   }
 
   /// 拉取当日 daily conversation 消息（用于对话页顶部展示）。
+  @override
   Future<void> loadDailyConversation() async {
     try {
       final today = now();
@@ -253,6 +257,7 @@ class ApiPlannerController extends PlannerControllerBase {
     notifyListeners();
   }
 
+  @override
   void markProactiveRead() {
     if (_unreadProactiveCount == 0) return;
     _unreadProactiveCount = 0;
@@ -260,12 +265,14 @@ class ApiPlannerController extends PlannerControllerBase {
   }
 
   /// App 退到后台时暂停轮询。
+  @override
   void pauseProactivePolling() {
     _proactivePollTimer?.cancel();
     _proactivePollTimer = null;
   }
 
   /// App 恢复前台时立即拉一次并恢复轮询。
+  @override
   void resumeProactivePolling() {
     startProactivePolling();
   }
