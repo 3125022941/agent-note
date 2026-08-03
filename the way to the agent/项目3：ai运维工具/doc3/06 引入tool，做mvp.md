@@ -515,7 +515,7 @@ ai:
           module:
             ai-api:
               base-url: https://apis.itedus.cn
-              api-key: sk-xxx
+              api-key: ${OPENAI_API_KEY}
               completions-path: v1/chat/completions
             chat-model:
               model: gpt-5.4

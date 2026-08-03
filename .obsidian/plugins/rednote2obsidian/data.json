@@ -15,7 +15,7 @@
   "downloadVideos": false,
   "lastSyncAt": 1781435886074,
   "enableAiClassify": true,
-  "openaiApiKey": "sk-REDACTED",
+  "openaiApiKey": "${OPENAI_API_KEY}",
   "openaiBaseUrl": "https://api.deepseek.com/v1",
   "openaiModel": "deepseek-v4-flash",
   "categories": [

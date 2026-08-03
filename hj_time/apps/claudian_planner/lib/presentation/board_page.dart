@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../application/planner_controller_base.dart';
 import '../domain/item.dart';
+import 'heatmap_grid.dart';
 import 'theme.dart';
 
 class BoardPage extends StatelessWidget {
@@ -14,14 +15,28 @@ class BoardPage extends StatelessWidget {
     builder: (context, _) {
       final snapshot = controller.snapshot;
       final now = controller.now();
-      return _BoardView(items: snapshot.items, now: now, onComplete: controller.complete);
+      return _BoardView(
+        controller: controller,
+        items: snapshot.items,
+        now: now,
+        onComplete: controller.complete,
+      );
     },
   );
 }
 
-class _BoardView extends StatefulWidget {
-  const _BoardView({required this.items, required this.now, required this.onComplete});
+/// 看板视图模式：0=今日 / 1=周 / 2=月
+enum BoardViewMode { today, week, month }
 
+class _BoardView extends StatefulWidget {
+  const _BoardView({
+    required this.controller,
+    required this.items,
+    required this.now,
+    required this.onComplete,
+  });
+
+  final PlannerControllerBase controller;
   final List<PlannerItem> items;
   final DateTime now;
   final void Function(String itemId) onComplete;
@@ -31,21 +46,43 @@ class _BoardView extends StatefulWidget {
 }
 
 class _BoardViewState extends State<_BoardView> {
-  /// null = 全部
+  /// null = 全部（仅今日模式用）
   String? _filter;
+
+  BoardViewMode _viewMode = BoardViewMode.today;
+
+  void _setViewMode(BoardViewMode mode) {
+    if (_viewMode == mode) return;
+    setState(() {
+      _viewMode = mode;
+      _filter = null;
+    });
+    widget.controller.boardViewMode = mode.index;
+    switch (mode) {
+      case BoardViewMode.today:
+        widget.controller.refresh();
+      case BoardViewMode.week:
+        widget.controller.refreshWeek();
+      case BoardViewMode.month:
+        widget.controller.refreshMonth();
+    }
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    // 初始进入同步今日数据
+    if (widget.controller.boardViewMode != _viewMode.index) {
+      widget.controller.boardViewMode = _viewMode.index;
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
-    final sections = _computeSections(widget.items, widget.now);
-    final visibleSections = sections
-        .where((s) => _filter == null || s.id == _filter)
-        .toList();
-
     return Scaffold(
       backgroundColor: ClaudianColors.background,
       body: Stack(
         children: [
-          // 顶部淡紫渐变背景
           Positioned(
             top: 0,
             left: 0,
@@ -59,22 +96,16 @@ class _BoardViewState extends State<_BoardView> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 _Header(now: widget.now),
-                _FilterChips(
-                  selected: _filter,
-                  onChanged: (next) => setState(() => _filter = next),
+                _ViewModeChips(
+                  mode: _viewMode,
+                  onChanged: _setViewMode,
                 ),
-                Expanded(
-                  child: ListView(
-                    padding: const EdgeInsets.fromLTRB(16, 4, 16, 80),
-                    children: [
-                      for (final section in visibleSections)
-                        _Section(
-                          section: section,
-                          onComplete: widget.onComplete,
-                        ),
-                    ],
+                if (_viewMode == BoardViewMode.today)
+                  _FilterChips(
+                    selected: _filter,
+                    onChanged: (next) => setState(() => _filter = next),
                   ),
-                ),
+                Expanded(child: _buildContent()),
               ],
             ),
           ),
@@ -82,9 +113,85 @@ class _BoardViewState extends State<_BoardView> {
       ),
     );
   }
+
+  Widget _buildContent() {
+    switch (_viewMode) {
+      case BoardViewMode.today:
+        return _buildTodayContent();
+      case BoardViewMode.week:
+        return _buildWeekContent();
+      case BoardViewMode.month:
+        return _buildMonthContent();
+    }
+  }
+
+  // ---------- 今日模式 ----------
+
+  Widget _buildTodayContent() {
+    final sections = _computeSections(widget.items, widget.now);
+    final visibleSections = sections
+        .where((s) => _filter == null || s.id == _filter)
+        .toList();
+    return ListView(
+      padding: const EdgeInsets.fromLTRB(16, 4, 16, 80),
+      children: [
+        for (final section in visibleSections)
+          _Section(section: section, onComplete: widget.onComplete),
+      ],
+    );
+  }
+
+  // ---------- 周模式 ----------
+
+  Widget _buildWeekContent() {
+    final weekItems = widget.controller.weekItems;
+    final sections = _computeWeekSections(weekItems, widget.now);
+    return RefreshIndicator(
+      onRefresh: widget.controller.refreshWeek,
+      child: ListView(
+        padding: const EdgeInsets.fromLTRB(16, 4, 16, 80),
+        children: [
+          for (final section in sections)
+            _Section(section: section, onComplete: widget.onComplete),
+        ],
+      ),
+    );
+  }
+
+  // ---------- 月模式 ----------
+
+  Widget _buildMonthContent() {
+    final controller = widget.controller;
+    final heatmap = controller.heatmap;
+    final selectedDay = controller.selectedMonthDay;
+    final dayItems = controller.monthDayItems;
+    return RefreshIndicator(
+      onRefresh: controller.refreshMonth,
+      child: ListView(
+        padding: const EdgeInsets.fromLTRB(16, 4, 16, 80),
+        children: [
+          HeatmapGrid(
+            year: widget.now.year,
+            month: widget.now.month,
+            points: heatmap,
+            selectedDay: selectedDay,
+            onSelectDate: (date) => controller.loadDayItems(date),
+          ),
+          if (selectedDay != null) ...[
+            const SizedBox(height: 12),
+            _MonthDayDetail(
+              date: selectedDay,
+              items: dayItems[_dateKey(selectedDay)] ?? const [],
+              onComplete: widget.onComplete,
+            ),
+          ],
+        ],
+      ),
+    );
+  }
 }
 
-// ---------- 分区计算 ----------
+// ---------- 分区计算（今日） ----------
 
 class _SectionData {
   const _SectionData({
@@ -97,7 +204,7 @@ class _SectionData {
     required this.emptyHint,
   });
 
-  final String id; // 用于过滤
+  final String id;
   final String title;
   final Color barColor;
   final List<PlannerItem> items;
@@ -121,7 +228,6 @@ List<_SectionData> _computeSections(List<PlannerItem> items, DateTime now) {
       completed.add(item);
       continue;
     }
-    // status == open
     final scheduled = item.scheduledAt;
     if (scheduled == null) {
       inbox.add(item);
@@ -130,7 +236,6 @@ List<_SectionData> _computeSections(List<PlannerItem> items, DateTime now) {
     } else if (scheduled.isBefore(upcomingEnd)) {
       upcoming.add(item);
     }
-    // 早于今天或晚于 7 天的 open 项不显示在分区里（罕见，避免 UI 噪音）
   }
 
   return [
@@ -172,6 +277,132 @@ List<_SectionData> _computeSections(List<PlannerItem> items, DateTime now) {
     ),
   ];
 }
+
+// ---------- 分区计算（周） ----------
+
+List<_SectionData> _computeWeekSections(List<PlannerItem> items, DateTime now) {
+  // 本周一
+  final weekStart = DateTime(now.year, now.month, now.day)
+      .subtract(Duration(days: now.weekday - 1));
+  const weekdayNames = ['周一', '周二', '周三', '周四', '周五', '周六', '周日'];
+
+  final byDay = <List<PlannerItem>>[
+    for (var i = 0; i < 7; i++) <PlannerItem>[],
+  ];
+  for (final item in items) {
+    final scheduled = item.scheduledAt;
+    if (scheduled == null) continue;
+    for (var i = 0; i < 7; i++) {
+      final dayBegin = weekStart.add(Duration(days: i));
+      final dayEnd = dayBegin.add(const Duration(days: 1));
+      if (!scheduled.isBefore(dayBegin) && scheduled.isBefore(dayEnd)) {
+        byDay[i].add(item);
+        break;
+      }
+    }
+  }
+
+  final today = DateTime(now.year, now.month, now.day);
+  final sections = <_SectionData>[];
+  for (var i = 0; i < 7; i++) {
+    final day = weekStart.add(Duration(days: i));
+    final isToday = day.year == today.year &&
+        day.month == today.month &&
+        day.day == today.day;
+    final title = isToday
+        ? '${weekdayNames[i]} · 今天'
+        : '${weekdayNames[i]} · ${day.month}/${day.day}';
+    sections.add(_SectionData(
+      id: 'day-$i',
+      title: title,
+      barColor: isToday ? ClaudianColors.todayBar : ClaudianColors.upcomingBar,
+      items: byDay[i],
+      emptyEmoji: '🍃',
+      emptyTitle: '这天没有安排',
+      emptyHint: '享受空闲吧～',
+    ));
+  }
+  return sections;
+}
+
+// ---------- 月视图当日详情 ----------
+
+class _MonthDayDetail extends StatelessWidget {
+  const _MonthDayDetail({
+    required this.date,
+    required this.items,
+    required this.onComplete,
+  });
+
+  final DateTime date;
+  final List<PlannerItem> items;
+  final void Function(String itemId) onComplete;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(ClaudianRadii.card),
+        boxShadow: ClaudianShadows.card,
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              Container(
+                width: 3,
+                height: 14,
+                margin: const EdgeInsets.only(right: 8),
+                decoration: BoxDecoration(
+                  color: ClaudianColors.primary,
+                  borderRadius: BorderRadius.circular(999),
+                ),
+              ),
+              Text(
+                '${date.month}/${date.day} · ${items.length} 项',
+                style: const TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w700,
+                  color: ClaudianColors.textPrimary,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          if (items.isEmpty)
+            const Padding(
+              padding: EdgeInsets.symmetric(vertical: 12),
+              child: Center(
+                child: Text(
+                  '🍃 这天没有安排',
+                  style: TextStyle(
+                    fontSize: 12,
+                    color: ClaudianColors.textSecondary,
+                  ),
+                ),
+              ),
+            )
+          else
+            for (final item in items)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 8),
+                child: _PlannerCard(
+                  item: item,
+                  barColor: ClaudianColors.primaryLight,
+                  onComplete: onComplete,
+                ),
+              ),
+        ],
+      ),
+    );
+  }
+}
+
+String _dateKey(DateTime d) =>
+    '${d.year.toString().padLeft(4, '0')}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
 
 // ---------- Header ----------
 
@@ -225,7 +456,44 @@ class _Header extends StatelessWidget {
   }
 }
 
-// ---------- Filter Chips ----------
+// ---------- 视图模式切换 ----------
+
+class _ViewModeChips extends StatelessWidget {
+  const _ViewModeChips({required this.mode, required this.onChanged});
+
+  final BoardViewMode mode;
+  final ValueChanged<BoardViewMode> onChanged;
+
+  static const _options = <(BoardViewMode, String)>[
+    (BoardViewMode.today, '今日'),
+    (BoardViewMode.week, '周'),
+    (BoardViewMode.month, '月'),
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      height: 40,
+      child: ListView(
+        scrollDirection: Axis.horizontal,
+        padding: const EdgeInsets.symmetric(horizontal: 16),
+        children: [
+          for (final (vm, label) in _options)
+            Padding(
+              padding: const EdgeInsets.only(right: 8),
+              child: _FilterChip(
+                label: label,
+                selected: mode == vm,
+                onTap: () => onChanged(vm),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+// ---------- Filter Chips（今日模式分区过滤） ----------
 
 class _FilterChips extends StatelessWidget {
   const _FilterChips({required this.selected, required this.onChanged});
@@ -431,7 +699,6 @@ class _PlannerCard extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
-          // 左侧色条
           Container(
             width: 3,
             height: 40,
@@ -441,7 +708,6 @@ class _PlannerCard extends StatelessWidget {
               borderRadius: BorderRadius.circular(999),
             ),
           ),
-          // 图标容器
           Container(
             width: 40,
             height: 40,
@@ -453,7 +719,6 @@ class _PlannerCard extends StatelessWidget {
             child: Text(_emoji(), style: const TextStyle(fontSize: 20)),
           ),
           const SizedBox(width: 10),
-          // 中间标题 + 副标题
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -486,7 +751,7 @@ class _PlannerCard extends StatelessWidget {
                         ),
                       ),
                     if (item.externalSourceId != null)
-                      _SourceChip(label: '外部日历', background: ClaudianColors.primaryUltraLight, textColor: ClaudianColors.primary),
+                      const _SourceChip(label: '外部日历', background: ClaudianColors.primaryUltraLight, textColor: ClaudianColors.primary),
                     if (item.externalRemovedAt != null)
                       const _SourceChip(label: '外部已移除', background: Color(0xFFF3F4F6), textColor: ClaudianColors.textSecondary),
                   ],
@@ -494,7 +759,6 @@ class _PlannerCard extends StatelessWidget {
               ],
             ),
           ),
-          // 右侧操作
           if (canComplete)
             _CompleteButton(onTap: () => onComplete(item.id))
           else if (item.isReadOnly && !isCompleted)

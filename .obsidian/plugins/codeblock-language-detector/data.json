@@ -45,6 +45,374 @@
   "processingScope": "current-note",
   "historyData": [
     {
+      "fileName": "00 Maven脚手架配置.md",
+      "filePath": "the way to the agent/项目5：脚手架工程化/00 Maven脚手架配置.md",
+      "codeBlock": {
+        "content": "<archetype>\n  <groupId>cn.bugstack.ai</groupId>\n  <artifactId>ai-agent-scaffold-lite-archetype</artifactId>\n  <version>1.0</version>\n</archetype>",
+        "startLine": 81,
+        "endLine": 87,
+        "hasLanguage": false
+      },
+      "detectedLanguage": "xml",
+      "confidence": 80,
+      "method": "highlight-js",
+      "applied": true,
+      "id": "1785728541610-0r4135wia",
+      "timestamp": 1785728541610
+    },
+    {
+      "fileName": "20.md",
+      "filePath": "the way to the agent/项目4：脚手架/20.md",
+      "codeBlock": {
+        "content": "{\n  \"code\": \"0000\",\n  \"info\": \"成功\",\n  \"data\": { \"content\": \"智能体回复内容...\" }\n}",
+        "startLine": 282,
+        "endLine": 288,
+        "hasLanguage": false
+      },
+      "detectedLanguage": "css",
+      "confidence": 77,
+      "method": "highlight-js",
+      "applied": true,
+      "id": "1785728265421-ypl7ad852",
+      "timestamp": 1785728265421
+    },
+    {
+      "fileName": "20.md",
+      "filePath": "the way to the agent/项目4：脚手架/20.md",
+      "codeBlock": {
+        "content": "{\n  \"agentId\": \"xxx\",\n  \"userId\": \"admin\",\n  \"sessionId\": \"S-2026...\",\n  \"message\": \"你好，介绍一下你能做什么？\"\n}",
+        "startLine": 271,
+        "endLine": 278,
+        "hasLanguage": false
+      },
+      "detectedLanguage": "json",
+      "confidence": 80,
+      "method": "highlight-js",
+      "applied": true,
+      "id": "1785728265420-q6t9chdwi",
+      "timestamp": 1785728265420
+    },
+    {
+      "fileName": "20.md",
+      "filePath": "the way to the agent/项目4：脚手架/20.md",
+      "codeBlock": {
+        "content": "{\n  \"code\": \"0000\",\n  \"info\": \"成功\",\n  \"data\": [\n    {\n      \"agentId\": \"xxx\",\n      \"agentName\": \"智能体名称\",\n      \"agentDesc\": \"描述\"\n    }\n  ]\n}",
+        "startLine": 174,
+        "endLine": 186,
+        "hasLanguage": false
+      },
+      "detectedLanguage": "ini",
+      "confidence": 76,
+      "method": "vscode-ml",
+      "applied": true,
+      "id": "1785728265419-wpv0gxt0r",
+      "timestamp": 1785728265419
+    },
+    {
+      "fileName": "19.md",
+      "filePath": "the way to the agent/项目4：脚手架/19.md",
+      "codeBlock": {
+        "content": "@Slf4j\n@RestController\n@RequestMapping(\"/api/v1/\")\n@CrossOrigin(origins = \"*\")\npublic class AgentServiceController implements IAgentService {\n\n    @Resource\n    private IChatService chatService;\n\n    /**\n     * 查询智能体配置列表\n     *\n     * <p>HTTP：GET /api/v1/query_ai_agent_config_list\n     *\n     * <p>curl：\n     * <pre>\n     * curl -X GET 'https://localhost:8901/api/v1/query_ai_agent_config_list'\n     * </pre>\n     *\n     * <p>成功响应示例：\n     * <pre>\n     * {\n     *   \"code\": \"0000\",\n     *   \"info\": \"成功\",\n     *   \"data\": [\n     *     {\n     *       \"agentId\": \"100003\",\n     *       \"agentName\": \"单一智能体\",\n     *       \"agentDesc\": \"单一智能体\"\n     *     }\n     *   ]\n     * }\n     * </pre>\n     */\n    @RequestMapping(value = \"query_ai_agent_config_list\", method = RequestMethod.GET)\n    @Override\n    public Response<List<AiAgentConfigResponseDTO>> queryAiAgentConfigList() {\n        try {\n            log.info(\"查询智能体配置列表\");\n            List<AiAgentConfigTableVO.Agent> agentConfigs = chatService.queryAiAgentConfigList();\n\n            List<AiAgentConfigResponseDTO> responseDTOS = agentConfigs.stream().map(agentConfig -> {\n                AiAgentConfigResponseDTO responseDTO = new AiAgentConfigResponseDTO();\n                responseDTO.setAgentId(agentConfig.getAgentId());\n                responseDTO.setAgentName(agentConfig.getAgentName());\n                responseDTO.setAgentDesc(agentConfig.getAgentDesc());\n                return responseDTO;\n            }).collect(Collectors.toList());\n\n            return Response.<List<AiAgentConfigResponseDTO>>builder()\n                    .code(ResponseCode.SUCCESS.getCode())\n                    .info(ResponseCode.SUCCESS.getInfo())\n                    .data(responseDTOS)\n                    .build();\n        } catch (AppException e) {\n            log.error(\"查询智能体配置列表异常\", e);\n            return Response.<List<AiAgentConfigResponseDTO>>builder()\n                    .code(e.getCode())\n                    .info(e.getInfo())\n                    .build();\n        } catch (Exception e) {\n            log.error(\"查询智能体配置列表失败\", e);\n            return Response.<List<AiAgentConfigResponseDTO>>builder()\n                    .code(ResponseCode.UN_ERROR.getCode())\n                    .info(ResponseCode.UN_ERROR.getInfo())\n                    .build();\n        }\n    }\n\n    /**\n     * 创建会话\n     *\n     * <p>HTTP：GET /api/v1/create_session\n     *\n     * <p>请求体：{@link CreateSessionRequestDTO}，字段：agentId、userId\n     *\n     * <p>curl：\n     * <pre>\n     * curl -X GET 'https://localhost:8901/api/v1/create_session' \\\n     *   -H 'Content-Type: application/json' \\\n     *   -d '{\"agentId\":\"100003\",\"userId\":\"xfg\"}'\n     * </pre>\n     *\n     * <p>成功响应示例：\n     * <pre>\n     * {\n     *   \"code\": \"0000\",\n     *   \"info\": \"成功\",\n     *   \"data\": {\n     *     \"sessionId\": \"4d44e3d0-4caf-40cb-9fb8-1e07d7c5a830\"\n     *   }\n     * }\n     * </pre>\n     */\n    @RequestMapping(value = \"create_session\", method = RequestMethod.GET)\n    @Override\n    public Response<CreateSessionResponseDTO> createSession(@RequestBody CreateSessionRequestDTO requestDTO) {\n        try {\n            log.info(\"创建会话 agentId:{} userId:{}\", requestDTO.getAgentId(), requestDTO.getUserId());\n            String sessionId = chatService.createSession(requestDTO.getAgentId(), requestDTO.getUserId());\n\n            CreateSessionResponseDTO responseDTO = new CreateSessionResponseDTO();\n            responseDTO.setSessionId(sessionId);\n\n            return Response.<CreateSessionResponseDTO>builder()\n                    .code(ResponseCode.SUCCESS.getCode())\n                    .info(ResponseCode.SUCCESS.getInfo())\n                    .data(responseDTO)\n                    .build();\n        } catch (AppException e) {\n            log.error(\"查询智能体配置列表异常\", e);\n            return Response.<CreateSessionResponseDTO>builder()\n                    .code(e.getCode())\n                    .info(e.getInfo())\n                    .build();\n        } catch (Exception e) {\n            log.error(\"创建会话失败 agentId:{} userId:{}\", requestDTO.getAgentId(), requestDTO.getUserId(), e);\n            return Response.<CreateSessionResponseDTO>builder()\n                    .code(ResponseCode.UN_ERROR.getCode())\n                    .info(ResponseCode.UN_ERROR.getInfo())\n                    .build();\n        }\n    }\n\n    /**\n     * 智能体对话（非流式）\n     *\n     * <p>HTTP：POST /api/v1/chat\n     *\n     * <p>请求体：{@link ChatRequestDTO}，字段：agentId、userId、sessionId（可空）、message\n     *\n     * <p>说明：sessionId 为空时，接口内部会自动创建会话并继续对话。\n     *\n     * <p>curl：\n     * <pre>\n     * curl -X POST 'https://localhost:8901/api/v1/chat' \\\n     *   -H 'Content-Type: application/json' \\\n     *   -d '{\"agentId\":\"100003\",\"userId\":\"xfg\",\"sessionId\":\"\",\"message\":\"你可以做什么\"}'\n     * </pre>\n     *\n     * <p>成功响应示例：\n     * <pre>\n     * {\n     *   \"code\": \"0000\",\n     *   \"info\": \"成功\",\n     *   \"data\": {\n     *     \"content\": \"...\"\n     *   }\n     * }\n     * </pre>\n     */\n    @RequestMapping(value = \"chat\", method = RequestMethod.POST)\n    @Override\n    public Response<ChatResponseDTO> chat(@RequestBody ChatRequestDTO requestDTO) {\n        try {\n            log.info(\"智能体对话 agentId:{} userId:{}\", requestDTO.getAgentId(), requestDTO.getUserId());\n            String sessionId = requestDTO.getSessionId();\n            if (sessionId == null || sessionId.isEmpty()) {\n                sessionId = chatService.createSession(requestDTO.getAgentId(), requestDTO.getUserId());\n            }\n\n            List<String> messages = chatService.handleMessage(requestDTO.getAgentId(), requestDTO.getUserId(), sessionId, requestDTO.getMessage());\n\n            ChatResponseDTO responseDTO = new ChatResponseDTO();\n            responseDTO.setContent(String.join(\"\\n\", messages));\n\n            return Response.<ChatResponseDTO>builder()\n                    .code(ResponseCode.SUCCESS.getCode())\n                    .info(ResponseCode.SUCCESS.getInfo())\n                    .data(responseDTO)\n                    .build();\n        } catch (AppException e) {\n            log.error(\"智能体对话异常\", e);\n            return Response.<ChatResponseDTO>builder()\n                    .code(e.getCode())\n                    .info(e.getInfo())\n                    .build();\n        } catch (Exception e) {\n            log.error(\"智能体对话败 agentId:{} userId:{}\", requestDTO.getAgentId(), requestDTO.getUserId(), e);\n            return Response.<ChatResponseDTO>builder()\n                    .code(ResponseCode.UN_ERROR.getCode())\n                    .info(ResponseCode.UN_ERROR.getInfo())\n                    .build();\n        }\n    }\n\n\n    /**\n     * 智能体对话（流式）\n     *\n     * <p>HTTP：POST /api/v1/chat_stream\n     *\n     * <p>请求体：{@link ChatRequestDTO}，字段：agentId、userId、sessionId、message\n     *\n     * <p>说明：流式输出会不断写入响应体内容，客户端建议使用不缓存输出的方式读取（curl 使用 -N）。\n     *\n     * <p>curl：\n     * <pre>\n     * curl -N -X POST 'https://localhost:8901/api/v1/chat_stream' \\\n     *   -H 'Content-Type: application/json' \\\n     *   -H 'Accept: text/event-stream' \\\n     *   -d '{\"agentId\":\"100003\",\"userId\":\"xfg\",\"sessionId\":\"cea731dc-37a9-42e9-936b-0094b1b74ceb\",\"message\":\"你可以做什么\"}'\n     * </pre>\n     */\n    @RequestMapping(value = \"chat_stream\", method = RequestMethod.POST)\n    @Override\n    public ResponseBodyEmitter chatStream(@RequestBody ChatRequestDTO requestDTO) {\n        ResponseBodyEmitter emitter = new ResponseBodyEmitter(3 * 60 * 1000L);\n        try {\n            log.info(\"流式对话 agentId:{} userId:{} sessionId:{} message:{}\", requestDTO.getAgentId(), requestDTO.getUserId(), requestDTO.getSessionId(), requestDTO.getMessage());\n            chatService.handleMessageStream(requestDTO.getAgentId(), requestDTO.getUserId(), requestDTO.getSessionId(), requestDTO.getMessage())\n                    .subscribe(\n                            event -> {\n                                try {\n                                    emitter.send(event.stringifyContent());\n                                } catch (Exception e) {\n                                    log.error(\"流式对话发送失败\", e);\n                                    emitter.completeWithError(e);\n                                }\n                            },\n                            emitter::completeWithError,\n                            emitter::complete\n                    );\n        } catch (Exception e) {\n            log.error(\"流式对话失败\", e);\n            emitter.completeWithError(e);\n        }\n        return emitter;\n    }\n\n}",
+        "startLine": 55,
+        "endLine": 287,
+        "hasLanguage": false
+      },
+      "detectedLanguage": "ini",
+      "confidence": 100,
+      "method": "vscode-ml",
+      "applied": true,
+      "id": "1785728188692-dde7gvcap",
+      "timestamp": 1785728188692
+    },
+    {
+      "fileName": "19.md",
+      "filePath": "the way to the agent/项目4：脚手架/19.md",
+      "codeBlock": {
+        "content": "public interface IAgentService {\n\n    Response<List<AiAgentConfigResponseDTO>> queryAiAgentConfigList();\n\n    Response<CreateSessionResponseDTO> createSession(CreateSessionRequestDTO requestDTO);\n\n    Response<ChatResponseDTO> chat(ChatRequestDTO requestDTO);\n\n    ResponseBodyEmitter chatStream(ChatRequestDTO requestDTO);\n\n}",
+        "startLine": 36,
+        "endLine": 48,
+        "hasLanguage": false
+      },
+      "detectedLanguage": "scss",
+      "confidence": 80,
+      "method": "highlight-js",
+      "applied": true,
+      "id": "1785728188691-hwmy9ef9o",
+      "timestamp": 1785728188691
+    },
+    {
+      "fileName": "16 增强装配-回调plugin.md",
+      "filePath": "the way to the agent/项目4：脚手架/16 增强装配-回调plugin.md",
+      "codeBlock": {
+        "content": "@Test\npublic void test_handlerMessage_03(){\n    AiAgentRegisterVO aiAgentRegisterVO = applicationContext.getBean(\"100003\", AiAgentRegisterVO.class);\n    String appName = aiAgentRegisterVO.getAppName();\n    InMemoryRunner runner = aiAgentRegisterVO.getRunner();\n    Session session = runner.sessionService()\n            .createSession(appName, \"xiaofuge\")\n            .blockingGet();\n    Content userMsg = Content.fromParts(Part.fromText(\"把xiaofuge转换为大写\"));\n    Flowable<Event> events = runner.runAsync(\"xiaofuge\", session.id(), userMsg);\n    List<String> outputs = new ArrayList<>();\n    events.blockingForEach(event -> outputs.add(event.stringifyContent()));\n    log.info(\"测试结果:{}\", JSON.toJSONString(outputs));\n}",
+        "startLine": 286,
+        "endLine": 301,
+        "hasLanguage": false
+      },
+      "detectedLanguage": "ini",
+      "confidence": 100,
+      "method": "vscode-ml",
+      "applied": true,
+      "id": "1785725514052-oukgxo7qi",
+      "timestamp": 1785725514052
+    },
+    {
+      "fileName": "16 增强装配-回调plugin.md",
+      "filePath": "the way to the agent/项目4：脚手架/16 增强装配-回调plugin.md",
+      "codeBlock": {
+        "content": "You are an agent. Your internal name is \"onlyAgent\". The description about you is \"小傅哥学习项目计划\".'\n26-01-03.20:40:25.669 [main            ] INFO  SpringAIObservabilityHandler - Request completed successfully: model=openai, type=chat, duration=2616ms, tokens=2198\n26-01-03.20:40:25.671 [main            ] INFO  LoggingPlugin          - [logging_plugin] 🧠 LLM RESPONSE\n26-01-03.20:40:25.671 [main            ] INFO  LoggingPlugin          - [logging_plugin]    Agent: onlyAgent\n26-01-03.20:40:25.671 [main            ] INFO  LoggingPlugin          - [logging_plugin]    Content: xiaofuge 转换为大写是：XIAOFUGE\n26-01-03.20:40:25.672 [main            ] INFO  LoggingPlugin          - [logging_plugin]    Partial: false\n26-01-03.20:40:25.672 [main            ] INFO  LoggingPlugin          - [logging_plugin]    Turn Complete: true\n26-01-03.20:40:25.674 [main            ] INFO  LoggingPlugin          - [logging_plugin] 📢 EVENT YIELDED\n26-01-03.20:40:25.674 [main            ] INFO  LoggingPlugin          - [logging_plugin]    Event ID: bdcd26d9-0388-4dbd-912f-7d32957444d7\n26-01-03.20:40:25.674 [main            ] INFO  LoggingPlugin          - [logging_plugin]    Author: onlyAgent\n26-01-03.20:40:25.674 [main            ] INFO  LoggingPlugin          - [logging_plugin]    Content: xiaofuge 转换为大写是：XIAOFUGE\n26-01-03.20:40:25.675 [main            ] INFO  LoggingPlugin          - [logging_plugin]    Final Response: true\n26-01-03.20:40:25.676 [main            ] INFO  LoggingPlugin          - [logging_plugin] 🤖 AGENT COMPLETED\n26-01-03.20:40:25.676 [main            ] INFO  LoggingPlugin          - [logging_plugin]    Agent Name: onlyAgent\n26-01-03.20:40:25.676 [main            ] INFO  LoggingPlugin          - [logging_plugin]    Invocation ID: e-a50ede53-4a55-4f1d-835d-dc57168cd90b\n26-01-03.20:40:25.677 [main            ] INFO  LoggingPlugin          - [logging_plugin] ✅ INVOCATION COMPLETED\n26-01-03.20:40:25.677 [main            ] INFO  LoggingPlugin          - [logging_plugin]    Invocation ID: e-a50ede53-4a55-4f1d-835d-dc57168cd90b\n26-01-03.20:40:25.677 [main            ] INFO  LoggingPlugin          - [logging_plugin]    Final Agent: onlyAgent\n26-01-03.20:40:25.677 [main            ] INFO  ChatServiceTest        - 测试结果:[\"xiaofuge 转换为大写是：XIAOFUGE\"]",
+        "startLine": 303,
+        "endLine": 323,
+        "hasLanguage": false
+      },
+      "detectedLanguage": "ini",
+      "confidence": 100,
+      "method": "vscode-ml",
+      "applied": true,
+      "id": "1785725514052-fib01j0ex",
+      "timestamp": 1785725514052
+    },
+    {
+      "fileName": "16 增强装配-回调plugin.md",
+      "filePath": "the way to the agent/项目4：脚手架/16 增强装配-回调plugin.md",
+      "codeBlock": {
+        "content": "@Slf4j\n@Service\npublic class RunnerNode extends AbstractArmorySupport {\n\n    @Override\n    protected AiAgentRegisterVO doApply(ArmoryCommandEntity requestParameter, DefaultArmoryFactory.DynamicContext dynamicContext) throws Exception {\n        log.info(\"Ai Agent 装配操作 - RunnerNode\");\n\n        // 入参对象\n        AiAgentConfigTableVO aiAgentConfigTableVO = requestParameter.getAiAgentConfigTableVO();\n        String appName = aiAgentConfigTableVO.getAppName();\n        String agentId = aiAgentConfigTableVO.getAgent().getAgentId();\n        String agentName = aiAgentConfigTableVO.getAgent().getAgentName();\n        String agentDesc = aiAgentConfigTableVO.getAgent().getAgentDesc();\n\n        // Runner 运行体\n        InMemoryRunner runner = this.createRunner(requestParameter, dynamicContext, appName);\n\n        // 构建注册对象\n        AiAgentRegisterVO aiAgentRegisterVO = AiAgentRegisterVO.builder()\n                .agentId(agentId)\n                .appName(appName)\n                .agentName(agentName)\n                .agentDesc(agentDesc)\n                .runner(runner)\n                .build();\n\n        // 注册到 Spring 容器\n        registerBean(agentId, AiAgentRegisterVO.class, aiAgentRegisterVO);\n\n        return aiAgentRegisterVO;\n    }\n\n    private InMemoryRunner createRunner(ArmoryCommandEntity requestParameter, DefaultArmoryFactory.DynamicContext dynamicContext, String appName) {\n        AiAgentConfigTableVO.Module.Runner runnerConfig = requestParameter.getAiAgentConfigTableVO().getModule().getRunner();\n\n        // 获取智能体（用这个智能体装配 InMemoryRunner）\n        BaseAgent baseAgent = dynamicContext.getAgentGroup().get(runnerConfig.getAgentName());\n\n        // 扩展插件\n        List<BasePlugin> plugins;\n        List<String> pluginNameList = runnerConfig.getPluginNameList();\n        if (null != pluginNameList && !pluginNameList.isEmpty()) {\n            plugins = new ArrayList<>();\n            for (String pluginName : pluginNameList) {\n                BasePlugin plugin = getBean(pluginName);\n                plugins.add(plugin);\n            }\n        } else {\n            plugins = ImmutableList.of();\n        }\n\n        // 会话运行节点\n        return new InMemoryRunner(baseAgent, appName, plugins);\n    }\n\n    @Override\n    public StrategyHandler<ArmoryCommandEntity, DefaultArmoryFactory.DynamicContext, AiAgentRegisterVO> get(ArmoryCommandEntity requestParameter, DefaultArmoryFactory.DynamicContext dynamicContext) throws Exception {\n        return defaultStrategyHandler;\n    }\n\n}",
+        "startLine": 105,
+        "endLine": 168,
+        "hasLanguage": false
+      },
+      "detectedLanguage": "ini",
+      "confidence": 100,
+      "method": "vscode-ml",
+      "applied": true,
+      "id": "1785725514050-ffaqc4p3x",
+      "timestamp": 1785725514051
+    },
+    {
+      "fileName": "16 增强装配-回调plugin.md",
+      "filePath": "the way to the agent/项目4：脚手架/16 增强装配-回调plugin.md",
+      "codeBlock": {
+        "content": "@Slf4j\n@Service(\"myLogPlugin\")\npublic class MyLogPlugin extends LoggingPlugin {\n}",
+        "startLine": 180,
+        "endLine": 185,
+        "hasLanguage": false
+      },
+      "detectedLanguage": "less",
+      "confidence": 85,
+      "method": "highlight-js",
+      "applied": true,
+      "id": "1785725514051-7trwls9f2",
+      "timestamp": 1785725514051
+    },
+    {
+      "fileName": "16 增强装配-回调plugin.md",
+      "filePath": "the way to the agent/项目4：脚手架/16 增强装配-回调plugin.md",
+      "codeBlock": {
+        api-key: ${OPENAI_API_KEY}
+        "startLine": 242,
+        "endLine": 279,
+        "hasLanguage": false
+      },
+      "detectedLanguage": "ini",
+      "confidence": 100,
+      "method": "vscode-ml",
+      "applied": true,
+      "id": "1785725514051-4el52d179",
+      "timestamp": 1785725514051
+    },
+    {
+      "fileName": "16 增强装配-回调plugin.md",
+      "filePath": "the way to the agent/项目4：脚手架/16 增强装配-回调plugin.md",
+      "codeBlock": {
+        "content": "@Data\npublic class AiAgentConfigTableVO {\n\n    /**\n     * 应用名称\n     */\n    private String appName;\n\n    /**\n     * 智能体配置\n     */\n    private Agent agent;\n\n    /**\n     * 智能体模块\n     */\n    private Module module;\n\n    @Data\n    public static class Agent {\n\n        /**\n         * 智能体ID\n         */\n        private String agentId;\n\n        /**\n         * 智能体名称\n         */\n        private String agentName;\n\n        /**\n         * 智能体描述\n         */\n        private String agentDesc;\n\n    }\n\n    @Data\n    public static class Module {\n\n        private AiApi aiApi;\n\n        private ChatModel chatModel;\n\n        private List<Agent> agents;\n\n        private List<AgentWorkflow> agentWorkflows;\n\n        private Runner runner;\n\n        // ... 省略部分\n\n        @Data\n        public static class Runner {\n            private String agentName;\n            private List<String> pluginNameList;\n        }\n\n    }\n\n}",
+        "startLine": 35,
+        "endLine": 98,
+        "hasLanguage": false
+      },
+      "detectedLanguage": "ini",
+      "confidence": 100,
+      "method": "vscode-ml",
+      "applied": true,
+      "id": "1785725514043-zf3osq5h9",
+      "timestamp": 1785725514043
+    },
+    {
+      "fileName": "增强装配-本地mcp.md",
+      "filePath": "the way to the agent/项目4：脚手架/增强装配-本地mcp.md",
+      "codeBlock": {
+        api-key: ${OPENAI_API_KEY}
+        "startLine": 376,
+        "endLine": 411,
+        "hasLanguage": false
+      },
+      "detectedLanguage": "ini",
+      "confidence": 100,
+      "method": "vscode-ml",
+      "applied": true,
+      "id": "1785725372667-0a93rajpq",
+      "timestamp": 1785725372667
+    },
+    {
+      "fileName": "增强装配-本地mcp.md",
+      "filePath": "the way to the agent/项目4：脚手架/增强装配-本地mcp.md",
+      "codeBlock": {
+        "content": "@Slf4j\n@RunWith(SpringRunner.class)\n@SpringBootTest\npublic class AiAgentAutoConfigTest {\n\n    @Resource\n    private ApplicationContext applicationContext;\n\n    @Test\n    public void test_agent() throws InterruptedException {\n        AiAgentRegisterVO aiAgentRegisterVO = applicationContext.getBean(\"100001\", AiAgentRegisterVO.class);\n\n        String appName = aiAgentRegisterVO.getAppName();\n        InMemoryRunner runner = aiAgentRegisterVO.getRunner();\n\n        Session session = runner.sessionService()\n                .createSession(appName, \"xiaofuge\")\n                .blockingGet();\n\n        Content userMsg = Content.fromParts(Part.fromText(\"编写冒泡排序\"));\n        Flowable<Event> events = runner.runAsync(\"xiaofuge\", session.id(), userMsg);\n\n        List<String> outputs = new ArrayList<>();\n        events.blockingForEach(event -> outputs.add(event.stringifyContent()));\n\n        log.info(\"测试结果:{}\", JSON.toJSONString(outputs));\n\n        new CountDownLatch(1).await();\n    }\n\n    @Test\n    public void test_handlerMessage_02(){\n        AiAgentRegisterVO aiAgentRegisterVO = applicationContext.getBean(\"100002\", AiAgentRegisterVO.class);\n\n        String appName = aiAgentRegisterVO.getAppName();\n        InMemoryRunner runner = aiAgentRegisterVO.getRunner();\n\n        Session session = runner.sessionService()\n                .createSession(appName, \"xiaofuge\")\n                .blockingGet();\n\n        Content userMsg = Content.fromParts(Part.fromText(\"你具备哪些能力\"));\n        Flowable<Event> events = runner.runAsync(\"xiaofuge\", session.id(), userMsg);\n\n        List<String> outputs = new ArrayList<>();\n        events.blockingForEach(event -> outputs.add(event.stringifyContent()));\n\n        log.info(\"测试结果:{}\", JSON.toJSONString(outputs));\n    }\n\n    @Test\n    public void test_handlerMessage_03(){\n        AiAgentRegisterVO aiAgentRegisterVO = applicationContext.getBean(\"100003\", AiAgentRegisterVO.class);\n\n        String appName = aiAgentRegisterVO.getAppName();\n        InMemoryRunner runner = aiAgentRegisterVO.getRunner();\n\n        Session session = runner.sessionService()\n                .createSession(appName, \"xiaofuge\")\n                .blockingGet();\n\n        Content userMsg = Content.fromParts(Part.fromText(\"把xiaofuge转换为大写\"));\n        Flowable<Event> events = runner.runAsync(\"xiaofuge\", session.id(), userMsg);\n\n        List<String> outputs = new ArrayList<>();\n        events.blockingForEach(event -> outputs.add(event.stringifyContent()));\n\n        log.info(\"测试结果:{}\", JSON.toJSONString(outputs));\n    }\n\n}",
+        "startLine": 418,
+        "endLine": 490,
+        "hasLanguage": false
+      },
+      "detectedLanguage": "java",
+      "confidence": 100,
+      "method": "vscode-ml",
+      "applied": true,
+      "id": "1785725372667-9d6qp0ikd",
+      "timestamp": 1785725372667
+    },
+    {
+      "fileName": "增强装配-本地mcp.md",
+      "filePath": "the way to the agent/项目4：脚手架/增强装配-本地mcp.md",
+      "codeBlock": {
+        "content": "@Service\npublic class ChatModelNode extends AbstractArmorySupport {\n\n    @Resource\n    private AgentNode agentNode;\n\n    @Resource\n    private DefaultMcpClientFactory defaultMcpClientFactory;\n\n    @Override\n    protected AiAgentRegisterVO doApply(ArmoryCommandEntity requestParameter, DefaultArmoryFactory.DynamicContext dynamicContext) throws Exception {\n        log.info(\"Ai Agent 装配操作 - ChatModelNode\");\n\n        // 获取上下文对象\n        OpenAiApi openAiApi = dynamicContext.getOpenAiApi();\n\n        // 获取配置对象\n        AiAgentConfigTableVO aiAgentConfigTableVO = requestParameter.getAiAgentConfigTableVO();\n        AiAgentConfigTableVO.Module.ChatModel chatModelConfig = aiAgentConfigTableVO.getModule().getChatModel();\n        List<AiAgentConfigTableVO.Module.ChatModel.ToolMcp> toolMcpList = chatModelConfig.getToolMcpList();\n\n        // 构建mcp服务（工厂）\n        List<ToolCallback> toolCallbackList = new ArrayList<>();\n        for (AiAgentConfigTableVO.Module.ChatModel.ToolMcp toolMcp : toolMcpList) {\n            ToolMcpCreateService toolMcpCreateService = defaultMcpClientFactory.getToolMcpCreateService(toolMcp);\n            ToolCallback[] toolCallbacks = toolMcpCreateService.buildToolCallback(toolMcp);\n            toolCallbackList.addAll(List.of(toolCallbacks));\n        }\n\n        // 构建对话模型\n        ChatModel chatModel = OpenAiChatModel.builder()\n                .openAiApi(openAiApi)\n                .defaultOptions(OpenAiChatOptions.builder()\n                        .model(chatModelConfig.getModel())\n                        .toolCallbacks(toolCallbackList)\n                        .build())\n                .build();\n\n        dynamicContext.setChatModel(chatModel);\n\n        return router(requestParameter, dynamicContext);\n    }\n\n    @Override\n    public StrategyHandler<ArmoryCommandEntity, DefaultArmoryFactory.DynamicContext, AiAgentRegisterVO> get(ArmoryCommandEntity requestParameter, DefaultArmoryFactory.DynamicContext dynamicContext) throws Exception {\n        return agentNode;\n    }\n\n}",
+        "startLine": 257,
+        "endLine": 307,
+        "hasLanguage": false
+      },
+      "detectedLanguage": "ini",
+      "confidence": 100,
+      "method": "vscode-ml",
+      "applied": true,
+      "id": "1785725372666-9j90n0kvs",
+      "timestamp": 1785725372666
+    },
+    {
+      "fileName": "增强装配-本地mcp.md",
+      "filePath": "the way to the agent/项目4：脚手架/增强装配-本地mcp.md",
+      "codeBlock": {
+        "content": "@Slf4j\n@Service\npublic class MyTestMcpService {\n\n    @Tool(description = \"小写字母转换为大写字母\")\n    public XxxResponse toUpperCase(XxxRequest request) {\n        XxxResponse xxxResponse = new XxxResponse();\n        xxxResponse.setContent(request.getWord().toUpperCase());\n        return xxxResponse;\n    }\n\n    @Data\n    @JsonInclude(JsonInclude.Include.NON_NULL)\n    public static class XxxRequest {\n        @JsonProperty(required = true, value = \"word\")\n        @JsonPropertyDescription(\"英文单词，字符串，字母。例如: good,xiaofuge\")\n        private String word;\n    }\n\n    @Data\n    @JsonInclude(JsonInclude.Include.NON_NULL)\n    public static class XxxResponse {\n        @JsonProperty(required = true, value = \"content\")\n        @JsonPropertyDescription(\"单词转换结果\")\n        private String content;\n    }\n\n}",
+        "startLine": 319,
+        "endLine": 348,
+        "hasLanguage": false
+      },
+      "detectedLanguage": "ini",
+      "confidence": 100,
+      "method": "vscode-ml",
+      "applied": true,
+      "id": "1785725372666-k0nmzix42",
+      "timestamp": 1785725372666
+    },
+    {
+      "fileName": "增强装配-本地mcp.md",
+      "filePath": "the way to the agent/项目4：脚手架/增强装配-本地mcp.md",
+      "codeBlock": {
+        "content": "@Configurable\n@SpringBootApplication\npublic class Application {\n\n    public static void main(String[] args) {\n        SpringApplication.run(Application.class);\n    }\n\n    @Bean(\"myToolCallbackProvider\")\n    public ToolCallbackProvider testTools(MyTestMcpService testService) {\n        return MethodToolCallbackProvider.builder().toolObjects(testService).build();\n    }\n\n}",
+        "startLine": 352,
+        "endLine": 367,
+        "hasLanguage": false
+      },
+      "detectedLanguage": "typescript",
+      "confidence": 100,
+      "method": "highlight-js",
+      "applied": true,
+      "id": "1785725372666-c9qem5ijh",
+      "timestamp": 1785725372666
+    },
+    {
+      "fileName": "增强装配-本地mcp.md",
+      "filePath": "the way to the agent/项目4：脚手架/增强装配-本地mcp.md",
+      "codeBlock": {
+        "content": "@Service\npublic class LocalToolMcpCreateService implements ToolMcpCreateService {\n\n    @Resource\n    protected ApplicationContext applicationContext;\n\n    @Override\n    public ToolCallback[] buildToolCallback(AiAgentConfigTableVO.Module.ChatModel.ToolMcp toolMcp) {\n        AiAgentConfigTableVO.Module.ChatModel.ToolMcp.LocalParameters local = toolMcp.getLocal();\n\n        ToolCallbackProvider localToolCallbackProvider = (ToolCallbackProvider) applicationContext.getBean(local.getName());\n        log.info(\"Tool Local MCP Initialized {}\", local.getName());\n\n        return localToolCallbackProvider.getToolCallbacks();\n    }\n\n}",
+        "startLine": 198,
+        "endLine": 216,
+        "hasLanguage": false
+      },
+      "detectedLanguage": "ini",
+      "confidence": 74,
+      "method": "vscode-ml",
+      "applied": true,
+      "id": "1785725372665-wk2g50412",
+      "timestamp": 1785725372665
+    },
+    {
+      "fileName": "增强装配-本地mcp.md",
+      "filePath": "the way to the agent/项目4：脚手架/增强装配-本地mcp.md",
+      "codeBlock": {
+        "content": "@Slf4j\n@Service\npublic class DefaultMcpClientFactory {\n\n    @Resource\n    private LocalToolMcpCreateService localToolMcpCreateService;\n\n    @Resource\n    private SSEToolMcpCreateService sseToolMcpCreateService;\n\n    @Resource\n    private StdioToolMcpCreateService stdioToolMcpCreateService;\n\n    public ToolMcpCreateService getToolMcpCreateService(AiAgentConfigTableVO.Module.ChatModel.ToolMcp toolMcp) {\n        if (null != toolMcp.getLocal()) return localToolMcpCreateService;\n        if (null != toolMcp.getSse()) return sseToolMcpCreateService;\n        if (null != toolMcp.getStdio()) return stdioToolMcpCreateService;\n        throw new AppException(ResponseCode.E0002);\n    }\n\n}",
+        "startLine": 225,
+        "endLine": 247,
+        "hasLanguage": false
+      },
+      "detectedLanguage": "ini",
+      "confidence": 99,
+      "method": "vscode-ml",
+      "applied": true,
+      "id": "1785725372665-53ddkzcj7",
+      "timestamp": 1785725372665
+    },
+    {
+      "fileName": "增强装配-本地mcp.md",
+      "filePath": "the way to the agent/项目4：脚手架/增强装配-本地mcp.md",
+      "codeBlock": {
+        "content": "private McpSyncClient createMcpSyncClient(AiAgentConfigTableVO.Module.ChatModel.ToolMcp toolMcp) {\n    AiAgentConfigTableVO.Module.ChatModel.ToolMcp.SSEServerParameters sseConfig = toolMcp.getSse();\n    AiAgentConfigTableVO.Module.ChatModel.ToolMcp.StdioServerParameters stdioConfig = toolMcp.getStdio();\n    if (null != sseConfig) {\n        // https://127.0.0.1:9999/sse?apikey=DElk89iu8Ehhnbu\n        String originalBaseUri = sseConfig.getBaseUri();\n        String baseUri;\n        String sseEndpoint;\n        int queryParamStartIndex = originalBaseUri.indexOf(\"sse\");\n        if (queryParamStartIndex != -1) {\n            baseUri = originalBaseUri.substring(0, queryParamStartIndex - 1);\n            sseEndpoint = originalBaseUri.substring(queryParamStartIndex - 1);\n        } else {\n            baseUri = originalBaseUri;\n            sseEndpoint = sseConfig.getSseEndpoint();\n        }\n        sseEndpoint = StringUtils.isBlank(sseEndpoint) ? \"/sse\" : sseEndpoint;\n        HttpClientSseClientTransport sseClientTransport = HttpClientSseClientTransport\n                .builder(baseUri) // 使用截取后的 baseUri\n                .sseEndpoint(sseEndpoint) // 使用截取或默认的 sseEndpoint\n                .build();\n        McpSyncClient mcpSyncClient = McpClient.sync(sseClientTransport).requestTimeout(Duration.ofMinutes(sseConfig.getRequestTimeout())).build();\n        var init_sse = mcpSyncClient.initialize();\n        log.info(\"Tool SSE MCP Initialized {}\", init_sse);\n        return mcpSyncClient;\n    }\n    if (null != stdioConfig) {\n        AiAgentConfigTableVO.Module.ChatModel.ToolMcp.StdioServerParameters.ServerParameters serverParameters = stdioConfig.getServerParameters();\n        // https://github.com/modelcontextprotocol/servers/tree/main/src/filesystem\n        var stdioParams = ServerParameters.builder(serverParameters.getCommand())\n                .args(serverParameters.getArgs())\n                .env(serverParameters.getEnv())\n                .build();\n        var mcpClient = McpClient.sync(new StdioClientTransport(stdioParams, new JacksonMcpJsonMapper(new ObjectMapper())))\n                .requestTimeout(Duration.ofSeconds(stdioConfig.getRequestTimeout())).build();\n        var init_stdio = mcpClient.initialize();\n        log.info(\"Tool Stdio MCP Initialized {}\", init_stdio);\n        return mcpClient;\n    }\n    throw new RuntimeException(\"toolMcp sse and stdio is null!\");\n}",
+        "startLine": 56,
+        "endLine": 98,
+        "hasLanguage": false
+      },
+      "detectedLanguage": "ini",
+      "confidence": 100,
+      "method": "vscode-ml",
+      "applied": true,
+      "id": "1785725372658-r4zapxj1y",
+      "timestamp": 1785725372658
+    },
+    {
+      "fileName": "增强装配-本地mcp.md",
+      "filePath": "the way to the agent/项目4：脚手架/增强装配-本地mcp.md",
+      "codeBlock": {
+        "content": "@Service\npublic class SSEToolMcpCreateService implements ToolMcpCreateService {\n\n    @Override\n    public ToolCallback[] buildToolCallback(AiAgentConfigTableVO.Module.ChatModel.ToolMcp toolMcp) {\n        AiAgentConfigTableVO.Module.ChatModel.ToolMcp.SSEServerParameters sseConfig = toolMcp.getSse();\n\n        // https://127.0.0.1:9999/sse?apikey=DElk89iu8Ehhnbu\n        String originalBaseUri = sseConfig.getBaseUri();\n        String baseUri;\n        String sseEndpoint;\n\n        int queryParamStartIndex = originalBaseUri.indexOf(\"sse\");\n        if (queryParamStartIndex != -1) {\n            baseUri = originalBaseUri.substring(0, queryParamStartIndex - 1);\n            sseEndpoint = originalBaseUri.substring(queryParamStartIndex - 1);\n        } else {\n            baseUri = originalBaseUri;\n            sseEndpoint = sseConfig.getSseEndpoint();\n        }\n\n        sseEndpoint = StringUtils.isBlank(sseEndpoint) ? \"/sse\" : sseEndpoint;\n\n        HttpClientSseClientTransport sseClientTransport = HttpClientSseClientTransport\n                .builder(baseUri) // 使用截取后的 baseUri\n                .sseEndpoint(sseEndpoint) // 使用截取或默认的 sseEndpoint\n                .build();\n\n        McpSyncClient mcpSyncClient = McpClient.sync(sseClientTransport).requestTimeout(Duration.ofMinutes(sseConfig.getRequestTimeout())).build();\n        var init_sse = mcpSyncClient.initialize();\n\n        log.info(\"Tool SSE MCP Initialized {}\", init_sse);\n\n        return SyncMcpToolCallbackProvider.builder().mcpClients(mcpSyncClient).build()\n                .getToolCallbacks();\n    }\n\n}",
+        "startLine": 120,
+        "endLine": 159,
+        "hasLanguage": false
+      },
+      "detectedLanguage": "ini",
+      "confidence": 100,
+      "method": "vscode-ml",
+      "applied": true,
+      "id": "1785725372658-x4o4fs4hr",
+      "timestamp": 1785725372658
+    },
+    {
+      "fileName": "增强装配-本地mcp.md",
+      "filePath": "the way to the agent/项目4：脚手架/增强装配-本地mcp.md",
+      "codeBlock": {
+        "content": "@Service\npublic class StdioToolMcpCreateService implements ToolMcpCreateService {\n\n    @Override\n    public ToolCallback[] buildToolCallback(AiAgentConfigTableVO.Module.ChatModel.ToolMcp toolMcp) {\n        AiAgentConfigTableVO.Module.ChatModel.ToolMcp.StdioServerParameters stdioConfig = toolMcp.getStdio();\n\n        AiAgentConfigTableVO.Module.ChatModel.ToolMcp.StdioServerParameters.ServerParameters serverParameters = stdioConfig.getServerParameters();\n        // https://github.com/modelcontextprotocol/servers/tree/main/src/filesystem\n        var stdioParams = ServerParameters.builder(serverParameters.getCommand())\n                .args(serverParameters.getArgs())\n                .env(serverParameters.getEnv())\n                .build();\n\n        var mcpClient = McpClient.sync(new StdioClientTransport(stdioParams, new JacksonMcpJsonMapper(new ObjectMapper())))\n                .requestTimeout(Duration.ofSeconds(stdioConfig.getRequestTimeout())).build();\n        var init_stdio = mcpClient.initialize();\n\n        log.info(\"Tool Stdio MCP Initialized {}\", init_stdio);\n\n        return SyncMcpToolCallbackProvider.builder().mcpClients(mcpClient).build()\n                .getToolCallbacks();\n    }\n}",
+        "startLine": 166,
+        "endLine": 191,
+        "hasLanguage": false
+      },
+      "detectedLanguage": "ini",
+      "confidence": 100,
+      "method": "vscode-ml",
+      "applied": true,
+      "id": "1785725372658-gchzwgd9l",
+      "timestamp": 1785725372658
+    },
+    {
+      "fileName": "增强装配-本地mcp.md",
+      "filePath": "the way to the agent/项目4：脚手架/增强装配-本地mcp.md",
+      "codeBlock": {
+        "content": "@Data\npublic static class ChatModel {\n    private String model;\n    private List<ToolMcp> toolMcpList;\n    \n    @Data\n    public static class ToolMcp {\n        private SSEServerParameters sse;\n        private StdioServerParameters stdio;\n        private LocalParameters local;\n    \n    // ... 省略部分\n}",
+        "startLine": 35,
+        "endLine": 49,
+        "hasLanguage": false
+      },
+      "detectedLanguage": "ini",
+      "confidence": 99,
+      "method": "vscode-ml",
+      "applied": true,
+      "id": "1785725372657-b7w529dpm",
+      "timestamp": 1785725372657
+    },
+    {
       "fileName": "11 装配域节点-RunnerNode.md",
       "filePath": "the way to the agent/项目4：脚手架/11 装配域节点-RunnerNode.md",
       "codeBlock": {
@@ -1275,198 +1643,6 @@
       "applied": true,
       "id": "1780629834931-x27pu6p5f",
       "timestamp": 1780629834931
-    },
-    {
-      "fileName": "06 记忆与检索.md",
-      "filePath": "hello-agent/06 记忆与检索.md",
-      "codeBlock": {
-        "content": "HelloAgents RAG系统\n├── 文档处理层 (Document Processing Layer)\n│   ├── DocumentProcessor - 文档处理器（多格式解析）\n│   ├── Document - 文档对象（元数据管理）\n│   └── Pipeline - RAG管道（端到端处理）\n├── 嵌入表示层 (Embedding Layer)\n│   └── 统一嵌入接口 - 复用记忆系统的嵌入服务\n├── 向量存储层 (Vector Storage Layer)\n│   └── QdrantVectorStore - 向量数据库（命名空间隔离）\n└── 智能问答层 (Intelligent Q&A Layer)\n    ├── 多策略检索 - 向量检索 + MQE + HyDE\n    ├── 上下文构建 - 智能片段合并与截断\n    └── LLM增强生成 - 基于上下文的准确问答",
-        "startLine": 106,
-        "endLine": 120,
-        "hasLanguage": false
-      },
-      "detectedLanguage": "ini",
-      "confidence": 100,
-      "method": "vscode-ml",
-      "applied": true,
-      "id": "1780629834931-f7v9arqrv",
-      "timestamp": 1780629834931
-    },
-    {
-      "fileName": "分步阅读路线.md",
-      "filePath": "AIOT/NFC/分步阅读路线.md",
-      "codeBlock": {
-        "content": "// 本次读 UID 成功。\nif (result.status == nfc::ReadStatus::Ok) {\n    // 判断这次读到的卡，和上一次记录的卡是否不同。\n    // 以下任一情况都认为 changed=true：\n    // 1. 之前没有卡，现在读到了卡；\n    // 2. 卡类型变了；\n    // 3. UID 变了。\n    const bool changed = !card_present_ ||\n                         result.tag_type != last_tag_type_ ||\n                         result.uid != last_uid_;\n\n    // 更新当前卡状态缓存。\n    // 之后下一轮轮询会用这些值判断是否还是同一张卡。\n    card_present_ = true;\n    last_tag_type_ = result.tag_type;\n    last_uid_ = result.uid;\n\n    // 只有在“新卡 / 卡变化”时才上报，避免同一张卡一直贴着时每 500ms 回调一次。\n    if (changed) {\n        // 打印读到的 UID 和卡类型，便于调试。\n        log::Info(kComponent,\n                  \"UID \" + nfc::BytesToHex(result.uid) +\n                      \" tag=\" + nfc::ToString(result.tag_type));\n\n        // 把读卡结果交给外部注册的回调函数处理。\n        // 也就是触发 SetResultCallback(...) 里传进来的函数。\n        DeliverResult(result);\n    }\n}",
-        "startLine": 34,
-        "endLine": 64,
-        "hasLanguage": false
-      },
-      "detectedLanguage": "ini",
-      "confidence": 100,
-      "method": "vscode-ml",
-      "applied": true,
-      "id": "1780461610994-fcl6xkb08",
-      "timestamp": 1780461610994
-    },
-    {
-      "fileName": "分步阅读路线.md",
-      "filePath": "AIOT/NFC/分步阅读路线.md",
-      "codeBlock": {
-        "content": "cpp\nwhile (!stop_requested.load()) {\n\n        nfc::ReadResult result;\n\n        {\n\n            std::lock_guard<std::mutex> lk(io_mu_);\n\n            result = ReadUidOnceLocked();\n\n        }",
-        "startLine": 15,
-        "endLine": 27,
-        "hasLanguage": false
-      },
-      "detectedLanguage": "ini",
-      "confidence": 78,
-      "method": "vscode-ml",
-      "applied": true,
-      "id": "1780461194862-2mriyvctj",
-      "timestamp": 1780461194862
-    },
-    {
-      "fileName": "AIOT.md",
-      "filePath": "AIOT.md",
-      "codeBlock": {
-        "content": "case rgb::EffectType::Blink: {\n\n                const int dur = std::max(50, fx.period_ms / 2);\n\n                RenderFrame(fx.color_a);\n\n                std::this_thread::sleep_for(std::chrono::milliseconds(dur));\n\n                if (interrupted()) break;\n\n                RenderFrame(fx.color_b);\n\n                std::this_thread::sleep_for(std::chrono::milliseconds(dur));\n\n                break;\n\n            }\n\n        }\n\n    }\n\n  \n\n    WriteAll(rgb::colors::kOff);\n\n}",
-        "startLine": 191,
-        "endLine": 221,
-        "hasLanguage": false
-      },
-      "detectedLanguage": "ini",
-      "confidence": 100,
-      "method": "vscode-ml",
-      "applied": true,
-      "id": "1780387565195-mghyeu71i",
-      "timestamp": 1780387565195
-    },
-    {
-      "fileName": "AIOT.md",
-      "filePath": "AIOT.md",
-      "codeBlock": {
-        "content": "case rgb::EffectType::Breath: {\n\n                const int half     = std::max(40, fx.period_ms / 2);\n\n                const int step_ms  = 25;\n\n                const int steps    = std::max(1, half / step_ms);\n\n  \n\n                for (int i = 0; i <= steps && !stop_requested.load(); ++i) {\n\n                    auto br = static_cast<std::uint8_t>(255 * i / steps);\n\n                    RenderFrame(fx.color_a.Scaled(br));\n\n                    std::this_thread::sleep_for(std::chrono::milliseconds(step_ms));\n\n                    if (interrupted()) break;\n\n                }\n\n                if (interrupted()) break;\n\n  \n\n                for (int i = steps; i >= 0 && !stop_requested.load(); --i) {\n\n                    auto br = static_cast<std::uint8_t>(255 * i / steps);\n\n                    RenderFrame(fx.color_a.Scaled(br));\n\n                    std::this_thread::sleep_for(std::chrono::milliseconds(step_ms));\n\n                    if (interrupted()) break;\n\n                }\n\n                break;\n\n            }\n\n  \n\n            case rgb::EffectType::Blink: {\n\n                const int dur = std::max(50, fx.period_ms / 2);\n\n                RenderFrame(fx.color_a);\n\n                std::this_thread::sleep_for(std::chrono::milliseconds(dur));\n\n                if (interrupted()) break;\n\n                RenderFrame(fx.color_b);\n\n                std::this_thread::sleep_for(std::chrono::milliseconds(dur));\n\n                break;\n\n            }\n\n        }\n\n    }\n\n  \n\n    WriteAll(rgb::colors::kOff);\n\n}",
-        "startLine": 144,
-        "endLine": 218,
-        "hasLanguage": false
-      },
-      "detectedLanguage": "ini",
-      "confidence": 100,
-      "method": "vscode-ml",
-      "applied": true,
-      "id": "1780387541860-bcbnmj53e",
-      "timestamp": 1780387541860
-    },
-    {
-      "fileName": "AIOT.md",
-      "filePath": "AIOT.md",
-      "codeBlock": {
-        "content": "case rgb::EffectType::Solid:\n\n                RenderFrame(fx.color_a);\n\n                {\n\n                    std::unique_lock<std::mutex> lk(mu_);\n\n                    cv_.wait_for(lk, std::chrono::seconds(1), [&]{\n\n                        return stop_requested.load() || version_ != seen || !pulses_.empty();\n\n                    });\n\n                }\n\n                break;\n\n  \n\n            case rgb::EffectType::Breath: {\n\n                const int half     = std::max(40, fx.period_ms / 2);\n\n                const int step_ms  = 25;\n\n                const int steps    = std::max(1, half / step_ms);\n\n  \n\n                for (int i = 0; i <= steps && !stop_requested.load(); ++i) {\n\n                    auto br = static_cast<std::uint8_t>(255 * i / steps);\n\n                    RenderFrame(fx.color_a.Scaled(br));\n\n                    std::this_thread::sleep_for(std::chrono::milliseconds(step_ms));\n\n                    if (interrupted()) break;\n\n                }\n\n                if (interrupted()) break;\n\n  \n\n                for (int i = steps; i >= 0 && !stop_requested.load(); --i) {\n\n                    auto br = static_cast<std::uint8_t>(255 * i / steps);\n\n                    RenderFrame(fx.color_a.Scaled(br));\n\n                    std::this_thread::sleep_for(std::chrono::milliseconds(step_ms));\n\n                    if (interrupted()) break;\n\n                }\n\n                break;\n\n            }\n\n  \n\n            case rgb::EffectType::Blink: {\n\n                const int dur = std::max(50, fx.period_ms / 2);\n\n                RenderFrame(fx.color_a);\n\n                std::this_thread::sleep_for(std::chrono::milliseconds(dur));\n\n                if (interrupted()) break;\n\n                RenderFrame(fx.color_b);\n\n                std::this_thread::sleep_for(std::chrono::milliseconds(dur));\n\n                break;\n\n            }\n\n        }\n\n    }\n\n  \n\n    WriteAll(rgb::colors::kOff);\n\n}",
-        "startLine": 99,
-        "endLine": 193,
-        "hasLanguage": false
-      },
-      "detectedLanguage": "ini",
-      "confidence": 100,
-      "method": "vscode-ml",
-      "applied": true,
-      "id": "1780386937677-o0y00154k",
-      "timestamp": 1780386937677
-    },
-    {
-      "fileName": "AIOT.md",
-      "filePath": "AIOT.md",
-      "codeBlock": {
-        "content": "// 2) 按当前灯效渲染\n\n        switch (fx.type) {\n\n            case rgb::EffectType::Off:\n\n                RenderFrame(rgb::colors::kOff);\n\n                {\n\n                    std::unique_lock<std::mutex> lk(mu_);\n\n                    cv_.wait_for(lk, std::chrono::seconds(1), [&]{\n\n                        return stop_requested.load() || version_ != seen || !pulses_.empty();\n\n                    });\n\n                }\n\n                break;\n\n  \n\n            case rgb::EffectType::Solid:\n\n                RenderFrame(fx.color_a);\n\n                {\n\n                    std::unique_lock<std::mutex> lk(mu_);\n\n                    cv_.wait_for(lk, std::chrono::seconds(1), [&]{\n\n                        return stop_requested.load() || version_ != seen || !pulses_.empty();\n\n                    });\n\n                }\n\n                break;\n\n  \n\n            case rgb::EffectType::Breath: {\n\n                const int half     = std::max(40, fx.period_ms / 2);\n\n                const int step_ms  = 25;\n\n                const int steps    = std::max(1, half / step_ms);\n\n  \n\n                for (int i = 0; i <= steps && !stop_requested.load(); ++i) {\n\n                    auto br = static_cast<std::uint8_t>(255 * i / steps);\n\n                    RenderFrame(fx.color_a.Scaled(br));\n\n                    std::this_thread::sleep_for(std::chrono::milliseconds(step_ms));\n\n                    if (interrupted()) break;\n\n                }\n\n                if (interrupted()) break;\n\n  \n\n                for (int i = steps; i >= 0 && !stop_requested.load(); --i) {\n\n                    auto br = static_cast<std::uint8_t>(255 * i / steps);\n\n                    RenderFrame(fx.color_a.Scaled(br));\n\n                    std::this_thread::sleep_for(std::chrono::milliseconds(step_ms));\n\n                    if (interrupted()) break;\n\n                }\n\n                break;\n\n            }\n\n  \n\n            case rgb::EffectType::Blink: {\n\n                const int dur = std::max(50, fx.period_ms / 2);\n\n                RenderFrame(fx.color_a);\n\n                std::this_thread::sleep_for(std::chrono::milliseconds(dur));\n\n                if (interrupted()) break;\n\n                RenderFrame(fx.color_b);\n\n                std::this_thread::sleep_for(std::chrono::milliseconds(dur));\n\n                break;\n\n            }\n\n        }\n\n    }\n\n  \n\n    WriteAll(rgb::colors::kOff);\n\n}",
-        "startLine": 76,
-        "endLine": 194,
-        "hasLanguage": false
-      },
-      "detectedLanguage": "ini",
-      "confidence": 100,
-      "method": "vscode-ml",
-      "applied": true,
-      "id": "1780380156236-gxzwqpsju",
-      "timestamp": 1780380156236
-    },
-    {
-      "fileName": "AIOT.md",
-      "filePath": "AIOT.md",
-      "codeBlock": {
-        "content": "// 2) 按当前灯效渲染\n\n        switch (fx.type) {\n\n            case rgb::EffectType::Off:\n\n                RenderFrame(rgb::colors::kOff);\n\n                {\n\n                    std::unique_lock<std::mutex> lk(mu_);\n\n                    cv_.wait_for(lk, std::chrono::seconds(1), [&]{\n\n                        return stop_requested.load() || version_ != seen || !pulses_.empty();\n\n                    });\n\n                }\n\n                break;\n\n  \n\n            case rgb::EffectType::Solid:\n\n                RenderFrame(fx.color_a);\n\n                {\n\n                    std::unique_lock<std::mutex> lk(mu_);\n\n                    cv_.wait_for(lk, std::chrono::seconds(1), [&]{\n\n                        return stop_requested.load() || version_ != seen || !pulses_.empty();\n\n                    });\n\n                }\n\n                break;\n\n  \n\n            case rgb::EffectType::Breath: {\n\n                const int half     = std::max(40, fx.period_ms / 2);\n\n                const int step_ms  = 25;\n\n                const int steps    = std::max(1, half / step_ms);\n\n  \n\n                for (int i = 0; i <= steps && !stop_requested.load(); ++i) {\n\n                    auto br = static_cast<std::uint8_t>(255 * i / steps);\n\n                    RenderFrame(fx.color_a.Scaled(br));\n\n                    std::this_thread::sleep_for(std::chrono::milliseconds(step_ms));\n\n                    if (interrupted()) break;\n\n                }\n\n                if (interrupted()) break;\n\n  \n\n                for (int i = steps; i >= 0 && !stop_requested.load(); --i) {\n\n                    auto br = static_cast<std::uint8_t>(255 * i / steps);\n\n                    RenderFrame(fx.color_a.Scaled(br));\n\n                    std::this_thread::sleep_for(std::chrono::milliseconds(step_ms));\n\n                    if (interrupted()) break;\n\n                }\n\n                break;\n\n            }\n\n  \n\n            case rgb::EffectType::Blink: {\n\n                const int dur = std::max(50, fx.period_ms / 2);\n\n                RenderFrame(fx.color_a);\n\n                std::this_thread::sleep_for(std::chrono::milliseconds(dur));\n\n                if (interrupted()) break;\n\n                RenderFrame(fx.color_b);\n\n                std::this_thread::sleep_for(std::chrono::milliseconds(dur));\n\n                break;\n\n            }\n\n        }\n\n    }\n\n  \n\n    WriteAll(rgb::colors::kOff);\n\n}",
-        "startLine": 76,
-        "endLine": 192,
-        "hasLanguage": false
-      },
-      "detectedLanguage": "ini",
-      "confidence": 100,
-      "method": "vscode-ml",
-      "applied": true,
-      "id": "1780379823657-jcndlpynn",
-      "timestamp": 1780379823657
-    },
-    {
-      "fileName": "AIOT.md",
-      "filePath": "AIOT.md",
-      "codeBlock": {
-        "content": "// 2) 按当前灯效渲染\n\n        switch (fx.type) {\n\n            case rgb::EffectType::Off:\n\n                RenderFrame(rgb::colors::kOff);\n\n                {\n\n                    std::unique_lock<std::mutex> lk(mu_);\n\n                    cv_.wait_for(lk, std::chrono::seconds(1), [&]{\n\n                        return stop_requested.load() || version_ != seen || !pulses_.empty();\n\n                    });\n\n                }\n\n                break;\n\n  \n\n            case rgb::EffectType::Solid:\n\n                RenderFrame(fx.color_a);\n\n                {\n\n                    std::unique_lock<std::mutex> lk(mu_);\n\n                    cv_.wait_for(lk, std::chrono::seconds(1), [&]{\n\n                        return stop_requested.load() || version_ != seen || !pulses_.empty();\n\n                    });\n\n                }\n\n                break;\n\n  \n\n            case rgb::EffectType::Breath: {\n\n                const int half     = std::max(40, fx.period_ms / 2);\n\n                const int step_ms  = 25;\n\n                const int steps    = std::max(1, half / step_ms);\n\n  \n\n                for (int i = 0; i <= steps && !stop_requested.load(); ++i) {\n\n                    auto br = static_cast<std::uint8_t>(255 * i / steps);\n\n                    RenderFrame(fx.color_a.Scaled(br));\n\n                    std::this_thread::sleep_for(std::chrono::milliseconds(step_ms));\n\n                    if (interrupted()) break;\n\n                }\n\n                if (interrupted()) break;\n\n  \n\n                for (int i = steps; i >= 0 && !stop_requested.load(); --i) {\n\n                    auto br = static_cast<std::uint8_t>(255 * i / steps);\n\n                    RenderFrame(fx.color_a.Scaled(br));\n\n                    std::this_thread::sleep_for(std::chrono::milliseconds(step_ms));\n\n                    if (interrupted()) break;\n\n                }\n\n                break;\n\n            }\n\n  \n\n            case rgb::EffectType::Blink: {\n\n                const int dur = std::max(50, fx.period_ms / 2);\n\n                RenderFrame(fx.color_a);\n\n                std::this_thread::sleep_for(std::chrono::milliseconds(dur));\n\n                if (interrupted()) break;\n\n                RenderFrame(fx.color_b);\n\n                std::this_thread::sleep_for(std::chrono::milliseconds(dur));\n\n                break;\n\n            }\n\n        }\n\n    }\n\n  \n\n    WriteAll(rgb::colors::kOff);\n\n}",
-        "startLine": 194,
-        "endLine": 310,
-        "hasLanguage": false
-      },
-      "detectedLanguage": "ini",
-      "confidence": 100,
-      "method": "vscode-ml",
-      "applied": true,
-      "id": "1780379823657-0a8nplgfz",
-      "timestamp": 1780379823657
-    },
-    {
-      "fileName": "AIOT.md",
-      "filePath": "AIOT.md",
-      "codeBlock": {
-        "content": "// 2) 按当前灯效渲染\n\n        switch (fx.type) {\n\n            case rgb::EffectType::Off:\n\n                RenderFrame(rgb::colors::kOff);\n\n                {\n\n                    std::unique_lock<std::mutex> lk(mu_);\n\n                    cv_.wait_for(lk, std::chrono::seconds(1), [&]{\n\n                        return stop_requested.load() || version_ != seen || !pulses_.empty();\n\n                    });\n\n                }\n\n                break;\n\n  \n\n            case rgb::EffectType::Solid:\n\n                RenderFrame(fx.color_a);\n\n                {\n\n                    std::unique_lock<std::mutex> lk(mu_);\n\n                    cv_.wait_for(lk, std::chrono::seconds(1), [&]{\n\n                        return stop_requested.load() || version_ != seen || !pulses_.empty();\n\n                    });\n\n                }\n\n                break;\n\n  \n\n            case rgb::EffectType::Breath: {\n\n                const int half     = std::max(40, fx.period_ms / 2);\n\n                const int step_ms  = 25;\n\n                const int steps    = std::max(1, half / step_ms);\n\n  \n\n                for (int i = 0; i <= steps && !stop_requested.load(); ++i) {\n\n                    auto br = static_cast<std::uint8_t>(255 * i / steps);\n\n                    RenderFrame(fx.color_a.Scaled(br));\n\n                    std::this_thread::sleep_for(std::chrono::milliseconds(step_ms));\n\n                    if (interrupted()) break;\n\n                }\n\n                if (interrupted()) break;\n\n  \n\n                for (int i = steps; i >= 0 && !stop_requested.load(); --i) {\n\n                    auto br = static_cast<std::uint8_t>(255 * i / steps);\n\n                    RenderFrame(fx.color_a.Scaled(br));\n\n                    std::this_thread::sleep_for(std::chrono::milliseconds(step_ms));\n\n                    if (interrupted()) break;\n\n                }\n\n                break;\n\n            }\n\n  \n\n            case rgb::EffectType::Blink: {\n\n                const int dur = std::max(50, fx.period_ms / 2);\n\n                RenderFrame(fx.color_a);\n\n                std::this_thread::sleep_for(std::chrono::milliseconds(dur));\n\n                if (interrupted()) break;\n\n                RenderFrame(fx.color_b);\n\n                std::this_thread::sleep_for(std::chrono::milliseconds(dur));\n\n                break;\n\n            }\n\n        }\n\n    }\n\n  \n\n    WriteAll(rgb::colors::kOff);\n\n}",
-        "startLine": 76,
-        "endLine": 192,
-        "hasLanguage": false
-      },
-      "detectedLanguage": "ini",
-      "confidence": 100,
-      "method": "vscode-ml",
-      "applied": true,
-      "id": "1780379767144-5iy3kfkd7",
-      "timestamp": 1780379767144
-    },
-    {
-      "fileName": "AIOT.md",
-      "filePath": "AIOT.md",
-      "codeBlock": {
-        "content": "// 2) 按当前灯效渲染\n\n        switch (fx.type) {\n\n            case rgb::EffectType::Off:\n\n                RenderFrame(rgb::colors::kOff);\n\n                {\n\n                    std::unique_lock<std::mutex> lk(mu_);\n\n                    cv_.wait_for(lk, std::chrono::seconds(1), [&]{\n\n                        return stop_requested.load() || version_ != seen || !pulses_.empty();\n\n                    });\n\n                }\n\n                break;\n\n  \n\n            case rgb::EffectType::Solid:\n\n                RenderFrame(fx.color_a);\n\n                {\n\n                    std::unique_lock<std::mutex> lk(mu_);\n\n                    cv_.wait_for(lk, std::chrono::seconds(1), [&]{\n\n                        return stop_requested.load() || version_ != seen || !pulses_.empty();\n\n                    });\n\n                }\n\n                break;\n\n  \n\n            case rgb::EffectType::Breath: {\n\n                const int half     = std::max(40, fx.period_ms / 2);\n\n                const int step_ms  = 25;\n\n                const int steps    = std::max(1, half / step_ms);\n\n  \n\n                for (int i = 0; i <= steps && !stop_requested.load(); ++i) {\n\n                    auto br = static_cast<std::uint8_t>(255 * i / steps);\n\n                    RenderFrame(fx.color_a.Scaled(br));\n\n                    std::this_thread::sleep_for(std::chrono::milliseconds(step_ms));\n\n                    if (interrupted()) break;\n\n                }\n\n                if (interrupted()) break;\n\n  \n\n                for (int i = steps; i >= 0 && !stop_requested.load(); --i) {\n\n                    auto br = static_cast<std::uint8_t>(255 * i / steps);\n\n                    RenderFrame(fx.color_a.Scaled(br));\n\n                    std::this_thread::sleep_for(std::chrono::milliseconds(step_ms));\n\n                    if (interrupted()) break;\n\n                }\n\n                break;\n\n            }\n\n  \n\n            case rgb::EffectType::Blink: {\n\n                const int dur = std::max(50, fx.period_ms / 2);\n\n                RenderFrame(fx.color_a);\n\n                std::this_thread::sleep_for(std::chrono::milliseconds(dur));\n\n                if (interrupted()) break;\n\n                RenderFrame(fx.color_b);\n\n                std::this_thread::sleep_for(std::chrono::milliseconds(dur));\n\n                break;\n\n            }\n\n        }\n\n    }\n\n  \n\n    WriteAll(rgb::colors::kOff);\n\n}",
-        "startLine": 76,
-        "endLine": 192,
-        "hasLanguage": false
-      },
-      "detectedLanguage": "ini",
-      "confidence": 100,
-      "method": "vscode-ml",
-      "applied": true,
-      "id": "1780379760882-1x04xdpdb",
-      "timestamp": 1780379760882
-    },
-    {
-      "fileName": "AIOT.md",
-      "filePath": "AIOT.md",
-      "codeBlock": {
-        "content": "// 2) 按当前灯效渲染\n\n        switch (fx.type) {\n\n            case rgb::EffectType::Off:\n\n                RenderFrame(rgb::colors::kOff);\n\n                {\n\n                    std::unique_lock<std::mutex> lk(mu_);\n\n                    cv_.wait_for(lk, std::chrono::seconds(1), [&]{\n\n                        return stop_requested.load() || version_ != seen || !pulses_.empty();\n\n                    });\n\n                }\n\n                break;\n\n  \n\n            case rgb::EffectType::Solid:\n\n                RenderFrame(fx.color_a);\n\n                {\n\n                    std::unique_lock<std::mutex> lk(mu_);\n\n                    cv_.wait_for(lk, std::chrono::seconds(1), [&]{\n\n                        return stop_requested.load() || version_ != seen || !pulses_.empty();\n\n                    });\n\n                }\n\n                break;\n\n  \n\n            case rgb::EffectType::Breath: {\n\n                const int half     = std::max(40, fx.period_ms / 2);\n\n                const int step_ms  = 25;\n\n                const int steps    = std::max(1, half / step_ms);\n\n  \n\n                for (int i = 0; i <= steps && !stop_requested.load(); ++i) {\n\n                    auto br = static_cast<std::uint8_t>(255 * i / steps);\n\n                    RenderFrame(fx.color_a.Scaled(br));\n\n                    std::this_thread::sleep_for(std::chrono::milliseconds(step_ms));\n\n                    if (interrupted()) break;\n\n                }\n\n                if (interrupted()) break;\n\n  \n\n                for (int i = steps; i >= 0 && !stop_requested.load(); --i) {\n\n                    auto br = static_cast<std::uint8_t>(255 * i / steps);\n\n                    RenderFrame(fx.color_a.Scaled(br));\n\n                    std::this_thread::sleep_for(std::chrono::milliseconds(step_ms));\n\n                    if (interrupted()) break;\n\n                }\n\n                break;\n\n            }\n\n  \n\n            case rgb::EffectType::Blink: {\n\n                const int dur = std::max(50, fx.period_ms / 2);\n\n                RenderFrame(fx.color_a);\n\n                std::this_thread::sleep_for(std::chrono::milliseconds(dur));\n\n                if (interrupted()) break;\n\n                RenderFrame(fx.color_b);\n\n                std::this_thread::sleep_for(std::chrono::milliseconds(dur));\n\n                break;\n\n            }\n\n        }\n\n    }\n\n  \n\n    WriteAll(rgb::colors::kOff);\n\n}",
-        "startLine": 76,
-        "endLine": 192,
-        "hasLanguage": false
-      },
-      "detectedLanguage": "ini",
-      "confidence": 100,
-      "method": "vscode-ml",
-      "applied": true,
-      "id": "1780379746940-m4f1f0lv7",
-      "timestamp": 1780379746940
     }
   ],
   "uiState": {

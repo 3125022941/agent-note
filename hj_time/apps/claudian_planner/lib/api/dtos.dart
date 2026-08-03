@@ -55,6 +55,7 @@ class ItemDto {
     this.lastImportedAt,
     this.externalRemovedAt,
     this.remindedAt,
+    this.completedAt,
   });
 
   final String id;
@@ -77,6 +78,7 @@ class ItemDto {
   final DateTime? lastImportedAt;
   final DateTime? externalRemovedAt;
   final DateTime? remindedAt;
+  final DateTime? completedAt;
 
   factory ItemDto.fromJson(Map<String, dynamic> json) => ItemDto(
         id: json['id'] as String,
@@ -99,6 +101,7 @@ class ItemDto {
         lastImportedAt: _parseDate(json['last_imported_at']),
         externalRemovedAt: _parseDate(json['external_removed_at']),
         remindedAt: _parseDate(json['reminded_at']),
+        completedAt: _parseDate(json['completed_at']),
       );
 
   Map<String, dynamic> toJson() => {
@@ -123,6 +126,7 @@ class ItemDto {
         if (lastImportedAt != null) 'last_imported_at': lastImportedAt!.toIso8601String(),
         if (externalRemovedAt != null) 'external_removed_at': externalRemovedAt!.toIso8601String(),
         if (remindedAt != null) 'reminded_at': remindedAt!.toIso8601String(),
+        if (completedAt != null) 'completed_at': completedAt!.toIso8601String(),
       };
 }
 
@@ -330,3 +334,44 @@ class ErrorEvent extends AgentEvent {
 
 DateTime? _parseDate(Object? value) =>
     value == null ? null : DateTime.parse(value as String);
+
+/// 热力图单日数据点（对应 Python HeatmapPoint）
+class HeatmapPointDto {
+  const HeatmapPointDto({
+    required this.date,
+    required this.completed,
+    required this.scheduled,
+  });
+
+  final String date; // YYYY-MM-DD
+  final int completed;
+  final int scheduled;
+
+  factory HeatmapPointDto.fromJson(Map<String, dynamic> json) => HeatmapPointDto(
+        date: json['date'] as String,
+        completed: json['completed'] as int,
+        scheduled: json['scheduled'] as int,
+      );
+}
+
+/// 主动消息未读计数（对应 Python UnreadResult）
+class UnreadResultDto {
+  const UnreadResultDto({
+    required this.count,
+    this.latestMessageId,
+    this.latestMessage,
+  });
+
+  final int count;
+  final String? latestMessageId;
+  final ConversationMessageDto? latestMessage;
+
+  factory UnreadResultDto.fromJson(Map<String, dynamic> json) => UnreadResultDto(
+        count: json['count'] as int,
+        latestMessageId: json['latest_message_id'] as String?,
+        latestMessage: json['latest_message'] == null
+            ? null
+            : ConversationMessageDto.fromJson(
+                json['latest_message'] as Map<String, dynamic>),
+      );
+}

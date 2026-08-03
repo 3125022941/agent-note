@@ -3,6 +3,8 @@ library;
 
 import 'package:flutter/foundation.dart';
 
+import '../api/dtos.dart' as api;
+import '../domain/item.dart';
 import '../domain/planner_repository.dart';
 import 'conversation_message.dart';
 
@@ -30,4 +32,33 @@ abstract class PlannerControllerBase extends ChangeNotifier {
   Future<void> complete(String id);
   Future<void> undoLast();
   Future<void> importCalendar();
+
+  // ---- 周视图 ----
+
+  List<PlannerItem> get weekItems => const [];
+  Future<void> refreshWeek() async {}
+
+  // ---- 月视图 ----
+
+  List<PlannerItem> get monthItems => const [];
+  List<api.HeatmapPointDto> get heatmap => const [];
+  Map<String, List<PlannerItem>> get monthDayItems => const {};
+  DateTime? get selectedMonthDay => null;
+  Future<void> refreshMonth() async {}
+  Future<void> loadDayItems(DateTime date) async {}
+
+  // ---- 看板视图模式 ----
+
+  int get boardViewMode => 0;
+  set boardViewMode(int v) {}
+
+  // ---- 主动消息 ----
+
+  int get unreadProactiveCount => 0;
+  List<ConversationMessage> get proactiveMessages => const [];
+  void startProactivePolling() {}
+  void pauseProactivePolling() {}
+  void resumeProactivePolling() {}
+  Future<void> loadDailyConversation() async {}
+  void markProactiveRead() {}
 }

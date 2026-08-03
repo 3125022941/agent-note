@@ -91,6 +91,12 @@ def update_item(session: Session, item_id: str, req: ItemUpdate) -> Item | None:
         changed = True
     if changed:
         item.updated_at = datetime.now(timezone.utc)
+        # 维护 completed_at：open→completed 设置；completed→open 清空
+        before_status = before.get("status")
+        if item.status == ItemStatus.completed.value and before_status != ItemStatus.completed.value:
+            item.completed_at = datetime.now(timezone.utc)
+        elif item.status == ItemStatus.open.value and before_status == ItemStatus.completed.value:
+            item.completed_at = None
         _log_operation(
             session,
             OperationKind.update,

@@ -53,3 +53,4 @@ class Item(SQLModel, table=True):
     last_imported_at: datetime | None = Field(default=None)
     external_removed_at: datetime | None = Field(default=None)
     reminded_at: datetime | None = Field(default=None)  # 已推送提醒的时间，避免重复
+    completed_at: datetime | None = Field(default=None)  # status → completed 时设置

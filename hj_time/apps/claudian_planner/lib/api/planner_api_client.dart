@@ -140,6 +140,55 @@ class PlannerApiClient {
     );
   }
 
+  /// 获取某日的 daily conversation + 消息。不存在抛 ApiException(404)。
+  Future<({ConversationDto conversation, List<ConversationMessageDto> messages})?>
+      getDailyConversation(DateTime date) async {
+    final dateStr =
+        '${date.year.toString().padLeft(4, '0')}-${date.month.toString().padLeft(2, '0')}-${date.day.toString().padLeft(2, '0')}';
+    final resp = await _httpClient.get(_uri('/conversations/daily/$dateStr'));
+    if (resp.statusCode == 404) return null;
+    _ensureOk(resp);
+    final body = jsonDecode(resp.body) as Map<String, dynamic>;
+    return (
+      conversation: ConversationDto.fromJson(
+          body['conversation'] as Map<String, dynamic>),
+      messages: (body['messages'] as List)
+          .map((e) => ConversationMessageDto.fromJson(e as Map<String, dynamic>))
+          .toList(),
+    );
+  }
+
+  /// 轮询未读主动消息数。since 为上次最新 message_id（首次传 null）。
+  Future<UnreadResultDto> getUnread({String? sinceMessageId, String tz = 'Asia/Shanghai'}) async {
+    final query = <String, String>{'tz': tz};
+    if (sinceMessageId != null) query['since'] = sinceMessageId;
+    final resp = await _httpClient.get(_uri('/conversations/unread', query));
+    _ensureOk(resp);
+    return UnreadResultDto.fromJson(jsonDecode(resp.body) as Map<String, dynamic>);
+  }
+
+  // ---- Stats REST ----
+
+  /// 获取日期范围内每日热力图数据。
+  Future<List<HeatmapPointDto>> getHeatmap({
+    required DateTime dateFrom,
+    required DateTime dateTo,
+    String tz = 'Asia/Shanghai',
+  }) async {
+    String fmt(DateTime d) =>
+        '${d.year.toString().padLeft(4, '0')}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
+    final resp = await _httpClient.get(_uri('/stats/heatmap', {
+      'date_from': fmt(dateFrom),
+      'date_to': fmt(dateTo),
+      'tz': tz,
+    }));
+    _ensureOk(resp);
+    final list = jsonDecode(resp.body) as List;
+    return list
+        .map((e) => HeatmapPointDto.fromJson(e as Map<String, dynamic>))
+        .toList();
+  }
+
   // ---- Chat SSE ----
 
   /// 流式聊天：发起 POST /chat，返回 AgentEvent 流。

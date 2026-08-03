@@ -24,6 +24,9 @@ class _ChatPageState extends State<ChatPage> {
     super.initState();
     // 滚动逻辑改成监听 controller，不再在 build 里注册 postFrameCallback
     widget.controller.addListener(_onControllerChanged);
+    // 进入对话页：加载当日 daily conversation + 清未读红点
+    widget.controller.loadDailyConversation();
+    widget.controller.markProactiveRead();
   }
 
   void _onControllerChanged() {
@@ -54,7 +57,13 @@ class _ChatPageState extends State<ChatPage> {
     builder: (context, _) {
       final controller = widget.controller;
       final liveEvents = _liveAgentEvents(controller);
-      final hasMessages = controller.messages.isNotEmpty || liveEvents != null;
+      final proactive = controller.proactiveMessages;
+      final hasMessages = controller.messages.isNotEmpty ||
+          liveEvents != null ||
+          proactive.isNotEmpty;
+      final proactiveCount = proactive.length;
+      final messageCount = controller.messages.length;
+      final total = proactiveCount + messageCount + (liveEvents != null ? 1 : 0);
       return Scaffold(
         backgroundColor: ClaudianColors.background,
         appBar: AppBar(
@@ -72,15 +81,26 @@ class _ChatPageState extends State<ChatPage> {
                     : ListView.builder(
                         controller: _scroll,
                         padding: const EdgeInsets.symmetric(vertical: 8),
-                        itemCount: controller.messages.length +
-                            (liveEvents != null ? 1 : 0),
+                        itemCount: total,
                         itemBuilder: (context, index) {
-                          if (index == controller.messages.length &&
+                          // 末尾：live agent events
+                          if (index == proactiveCount + messageCount &&
                               liveEvents != null) {
                             return _AgentEventBubble(events: liveEvents);
                           }
-                          final message = controller.messages[index];
-                          final showAvatar = _shouldShowAvatar(controller.messages, index);
+                          // 顶部：主动消息
+                          if (index < proactiveCount) {
+                            final message = proactive[index];
+                            return _MessageBubble(
+                              message: message,
+                              showAvatar: index == proactiveCount - 1,
+                            );
+                          }
+                          // 中间：用户/助手对话
+                          final msgIndex = index - proactiveCount;
+                          final message = controller.messages[msgIndex];
+                          final showAvatar =
+                              _shouldShowAvatar(controller.messages, msgIndex);
                           return TweenAnimationBuilder<double>(
                             tween: Tween(begin: 0, end: 1),
                             duration: const Duration(milliseconds: 240),

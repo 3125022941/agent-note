@@ -59,6 +59,7 @@ class ItemOut(BaseModel):
     last_imported_at: datetime | None = None
     external_removed_at: datetime | None = None
     reminded_at: datetime | None = None
+    completed_at: datetime | None = None
 
 
 class ItemCreate(BaseModel):
@@ -182,3 +183,17 @@ class ChatResponse(BaseModel):
     conversation_id: str
     reply: str
     tool_events: list[dict] = []
+
+
+class HeatmapPoint(BaseModel):
+    """热力图单日数据点。"""
+    date: str  # YYYY-MM-DD
+    completed: int
+    scheduled: int
+
+
+class UnreadResult(BaseModel):
+    """主动消息未读计数。"""
+    count: int
+    latest_message_id: str | None = None
+    latest_message: ConversationMessageOut | None = None

@@ -10,18 +10,21 @@ from fastapi.responses import HTMLResponse
 from sqlmodel import Session
 
 from app.config import get_settings
-from app.db import get_session, init_db
+from app.db import backfill_completed_at, get_session, init_db
 from app.repositories import item_repo
-from app.routes import calendar_import, chat, config, conversations, farm, items
-from app.services import calendar_sync_scheduler, reminder_scheduler
+from app.routes import calendar_import, chat, config, conversations, farm, items, stats
+from app.services import calendar_sync_scheduler, proactive_scheduler, reminder_scheduler
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     init_db()
+    backfill_completed_at()
     reminder_scheduler.start_scheduler()
     calendar_sync_scheduler.start_scheduler()
+    proactive_scheduler.start_scheduler()
     yield
+    proactive_scheduler.shutdown_scheduler()
     calendar_sync_scheduler.shutdown_scheduler()
     reminder_scheduler.shutdown_scheduler()
 
@@ -46,6 +49,7 @@ def create_app() -> FastAPI:
     app.include_router(farm.router)
     app.include_router(items.router)
     app.include_router(calendar_import.router)
+    app.include_router(stats.router)
 
     @app.get("/health", tags=["meta"])
     def health() -> dict:
@@ -82,6 +86,22 @@ def create_app() -> FastAPI:
             "app_notifier": {"configured": app_configured, "sent": app_ok},
             "webhook": {"configured": webhook_configured, "sent": webhook_ok},
         }
+
+    @app.post("/debug/proactive/{kind}", tags=["meta"])
+    def debug_proactive(kind: str) -> dict:
+        """联调用：手动触发主动消息（morning/pre_task/idle/evening）。"""
+        kind_map = {
+            "morning": proactive_scheduler.run_morning_briefing,
+            "pre_task": proactive_scheduler.run_pre_task_reminder,
+            "idle": proactive_scheduler.run_idle_nudge,
+            "evening": proactive_scheduler.run_evening_review,
+        }
+        fn = kind_map.get(kind)
+        if fn is None:
+            from fastapi import HTTPException
+            raise HTTPException(status_code=400, detail=f"unknown kind: {kind}")
+        fn()
+        return {"status": "triggered", "kind": kind}
 
     return app
 

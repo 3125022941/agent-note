@@ -53,6 +53,49 @@ class ApiPlannerController extends PlannerControllerBase {
 
   StreamSubscription<api.AgentEvent>? _chatSub;
 
+  // ---- 周视图 ----
+
+  List<PlannerItem> _weekItems = [];
+  List<PlannerItem> get weekItems => List.unmodifiable(_weekItems);
+
+  // ---- 月视图 ----
+
+  List<PlannerItem> _monthItems = [];
+  List<PlannerItem> get monthItems => List.unmodifiable(_monthItems);
+
+  List<api.HeatmapPointDto> _heatmap = [];
+  List<api.HeatmapPointDto> get heatmap => List.unmodifiable(_heatmap);
+
+  /// 月视图点击某日展开的 items，key = "YYYY-MM-DD"。
+  final Map<String, List<PlannerItem>> _monthDayItems = {};
+  Map<String, List<PlannerItem>> get monthDayItems =>
+      Map.unmodifiable(_monthDayItems);
+
+  DateTime? _selectedMonthDay;
+  DateTime? get selectedMonthDay => _selectedMonthDay;
+
+  // ---- 主动消息轮询 ----
+
+  Timer? _proactivePollTimer;
+  int _unreadProactiveCount = 0;
+  int get unreadProactiveCount => _unreadProactiveCount;
+
+  String? _lastProactiveMessageId;
+
+  /// 当日 daily conversation 的主动消息（对话页顶部展示）。
+  List<ConversationMessage> _proactiveMessages = [];
+  List<ConversationMessage> get proactiveMessages =>
+      List.unmodifiable(_proactiveMessages);
+
+  /// 看板视图模式：0=今日 / 1=周 / 2=月。
+  int _boardViewMode = 0;
+  int get boardViewMode => _boardViewMode;
+  set boardViewMode(int v) {
+    if (_boardViewMode == v) return;
+    _boardViewMode = v;
+    notifyListeners();
+  }
+
   // ---- 数据 ----
 
   @override
@@ -71,6 +114,152 @@ class ApiPlannerController extends PlannerControllerBase {
     notifyListeners();
   }
 
+  /// 加载本周（周一→周日）items。
+  Future<void> refreshWeek() async {
+    try {
+      final now = this.now();
+      // weekday: 周一=1 ... 周日=7
+      final weekStart = DateTime(now.year, now.month, now.day)
+          .subtract(Duration(days: now.weekday - 1));
+      final weekEnd = weekStart.add(const Duration(days: 7));
+      final dtos = await client.getItems(dateFrom: weekStart, dateTo: weekEnd);
+      _weekItems = dtos.map(_toPlannerItem).toList();
+    } catch (e) {
+      _lastImportMessage = '加载周视图失败：$e';
+    }
+    notifyListeners();
+  }
+
+  /// 加载本月（1 日→月末）items + 热力图。
+  Future<void> refreshMonth() async {
+    try {
+      final now = this.now();
+      final monthStart = DateTime(now.year, now.month, 1);
+      final monthEnd = DateTime(now.year, now.month + 1, 1);
+      final futures = await Future.wait([
+        client.getItems(dateFrom: monthStart, dateTo: monthEnd),
+        client.getHeatmap(dateFrom: monthStart, dateTo: monthEnd),
+      ]);
+      final itemDtos = futures[0] as List<api.ItemDto>;
+      final heatmapList = futures[1] as List<api.HeatmapPointDto>;
+      _monthItems = itemDtos.map(_toPlannerItem).toList();
+      _heatmap = heatmapList;
+      _monthDayItems.clear();
+      _selectedMonthDay = null;
+    } catch (e) {
+      _lastImportMessage = '加载月视图失败：$e';
+    }
+    notifyListeners();
+  }
+
+  /// 月视图点击某日展开。加载单日 items 并缓存。
+  Future<void> loadDayItems(DateTime date) async {
+    final key = _dateKey(date);
+    if (_selectedMonthDay == date && _monthDayItems.containsKey(key)) {
+      // 再次点击同一日 → 收起
+      _selectedMonthDay = null;
+      notifyListeners();
+      return;
+    }
+    try {
+      final dayStart = DateTime(date.year, date.month, date.day);
+      final dayEnd = dayStart.add(const Duration(days: 1));
+      final dtos = await client.getItems(dateFrom: dayStart, dateTo: dayEnd);
+      _monthDayItems[key] = dtos.map(_toPlannerItem).toList();
+      _selectedMonthDay = date;
+    } catch (e) {
+      _lastImportMessage = '加载当日 items 失败：$e';
+    }
+    notifyListeners();
+  }
+
+  /// 月视图下完成 item 后刷新。
+  Future<void> _refreshMonthAfterComplete() async {
+    if (_boardViewMode == 2) {
+      await refreshMonth();
+    } else if (_boardViewMode == 1) {
+      await refreshWeek();
+    }
+  }
+
+  static String _dateKey(DateTime d) =>
+      '${d.year.toString().padLeft(4, '0')}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
+
+  // ---- 主动消息轮询 ----
+
+  /// 启动 60s 轮询。立即拉一次。
+  void startProactivePolling() {
+    _proactivePollTimer?.cancel();
+    _proactivePollTimer = Timer.periodic(
+      const Duration(seconds: 60),
+      (_) => _pollProactive(),
+    );
+    _pollProactive();
+  }
+
+  /// 拉取当日 daily conversation 消息（用于对话页顶部展示）。
+  Future<void> loadDailyConversation() async {
+    try {
+      final today = now();
+      final result = await client.getDailyConversation(today);
+      if (result != null) {
+        _proactiveMessages = result.messages
+            .where((m) => m.role == 'assistant')
+            .map((m) => ConversationMessage(
+                  id: m.id,
+                  role: ConversationRole.assistant,
+                  text: m.content,
+                  createdAt: m.createdAt,
+                  isProactive: true,
+                ))
+            .toList();
+        // 同步 lastProactiveMessageId 避免重复计未读
+        if (_proactiveMessages.isNotEmpty) {
+          _lastProactiveMessageId = _proactiveMessages.last.id;
+        }
+      } else {
+        _proactiveMessages = [];
+      }
+    } catch (_) {
+      // 静默失败，不打扰用户
+    }
+    notifyListeners();
+  }
+
+  Future<void> _pollProactive() async {
+    try {
+      final result = await client.getUnread(sinceMessageId: _lastProactiveMessageId);
+      if (result.count > 0) {
+        _unreadProactiveCount += result.count;
+        if (result.latestMessageId != null) {
+          _lastProactiveMessageId = result.latestMessageId;
+        }
+        // 同步拉取 daily conversation 更新展示
+        await loadDailyConversation();
+      }
+    } catch (_) {
+      // 静默失败
+    }
+    notifyListeners();
+  }
+
+  void markProactiveRead() {
+    if (_unreadProactiveCount == 0) return;
+    _unreadProactiveCount = 0;
+    notifyListeners();
+  }
+
+  /// App 退到后台时暂停轮询。
+  void pauseProactivePolling() {
+    _proactivePollTimer?.cancel();
+    _proactivePollTimer = null;
+  }
+
+  /// App 恢复前台时立即拉一次并恢复轮询。
+  void resumeProactivePolling() {
+    startProactivePolling();
+  }
+
   @override
   Future<void> complete(String id) async {
     try {
@@ -79,6 +268,8 @@ class ApiPlannerController extends PlannerControllerBase {
         const api.UpdateItemRequest(status: api.ItemStatus.completed),
       );
       await refresh();
+      // 周月视图同步刷新（热力图颜色变化）
+      await _refreshMonthAfterComplete();
     } catch (e) {
       _lastImportMessage = '完成失败：$e';
       notifyListeners();
@@ -181,6 +372,7 @@ class ApiPlannerController extends PlannerControllerBase {
   @override
   void dispose() {
     _chatSub?.cancel();
+    _proactivePollTimer?.cancel();
     client.close();
     super.dispose();
   }
