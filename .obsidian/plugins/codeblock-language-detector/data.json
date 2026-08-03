@@ -45,6 +45,38 @@
   "processingScope": "current-note",
   "historyData": [
     {
+      "fileName": "10 装配域节点-Loop、Parallel、Sequential.md",
+      "filePath": "the way to the agent/项目4：脚手架/10 装配域节点-Loop、Parallel、Sequential.md",
+      "codeBlock": {
+        "content": "@Service\npublic class LoopAgentNode extends AbstractArmorySupport {\n\n    @Override\n    protected AiAgentRegisterVO doApply(ArmoryCommandEntity requestParameter, DefaultArmoryFactory.DynamicContext dynamicContext) throws Exception {\n        log.info(\"Ai Agent 装配操作 - LoopAgentNode\");\n\n        List<AiAgentConfigTableVO.Module.AgentWorkflow> agentWorkflows = dynamicContext.getAgentWorkflows();\n        AiAgentConfigTableVO.Module.AgentWorkflow agentWorkflow = agentWorkflows.remove(0);\n\n        List<BaseAgent> subAgents = dynamicContext.queryAgentList(agentWorkflow.getSubAgents());\n\n        LoopAgent loopAgent =\n                LoopAgent.builder()\n                        .name(agentWorkflow.getName())\n                        .description(agentWorkflow.getDescription())\n                        .subAgents(subAgents)\n                        .maxIterations(agentWorkflow.getMaxIterations())\n                        .build();\n\n        dynamicContext.getAgentGroup().put(agentWorkflow.getName(), loopAgent);\n\n        return router(requestParameter, dynamicContext);\n    }\n    \n    // ... 省略 get，前面章节已经体现过\n}",
+        "startLine": 65,
+        "endLine": 93,
+        "hasLanguage": false
+      },
+      "detectedLanguage": "ini",
+      "confidence": 100,
+      "method": "vscode-ml",
+      "applied": true,
+      "id": "1785723141003-kprqsu788",
+      "timestamp": 1785723141003
+    },
+    {
+      "fileName": "10 装配域节点-Loop、Parallel、Sequential.md",
+      "filePath": "the way to the agent/项目4：脚手架/10 装配域节点-Loop、Parallel、Sequential.md",
+      "codeBlock": {
+        "content": "@Service\npublic class LoopAgentNode extends AbstractArmorySupport {\n\n    @Override\n    protected AiAgentRegisterVO doApply(ArmoryCommandEntity requestParameter, DefaultArmoryFactory.DynamicContext dynamicContext) throws Exception {\n        log.info(\"Ai Agent 装配操作 - LoopAgentNode\");\n\n        List<AiAgentConfigTableVO.Module.AgentWorkflow> agentWorkflows = dynamicContext.getAgentWorkflows();\n        AiAgentConfigTableVO.Module.AgentWorkflow agentWorkflow = agentWorkflows.remove(0);\n\n        List<BaseAgent> subAgents = dynamicContext.queryAgentList(agentWorkflow.getSubAgents());\n\n        LoopAgent loopAgent =\n                LoopAgent.builder()\n                        .name(agentWorkflow.getName())\n                        .description(agentWorkflow.getDescription())\n                        .subAgents(subAgents)\n                        .maxIterations(agentWorkflow.getMaxIterations())\n                        .build();\n\n        dynamicContext.getAgentGroup().put(agentWorkflow.getName(), loopAgent);\n\n        return router(requestParameter, dynamicContext);\n    }\n    \n    // ... 省略 get，前面章节已经体现过\n}",
+        "startLine": 28,
+        "endLine": 56,
+        "hasLanguage": false
+      },
+      "detectedLanguage": "ini",
+      "confidence": 100,
+      "method": "vscode-ml",
+      "applied": true,
+      "id": "1785723141002-m11mhpe5q",
+      "timestamp": 1785723141002
+    },
+    {
       "fileName": "09 装配域节点-agentworkflownode.md",
       "filePath": "the way to the agent/项目4：脚手架/09 装配域节点-agentworkflownode.md",
       "codeBlock": {
