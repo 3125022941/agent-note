@@ -97,6 +97,38 @@
   }
   .card-check.done { background: var(--completed-bar); border-color: var(--completed-bar); color: white; }
   .empty { text-align: center; padding: 40px 0; color: var(--text-secondary); font-size: 14px; }
+  /* View mode chips */
+  .view-modes { display: flex; gap: 8px; margin-bottom: 12px; }
+  .view-chip {
+    padding: 6px 16px; border-radius: 999px;
+    font-size: 13px; font-weight: 600;
+    background: white; color: var(--text-secondary);
+    border: 1px solid var(--primary-ultra-light);
+    cursor: pointer; transition: all .2s;
+  }
+  .view-chip.active { background: var(--primary); color: white; border-color: var(--primary); }
+  /* Heatmap grid */
+  .heatmap-grid { background: white; border-radius: 16px; padding: 12px; box-shadow: var(--card-shadow); margin-bottom: 16px; }
+  .heatmap-title { font-size: 15px; font-weight: 800; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; }
+  .heatmap-legend { display: flex; align-items: center; gap: 4px; font-size: 11px; color: var(--text-secondary); }
+  .heatmap-legend .swatch { width: 12px; height: 12px; border-radius: 4px; display: inline-block; }
+  .heatmap-weekdays { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; margin-bottom: 8px; }
+  .heatmap-weekday { text-align: center; font-size: 11px; font-weight: 600; color: var(--text-secondary); }
+  .heatmap-cells { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+  .heatmap-cell {
+    aspect-ratio: 1; border-radius: 8px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    font-size: 12px; font-weight: 700; cursor: pointer; transition: transform .15s;
+  }
+  .heatmap-cell:active { transform: scale(0.95); }
+  .heatmap-cell.empty { background: transparent; cursor: default; pointer-events: none; }
+  .heatmap-cell.today { border: 1.5px solid var(--primary-light); }
+  .heatmap-cell.selected { border: 2px solid var(--primary); }
+  .heatmap-cell .ratio { font-size: 9px; font-weight: 500; opacity: .7; }
+  /* Week view */
+  .week-day-section { margin-bottom: 16px; }
+  .week-day-title { font-size: 14px; font-weight: 700; margin-bottom: 8px; display: flex; align-items: center; gap: 8px; }
+  .week-day-title .dot { width: 6px; height: 6px; border-radius: 50%; }
   /* Farm */
   .farm-bg {
     background: linear-gradient(180deg, #DBEAFE 0%, #DCFCE7 60%, #BBF7D0 100%);
@@ -365,6 +397,11 @@
 
 <!-- Board Page -->
 <div class="page active" id="boardPage">
+  <div class="view-modes">
+    <div class="view-chip active" data-view="today">今日</div>
+    <div class="view-chip" data-view="week">周</div>
+    <div class="view-chip" data-view="month">月</div>
+  </div>
   <div id="boardContent"><div class="empty">加载中…</div></div>
   <div style="margin-top:12px;text-align:center">
     <button id="importIcsBtn" class="btn-secondary" style="font-size:13px;padding:8px 16px">📅 导入日历(ICS)</button>
