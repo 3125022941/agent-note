@@ -713,6 +713,7 @@ function renderWeekView(items) {
   const dayNames = ['周一', '周二', '周三', '周四', '周五', '周六', '周日'];
   const dayColors = ['var(--today-bar)', '#F472B6', '#F9A8D4', '#34D399', '#FBBF24', '#FBCFE8', '#EC4899'];
 
+  const fmt = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
   const weekDone = items.filter(it => it.status === 'completed').length;
   const weekStats = { active: items.length - weekDone, done: weekDone, total: items.length };
   let html = renderStatsBento(weekStats);
