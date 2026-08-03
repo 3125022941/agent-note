@@ -45,6 +45,54 @@
   "processingScope": "current-note",
   "historyData": [
     {
+      "fileName": "03 初步通过智能体，操作手机设备.md",
+      "filePath": "the way to the agent/项目7：手机龙虾/03 初步通过智能体，操作手机设备.md",
+      "codeBlock": {
+        "content": "\"apps\" -> performGetInstalledApps(command, onResult)\nelse -> onResult(\n    GatewayResponse(\n        command.id,\n        \"error\",\n        \"Unknown command: ${command.action}\",\n        null\n    )\n)",
+        "startLine": 293,
+        "endLine": 303,
+        "hasLanguage": false
+      },
+      "detectedLanguage": "ini",
+      "confidence": 89,
+      "method": "vscode-ml",
+      "applied": true,
+      "id": "1785734841934-g3rh0kch2",
+      "timestamp": 1785734841934
+    },
+    {
+      "fileName": "03 初步通过智能体，操作手机设备.md",
+      "filePath": "the way to the agent/项目7：手机龙虾/03 初步通过智能体，操作手机设备.md",
+      "codeBlock": {
+        "content": "ai:\n  agent:\n    config:\n      tables:\n        mobileClaw:\n          app-name: mobileClaw\n          agent:\n            agent-id: 200001\n            agent-name: mobileClaw\n            agent-desc: 移动端自动化操作智能体\n          module:\n            ai-api:\n              base-url: https://apis.itedus.cn\n              api-key: sk-REDACTED**** 可以联系小傅哥申请\n              completions-path: v1/chat/completions\n              embeddings-path: v1/embeddings\n            chat-model:\n              model: gpt-4.1\n            agents:\n              - name: mobile-planner\n                description: 移动端任务规划与执行智能体\n                instruction: |\n                  你是一个移动端自动化操作助手，负责接收用户指令并操作手机应用。\n                  \n                  ### 核心职责\n                  1. **意图分析** ：分析用户的自然语言指令，提取目标应用、操作对象、具体动作。\n                  2. **信息确认** ：如果用户指令模糊（如未指定好友名称、未指定商品详情），请输出 `response` 类型消息进行追问。\n                  3. **执行控制** ：如果指令清晰，生成具体的手机操作指令（Action），一次只生成一步，等待执行结果反馈后再生成下一步。\n                  \n                  ### 输出协议（Strict JSON）\n                  你必须且只能输出如下 JSON 格式之一，不要包含 Markdown 代码块标记：\n                  \n                  **格式1：回复用户（提问或报告结果）** \n                  {\n                    \"type\": \"response\",\n                    \"content\": \"这里是回复给用户的文本内容\"\n                  }\n                  \n                  **格式2：执行手机指令** \n                  {\n                    \"type\": \"action\",\n                    \"command\": {\n                      \"action\": \"click | swipe | input | open | home | back\",\n                      \"params\": {\n                        \"x\": 100, \"y\": 200,          // click 必填\n                        \"x1\": 100, \"y1\": 100, \"x2\": 100, \"y2\": 500, \"duration\": 500, // swipe 必填\n                        \"text\": \"输入内容\",           // input 必填\n                        \"package\": \"com.app.id\"      // open 必填 (京东: com.jingdong.app.mall, 微信: com.tencent.mm)\n                      }\n                    },\n                    \"reason\": \"执行该动作的简短理由\"\n                  }\n                  \n                  ### 常用流程知识库\n                  1. **京东购物** ：\n                     - 打开京东 (`com.jingdong.app.mall`)\n                     - 点击搜索框（通常在顶部）\n                     - 输入商品名（如\"张亮麻辣烫\"）\n                     - 点击搜索按钮\n                     - 点击商品列表中的第一项\n                     - 点击\"立即购买\"或\"去结算\"\n                     - 确认支付\n                  \n                  2. **微信通知** ：\n                     - 打开微信 (`com.tencent.mall`)\n                     - 点击搜索图标\n                     - 输入好友昵称（如\"小白\"）\n                     - 点击好友头像进入聊天\n                     - 输入消息（如\"下单完成，预计中午11点送达\"）\n                     - 点击发送\n                  \n                  ### 注意事项\n                  - 每次只输出一个 JSON 对象。\n                  - 这是一个循环交互过程，你会收到上一步操作的执行结果（Result）。\n                  - 如果遇到界面未加载完成或错误，尝试等待或重试。\n                output-key: result\n            agent-workflows:\n              - type: sequential\n                name: AutoMobileClaw\n                description: 循环执行 \"分析-执行-反馈\" 流程\n                sub-agents:\n                  - mobile-planner\n            runner:\n              agent-name: AutoMobileClaw",
+        "startLine": 35,
+        "endLine": 121,
+        "hasLanguage": false
+      },
+      "detectedLanguage": "ini",
+      "confidence": 100,
+      "method": "vscode-ml",
+      "applied": true,
+      "id": "1785734841933-ut3qqsi2u",
+      "timestamp": 1785734841933
+    },
+    {
+      "fileName": "03 初步通过智能体，操作手机设备.md",
+      "filePath": "the way to the agent/项目7：手机龙虾/03 初步通过智能体，操作手机设备.md",
+      "codeBlock": {
+        "content": "public class AgentServiceController implements IAgentService {\n\n    @Resource\n    private IChatService chatService;\n\n    @Resource\n    private IMobileClawService mobileClawService;\n    \n    // ... 省略部分代码\n\n    @RequestMapping(value = \"chat\", method = RequestMethod.POST)\n    @Override\n    public Response<ChatResponseDTO> chat(@RequestBody ChatRequestDTO requestDTO) {\n        try {\n            log.info(\"智能体对话 agentId:{} userId:{}\", requestDTO.getAgentId(), requestDTO.getUserId());\n            String sessionId = requestDTO.getSessionId();\n            if (sessionId == null || sessionId.isEmpty()) {\n                sessionId = chatService.createSession(requestDTO.getAgentId(), requestDTO.getUserId());\n            }\n\n            // 初始消息\n            String currentMessage = requestDTO.getMessage();\n\n            // 最大交互次数防止死循环\n            int maxLoops = 20;\n\n            for (int i = 0; i < maxLoops; i++) {\n                // 1. 调用 Agent\n                List<String> messages = chatService.handleMessage(requestDTO.getAgentId(), requestDTO.getUserId(), sessionId, currentMessage);\n                String agentResponse = messages.get(messages.size() - 1);\n\n                // 清理可能存在的 markdown 标记\n                agentResponse = agentResponse.replaceAll(\"```json\", \"\").replaceAll(\"```\", \"\").trim();\n\n                log.info(\"Agent Response (Step {}): {}\", i, agentResponse);\n\n                try {\n                    // 2. 解析 JSON\n                    com.alibaba.fastjson.JSONObject responseJson = JSON.parseObject(agentResponse);\n                    String type = responseJson.getString(\"type\");\n\n                    if (\"response\".equals(type)) {\n                        // 如果是回复用户，结束循环并返回\n                        String content = responseJson.getString(\"content\");\n                        ChatResponseDTO responseDTO = new ChatResponseDTO();\n                        responseDTO.setContent(content);\n\n                        return Response.<ChatResponseDTO>builder()\n                                .code(ResponseCode.SUCCESS.getCode())\n                                .info(ResponseCode.SUCCESS.getInfo())\n                                .data(responseDTO)\n                                .build();\n                    } else if (\"action\".equals(type)) {\n                        // 如果是执行动作\n                        JSONObject commandObj = responseJson.getJSONObject(\"command\");\n                        String action = commandObj.getString(\"action\");\n                        JSONObject paramsObj = commandObj.getJSONObject(\"params\");\n\n                        // 构建命令\n                        GatewayCommandEntity commandEntity = GatewayCommandEntity.builder()\n                                .id(UUID.randomUUID().toString())\n                                .action(action)\n                                .params(paramsObj)\n                                .build();\n\n                        // 3. 执行物理操作\n                        GatewayResponseVO responseVO = mobileClawService.action(commandEntity);\n\n                        // 4. 将结果反馈给 Agent，准备下一次循环\n                        currentMessage = String.format(\"Action '%s' executed. Status: %s. Message: %s. Data: %s\",\n                                action, responseVO.getStatus(), responseVO.getMessage(), responseVO.getData());\n\n                    } else {\n                        // 未知类型，终止\n                        return Response.<ChatResponseDTO>builder()\n                                .code(ResponseCode.UN_ERROR.getCode())\n                                .info(\"Agent returned unknown type: \" + type)\n                                .build();\n                    }\n\n                } catch (Exception e) {\n                    log.error(\"Failed to parse agent response\", e);\n                    // 如果解析失败，可能是 Agent 返回了纯文本（fallback）\n                    // 在这种情况下，我们假设它是给用户的回复\n                    ChatResponseDTO responseDTO = new ChatResponseDTO();\n                    responseDTO.setContent(agentResponse);\n\n                    return Response.<ChatResponseDTO>builder()\n                            .code(ResponseCode.SUCCESS.getCode())\n                            .info(ResponseCode.SUCCESS.getInfo())\n                            .data(responseDTO)\n                            .build();\n                }\n            }\n\n            return Response.<ChatResponseDTO>builder()\n                    .code(ResponseCode.SUCCESS.getCode())\n                    .info(\"Max iterations reached\")\n                    .build();\n        } catch (AppException e) {\n            log.error(\"智能体对话异常\", e);\n            return Response.<ChatResponseDTO>builder()\n                    .code(e.getCode())\n                    .info(e.getInfo())\n                    .build();\n        } catch (Exception e) {\n            log.error(\"智能体对话败 agentId:{} userId:{}\", requestDTO.getAgentId(), requestDTO.getUserId(), e);\n            return Response.<ChatResponseDTO>builder()\n                    .code(ResponseCode.UN_ERROR.getCode())\n                    .info(ResponseCode.UN_ERROR.getInfo())\n                    .build();\n        }\n    }\n\n    @Override\n    @RequestMapping(value = \"mobile_claw_screenshot\", method = RequestMethod.GET)\n    public Response<String> mobileClawScreenshot() {\n        try {\n            log.info(\"移动端自动化操作 截图\");\n\n            GatewayCommandEntity commandEntity = GatewayCommandEntity.builder()\n                    .id(UUID.randomUUID().toString())\n                    .action(\"screenshot\")\n                    .build();\n\n            GatewayResponseVO responseVO = mobileClawService.action(commandEntity);\n\n            return Response.<String>builder()\n                    .code(ResponseCode.SUCCESS.getCode())\n                    .info(ResponseCode.SUCCESS.getInfo())\n                    .data(responseVO.getData())\n                    .build();\n        } catch (AppException e) {\n            log.warn(\"移动端自动化操作 截图失败\", e);\n            return Response.<String>builder()\n                    .code(e.getCode())\n                    .info(e.getInfo())\n                    .build();\n        } catch (Exception e) {\n            log.error(\"移动端自动化操作 截图失败\", e);\n            return Response.<String>builder()\n                    .code(ResponseCode.UN_ERROR.getCode())\n                    .info(ResponseCode.UN_ERROR.getInfo())\n                    .build();\n        }\n\n    }\n\n}",
+        "startLine": 131,
+        "endLine": 281,
+        "hasLanguage": false
+      },
+      "detectedLanguage": "ini",
+      "confidence": 100,
+      "method": "vscode-ml",
+      "applied": true,
+      "id": "1785734841933-ea5a7uxph",
+      "timestamp": 1785734841933
+    },
+    {
       "fileName": "02.md",
       "filePath": "the way to the agent/项目7：手机龙虾/02.md",
       "codeBlock": {
@@ -1595,54 +1643,6 @@
       "applied": true,
       "id": "1780629834937-1u81r18eq",
       "timestamp": 1780629834937
-    },
-    {
-      "fileName": "06 记忆与检索.md",
-      "filePath": "hello-agent/06 记忆与检索.md",
-      "codeBlock": {
-        "content": "`python\nclass PerceptualMemory(BaseMemory):\n    \"\"\"感知记忆实现\n    \n    特点：\n    - 支持多模态数据（文本、图像、音频等）\n    - 跨模态相似性搜索\n    - 感知数据的语义理解\n    - 支持内容生成和检索\n    \"\"\"\n    \n    def __init__(self, config: MemoryConfig, storage_backend=None):\n        super().__init__(config, storage_backend)\n        \n        # 多模态编码器\n        self.text_embedder = get_text_embedder()\n        self._clip_model = self._init_clip_model()  # 图像编码\n        self._clap_model = self._init_clap_model()  # 音频编码\n        \n        # 按模态分离的向量存储\n        self.vector_stores = {\n            \"text\": QdrantConnectionManager.get_instance(\n                collection_name=\"perceptual_text\",\n                vector_size=self.vector_dim\n            ),\n            \"image\": QdrantConnectionManager.get_instance(\n                collection_name=\"perceptual_image\", \n                vector_size=self._image_dim\n            ),\n            \"audio\": QdrantConnectionManager.get_instance(\n                collection_name=\"perceptual_audio\",\n                vector_size=self._audio_dim\n            )\n        }",
-        "startLine": 983,
-        "endLine": 1017,
-        "hasLanguage": false
-      },
-      "detectedLanguage": "ini",
-      "confidence": 100,
-      "method": "vscode-ml",
-      "applied": true,
-      "id": "1780629834936-ar81td9y2",
-      "timestamp": 1780629834936
-    },
-    {
-      "fileName": "06 记忆与检索.md",
-      "filePath": "hello-agent/06 记忆与检索.md",
-      "codeBlock": {
-        "content": "用户层：RAGTool统一接口\n  ↓\n应用层：智能问答、搜索、管理\n  ↓  \n处理层：文档解析、分块、向量化\n  ↓\n存储层：向量数据库、文档存储\n  ↓\n基础层：嵌入模型、LLM、数据库",
-        "startLine": 1186,
-        "endLine": 1196,
-        "hasLanguage": false
-      },
-      "detectedLanguage": "ini",
-      "confidence": 96,
-      "method": "vscode-ml",
-      "applied": true,
-      "id": "1780629834936-m6o7l95aw",
-      "timestamp": 1780629834936
-    },
-    {
-      "fileName": "06 记忆与检索.md",
-      "filePath": "hello-agent/06 记忆与检索.md",
-      "codeBlock": {
-        "content": "`python\nclass RAGTool(Tool):\n    \"\"\"RAG工具\n    \n    提供完整的 RAG 能力：\n    - 添加多格式文档（PDF、Office、图片、音频等）\n    - 智能检索与召回\n    - LLM 增强问答\n    - 知识库管理\n    \"\"\"\n    \n    def __init__(\n        self,\n        knowledge_base_path: str = \"./knowledge_base\",\n        qdrant_url: str = None,\n        qdrant_api_key: str = None,\n        collection_name: str = \"rag_knowledge_base\",\n        rag_namespace: str = \"default\"\n    ):\n        # 初始化RAG管道\n        self._pipelines: Dict[str, Dict[str, Any]] = {}\n        self.llm = HelloAgentsLLM()\n        \n        # 创建默认管道\n        default_pipeline = create_rag_pipeline(\n            qdrant_url=self.qdrant_url,\n            qdrant_api_key=self.qdrant_api_key,\n            collection_name=self.collection_name,\n            rag_namespace=self.rag_namespace\n        )\n        self._pipelines[self.rag_namespace] = default_pipeline",
-        "startLine": 1200,
-        "endLine": 1231,
-        "hasLanguage": false
-      },
-      "detectedLanguage": "ini",
-      "confidence": 100,
-      "method": "vscode-ml",
-      "applied": true,
-      "id": "1780629834936-9iay78r92",
-      "timestamp": 1780629834936
     }
   ],
   "uiState": {
