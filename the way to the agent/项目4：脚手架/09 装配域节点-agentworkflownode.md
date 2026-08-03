@@ -25,7 +25,7 @@
 - 如图，设计 AgentWorkflowNode 进入到 workflow 中每一个节点的流转操作。这部分可以参考 LoopAgentTest、ParallelAgentTest、SequentialAgentTest 来对照思考本部分设计。
 ### 2. 链路分析
 
-```
+```ini
 agent-workflows:
   - type: sequential
     name: CodePipelineAgent
@@ -46,3 +46,71 @@ agent-workflows:
     
 
 - 注意，如果将来你要的组合更为复杂，甚至可能是 `SequentialAgentNode(LlmAgent01、LlmAgent02) -> SequentialAgentNode(LlmAgent03、LlmAgent04) -> LoopAgent(SequentialAgentNode01、SequentialAgentNode02、LlmAgent05) -> ParallelAgentNode(LlmAgent06、LlmAgent07、LlmAgent08) -> SequentialAgentNode(LoopAgent01、ParallelAgentNode01、LlmAgent09、xiaofugeAgent10)` 也可以扩展 AgentWorkflowNode + 后续几个节点的流转，来做处理的。不过有时候设计 Agent 执行链路，太过于复杂，会导致上下文过长，出现幻觉更大。而更加明确清晰的 Agent 链路，效果也会更好。
+### 3. 核心模块
+
+#### 3.1 枚举定义
+
+```
+public enum AgentTypeEnum {
+
+    Loop("循环执行","loop","loopAgentNode"),
+    Parallel("并行执行","parallel","parallelAgentNode"),
+    Sequential("串行执行","sequential","sequentialAgentNode"),
+
+    ;
+
+    private String name;
+    private String type;
+    private String node;
+
+    public static AgentTypeEnum fromType(String type) {
+        if (type == null) {
+            return null;
+        }
+        for (AgentTypeEnum value : values()) {
+            if (value.getType().equalsIgnoreCase(type)) {
+                return value;
+            }
+        }
+        return null;
+    }
+
+}
+```
+
+- 为了方便使用不同类型的流转操作，这里把几种类型定义枚举，并提供通过 yml 文件配置 agent 的 type 获取到对应的智能体。
+##### 3.3.2 parallel 并行
+
+```ini
+@Slf4j
+@Service
+public class ParallelAgentNode extends AbstractArmorySupport {
+
+    @Override
+    public StrategyHandler<ArmoryCommandEntity, DefaultArmoryFactory.DynamicContext, AiAgentRegisterVO> get(ArmoryCommandEntity requestParameter, DefaultArmoryFactory.DynamicContext dynamicContext) throws Exception {
+        List<AiAgentConfigTableVO.Module.AgentWorkflow> agentWorkflows = dynamicContext.getAgentWorkflows();
+        if (null == agentWorkflows || agentWorkflows.isEmpty()) {
+            return defaultStrategyHandler;
+        }
+
+        AiAgentConfigTableVO.Module.AgentWorkflow agentWorkflow = agentWorkflows.get(0);
+
+        String type = agentWorkflow.getType();
+        AgentTypeEnum agentTypeEnum = AgentTypeEnum.fromType(type);
+
+        if (null == agentTypeEnum) {
+            throw new RuntimeException("agentWorkflow type is error!");
+        }
+
+        String node = agentTypeEnum.getNode();
+
+        return switch (node) {
+            case "loopAgentNode" -> getBean("loopAgentNode");
+            case "sequentialAgentNode" -> getBean("sequentialAgentNode");
+            default -> defaultStrategyHandler;
+        };
+    }
+}
+```
+
+- 进入 ParallelAgentNode 可以流转到 loopAgentNode、sequentialAgentNode

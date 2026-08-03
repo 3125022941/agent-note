@@ -45,6 +45,86 @@
   "processingScope": "current-note",
   "historyData": [
     {
+      "fileName": "09 装配域节点-agentworkflownode.md",
+      "filePath": "the way to the agent/项目4：脚手架/09 装配域节点-agentworkflownode.md",
+      "codeBlock": {
+        "content": "@Slf4j\n@Service\npublic class ParallelAgentNode extends AbstractArmorySupport {\n\n    @Override\n    public StrategyHandler<ArmoryCommandEntity, DefaultArmoryFactory.DynamicContext, AiAgentRegisterVO> get(ArmoryCommandEntity requestParameter, DefaultArmoryFactory.DynamicContext dynamicContext) throws Exception {\n        List<AiAgentConfigTableVO.Module.AgentWorkflow> agentWorkflows = dynamicContext.getAgentWorkflows();\n        if (null == agentWorkflows || agentWorkflows.isEmpty()) {\n            return defaultStrategyHandler;\n        }\n\n        AiAgentConfigTableVO.Module.AgentWorkflow agentWorkflow = agentWorkflows.get(0);\n\n        String type = agentWorkflow.getType();\n        AgentTypeEnum agentTypeEnum = AgentTypeEnum.fromType(type);\n\n        if (null == agentTypeEnum) {\n            throw new RuntimeException(\"agentWorkflow type is error!\");\n        }\n\n        String node = agentTypeEnum.getNode();\n\n        return switch (node) {\n            case \"loopAgentNode\" -> getBean(\"loopAgentNode\");\n            case \"sequentialAgentNode\" -> getBean(\"sequentialAgentNode\");\n            default -> defaultStrategyHandler;\n        };\n    }\n}",
+        "startLine": 51,
+        "endLine": 81,
+        "hasLanguage": false
+      },
+      "detectedLanguage": "ini",
+      "confidence": 100,
+      "method": "vscode-ml",
+      "applied": true,
+      "id": "1785722747003-iod7faywy",
+      "timestamp": 1785722747003
+    },
+    {
+      "fileName": "09 装配域节点-agentworkflownode.md",
+      "filePath": "the way to the agent/项目4：脚手架/09 装配域节点-agentworkflownode.md",
+      "codeBlock": {
+        "content": "agent-workflows:\n  - type: sequential\n    name: CodePipelineAgent\n    description: Executes a sequence of code writing, reviewing, and refactoring.\n    sub-agents:\n      - CodeWriterAgent\n      - CodeReviewerAgent\n      - CodeRefactorerAgent",
+        "startLine": 28,
+        "endLine": 37,
+        "hasLanguage": false
+      },
+      "detectedLanguage": "ini",
+      "confidence": 92,
+      "method": "vscode-ml",
+      "applied": true,
+      "id": "1785722731944-1pjf4nssn",
+      "timestamp": 1785722731944
+    },
+    {
+      "fileName": "09 装配域节点-agentworkflownode.md",
+      "filePath": "the way to the agent/项目4：脚手架/09 装配域节点-agentworkflownode.md",
+      "codeBlock": {
+        "content": "@Slf4j\n@Service\npublic class AgentWorkflowNode extends AbstractArmorySupport {\n\n    @Resource\n    private LoopAgentNode loopAgentNode;\n\n    @Resource\n    private ParallelAgentNode parallelAgentNode;\n\n    @Resource\n    private SequentialAgentNode sequentialAgentNode;\n\n    @Override\n    protected AiAgentRegisterVO doApply(ArmoryCommandEntity requestParameter, DefaultArmoryFactory.DynamicContext dynamicContext) throws Exception {\n        log.info(\"Ai Agent 装配操作 - AgentWorkflowNode\");\n\n        AiAgentConfigTableVO aiAgentConfigTableVO = requestParameter.getAiAgentConfigTableVO();\n        List<AiAgentConfigTableVO.Module.AgentWorkflow> agentWorkflows = aiAgentConfigTableVO.getModule().getAgentWorkflows();\n\n        if (null == agentWorkflows || agentWorkflows.isEmpty()) {\n            throw new RuntimeException(\"agentWorkflows is null\");\n        }\n\n        dynamicContext.setAgentWorkflows(agentWorkflows);\n\n        return router(requestParameter, dynamicContext);\n    }\n\n    @Override\n    public StrategyHandler<ArmoryCommandEntity, DefaultArmoryFactory.DynamicContext, AiAgentRegisterVO> get(ArmoryCommandEntity requestParameter, DefaultArmoryFactory.DynamicContext dynamicContext) throws Exception {\n\n        List<AiAgentConfigTableVO.Module.AgentWorkflow> agentWorkflows = dynamicContext.getAgentWorkflows();\n        AiAgentConfigTableVO.Module.AgentWorkflow agentWorkflow = agentWorkflows.get(0);\n\n        String type = agentWorkflow.getType();\n        AgentTypeEnum agentTypeEnum = AgentTypeEnum.fromType(type);\n\n        if (null == agentTypeEnum) {\n            throw new RuntimeException(\"agentWorkflow type is error!\");\n        }\n\n        String node = agentTypeEnum.getNode();\n\n        return switch (node) {\n            case \"loopAgentNode\" -> loopAgentNode;\n            case \"parallelAgentNode\" -> parallelAgentNode;\n            case \"sequentialAgentNode\" -> sequentialAgentNode;\n            default -> defaultStrategyHandler;\n        };\n\n    }\n\n}",
+        "startLine": 84,
+        "endLine": 139,
+        "hasLanguage": false
+      },
+      "detectedLanguage": "ini",
+      "confidence": 100,
+      "method": "vscode-ml",
+      "applied": true,
+      "id": "1785722719954-ev5wf4et2",
+      "timestamp": 1785722719954
+    },
+    {
+      "fileName": "09 装配域节点-agentworkflownode.md",
+      "filePath": "the way to the agent/项目4：脚手架/09 装配域节点-agentworkflownode.md",
+      "codeBlock": {
+        "content": "public enum AgentTypeEnum {\n\n    Loop(\"循环执行\",\"loop\",\"loopAgentNode\"),\n    Parallel(\"并行执行\",\"parallel\",\"parallelAgentNode\"),\n    Sequential(\"串行执行\",\"sequential\",\"sequentialAgentNode\"),\n\n    ;\n\n    private String name;\n    private String type;\n    private String node;\n\n    public static AgentTypeEnum fromType(String type) {\n        if (type == null) {\n            return null;\n        }\n        for (AgentTypeEnum value : values()) {\n            if (value.getType().equalsIgnoreCase(type)) {\n                return value;\n            }\n        }\n        return null;\n    }\n\n}",
+        "startLine": 53,
+        "endLine": 79,
+        "hasLanguage": false
+      },
+      "detectedLanguage": "ini",
+      "confidence": 100,
+      "method": "vscode-ml",
+      "applied": true,
+      "id": "1785722691879-2byum4z4q",
+      "timestamp": 1785722691879
+    },
+    {
+      "fileName": "09 装配域节点-agentworkflownode.md",
+      "filePath": "the way to the agent/项目4：脚手架/09 装配域节点-agentworkflownode.md",
+      "codeBlock": {
+        "content": "agent-workflows:\n  - type: sequential\n    name: CodePipelineAgent\n    description: Executes a sequence of code writing, reviewing, and refactoring.\n    sub-agents:\n      - CodeWriterAgent\n      - CodeReviewerAgent\n      - CodeRefactorerAgent",
+        "startLine": 28,
+        "endLine": 37,
+        "hasLanguage": false
+      },
+      "detectedLanguage": "ini",
+      "confidence": 92,
+      "method": "vscode-ml",
+      "applied": true,
+      "id": "1785722689754-2m8xk5yy3",
+      "timestamp": 1785722689754
+    },
+    {
       "fileName": "08 装配域节点-AgentNode.md",
       "filePath": "the way to the agent/项目4：脚手架/08 装配域节点-AgentNode.md",
       "codeBlock": {
