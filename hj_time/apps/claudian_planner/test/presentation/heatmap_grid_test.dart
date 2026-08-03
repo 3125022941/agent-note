@@ -73,7 +73,7 @@ void main() {
       // 1-2 → 浅紫
       expect(_dayCellColor(tester, 2), const Color(0xFFDDD6FE));
       // 3-4 → 中紫
-      expect(_dayCellColor(tester, 3), const Color(0xFFC4B5FD));
+      expect(_dayCellColor(tester, 3), const Color(0xFFA78BFA));
       // 5+ → 深紫 (primary)
       expect(_dayCellColor(tester, 4), ClaudianColors.primary);
     });

@@ -6,9 +6,9 @@ import 'package:flutter_test/flutter_test.dart';
 void main() {
   group('ClaudianColors', () {
     test('exposes spec color values', () {
-      expect(ClaudianColors.primary, const Color(0xFF8B5CF6));
-      expect(ClaudianColors.primaryLight, const Color(0xFFC4B5FD));
-      expect(ClaudianColors.primaryUltraLight, const Color(0xFFF3E8FF));
+      expect(ClaudianColors.primary, const Color(0xFF7C3AED));
+      expect(ClaudianColors.primaryLight, const Color(0xFFA78BFA));
+      expect(ClaudianColors.primaryUltraLight, const Color(0xFFEDE9FE));
       expect(ClaudianColors.pink, const Color(0xFFFBCFE8));
       expect(ClaudianColors.green, const Color(0xFFBBF7D0));
       expect(ClaudianColors.yellow, const Color(0xFFFEF3C7));
