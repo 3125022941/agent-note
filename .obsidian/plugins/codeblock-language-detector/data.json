@@ -48,6 +48,22 @@
       "fileName": "09 装配域节点-agentworkflownode.md",
       "filePath": "the way to the agent/项目4：脚手架/09 装配域节点-agentworkflownode.md",
       "codeBlock": {
+        "content": "@Slf4j\n@Service\npublic class SequentialAgentNode extends AbstractArmorySupport {\n\n    @Override\n    public StrategyHandler<ArmoryCommandEntity, DefaultArmoryFactory.DynamicContext, AiAgentRegisterVO> get(ArmoryCommandEntity requestParameter, DefaultArmoryFactory.DynamicContext dynamicContext) throws Exception {\n        return runnerNode;\n    }\n\n}",
+        "startLine": 221,
+        "endLine": 232,
+        "hasLanguage": false
+      },
+      "detectedLanguage": "less",
+      "confidence": 100,
+      "method": "highlight-js",
+      "applied": true,
+      "id": "1785722878549-w3in36qf4",
+      "timestamp": 1785722878549
+    },
+    {
+      "fileName": "09 装配域节点-agentworkflownode.md",
+      "filePath": "the way to the agent/项目4：脚手架/09 装配域节点-agentworkflownode.md",
+      "codeBlock": {
         "content": "@Slf4j\n@Service\npublic class LoopAgentNode extends AbstractArmorySupport {\n  \n    @Override\n    public StrategyHandler<ArmoryCommandEntity, DefaultArmoryFactory.DynamicContext, AiAgentRegisterVO> get(ArmoryCommandEntity requestParameter, DefaultArmoryFactory.DynamicContext dynamicContext) throws Exception {\n        List<AiAgentConfigTableVO.Module.AgentWorkflow> agentWorkflows = dynamicContext.getAgentWorkflows();\n        if (null == agentWorkflows || agentWorkflows.isEmpty()) {\n            return defaultStrategyHandler;\n        }\n\n        AiAgentConfigTableVO.Module.AgentWorkflow agentWorkflow = agentWorkflows.get(0);\n\n        String type = agentWorkflow.getType();\n        AgentTypeEnum agentTypeEnum = AgentTypeEnum.fromType(type);\n\n        if (null == agentTypeEnum) {\n            throw new RuntimeException(\"agentWorkflow type is error!\");\n        }\n\n        String node = agentTypeEnum.getNode();\n\n        return switch (node) {\n            case \"parallelAgentNode\" -> getBean(\"parallelAgentNode\");\n            case \"sequentialAgentNode\" -> getBean(\"sequentialAgentNode\");\n            default -> defaultStrategyHandler;\n        };\n    }\n\n}",
         "startLine": 150,
         "endLine": 181,

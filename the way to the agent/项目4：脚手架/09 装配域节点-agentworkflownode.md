@@ -216,3 +216,22 @@ public class ParallelAgentNode extends AbstractArmorySupport {
 ```
 
 - 进入 ParallelAgentNode 可以流转到 loopAgentNode、sequentialAgentNode
+##### 3.3.3 sequential 序列
+
+```less
+@Slf4j
+@Service
+public class SequentialAgentNode extends AbstractArmorySupport {
+
+    @Override
+    public StrategyHandler<ArmoryCommandEntity, DefaultArmoryFactory.DynamicContext, AiAgentRegisterVO> get(ArmoryCommandEntity requestParameter, DefaultArmoryFactory.DynamicContext dynamicContext) throws Exception {
+        return runnerNode;
+    }
+
+}
+```
+
+- 这三个节点，主要先体现关于流转的操作，后续在讲解每个几点里的功能装配。
+    
+
+- 进入到 SequentialAgentNode 目前则只作为兜底，不在循环。后续我们在做一些复杂的扩展。
