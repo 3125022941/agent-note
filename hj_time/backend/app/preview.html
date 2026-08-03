@@ -528,6 +528,7 @@ let isSending = false;
 let agentEvents = [];
 let boardViewMode = 'today';
 let lastBoardItems = [];
+let selectedMonthDay = null;
 
 const EMOJI = { calendar: '🏃‍♀️', todo: '🛒', memo: '💡' };
 const FARM_EMOJI = ['🌰','🌱','🌿','🌸','🌻'];
@@ -728,15 +729,19 @@ async function renderMonthView() {
     c.addEventListener('click', () => {
       document.querySelectorAll('.heatmap-cell').forEach(x => x.classList.remove('selected'));
       c.classList.add('selected');
-      showDayDetail(c.dataset.date);
+      selectedMonthDay = c.dataset.date;
+      showDayDetail(selectedMonthDay);
     });
   });
 
-  // 默认选中今天
-  const todayCell = document.querySelector(`.heatmap-cell[data-date="${todayStr}"]`);
-  if (todayCell) {
-    todayCell.classList.add('selected');
-    showDayDetail(todayStr);
+  // 保留上次选中的日期；首次进入默认选今天
+  const dayToSelect = selectedMonthDay && document.querySelector(`.heatmap-cell[data-date="${selectedMonthDay}"]`)
+    ? selectedMonthDay
+    : todayStr;
+  const cellToSelect = document.querySelector(`.heatmap-cell[data-date="${dayToSelect}"]`);
+  if (cellToSelect) {
+    cellToSelect.classList.add('selected');
+    showDayDetail(dayToSelect);
   }
 }
 
@@ -751,14 +756,20 @@ function heatColor(completed, scheduled) {
 
 function attachCardCheckListeners() {
   document.querySelectorAll('.card-check').forEach(c => {
+    if (c.classList.contains('done')) return;
     c.addEventListener('click', async (e) => {
       e.stopPropagation();
       const id = c.dataset.id;
+      c.style.pointerEvents = 'none';
       try {
-        await api(`/items/${id}`, { method: 'PATCH', body: JSON.stringify({ status: 'completed' }) });
+        await api(`/items/${id}/complete`, { method: 'POST' });
         await refreshBoard();
         await refreshFarm({ notifyReward: true });
-      } catch (err) { showToast('完成失败：' + err.message); }
+      } catch (err) {
+        showToast('完成失败：' + err.message);
+      } finally {
+        c.style.pointerEvents = '';
+      }
     });
   });
 }
