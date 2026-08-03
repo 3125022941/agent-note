@@ -45,6 +45,86 @@
   "processingScope": "current-note",
   "historyData": [
     {
+      "fileName": "01 手机网关动作调度设计.md",
+      "filePath": "the way to the agent/项目7：手机龙虾/01 手机网关动作调度设计.md",
+      "codeBlock": {
+        "content": "fun connect(host: String, port: Int, onConnected: () -> Unit, onError: (String) -> Unit) {\n    disconnect()\n    job = scope.launch(connectionDispatcher) {\n        try {\n            Log.d(\"SocketClient\", \"Connecting to $host:$port\")\n            socket = Socket(host, port)\n            writer = PrintWriter(OutputStreamWriter(socket!!.getOutputStream()), true)\n            \n            withContext(Dispatchers.Main) { \n                onConnected() \n            }\n            \n... 省略部分代码",
+        "startLine": 104,
+        "endLine": 118,
+        "hasLanguage": false
+      },
+      "detectedLanguage": "ini",
+      "confidence": 100,
+      "method": "vscode-ml",
+      "applied": true,
+      "id": "1785734667697-a4e5qdx8i",
+      "timestamp": 1785734667697
+    },
+    {
+      "fileName": "01 手机网关动作调度设计.md",
+      "filePath": "the way to the agent/项目7：手机龙虾/01 手机网关动作调度设计.md",
+      "codeBlock": {
+        "content": "public class SocketServerTest {\n\n    @Test\n    public void test_server() {\n        int port = 8777;\n        try (ServerSocket serverSocket = new ServerSocket(port)) {\n            System.out.println(\"Server is listening on port \" + port);\n            System.out.println(\"Waiting for Android connection...\");\n\n            Socket socket = serverSocket.accept();\n            System.out.println(\"Client connected: \" + socket.getInetAddress());\n\n            // 启动接收线程\n            new Thread(() -> {\n                try {\n                    BufferedReader reader = new BufferedReader(new InputStreamReader(socket.getInputStream()));\n                    String line;\n                    while ((line = reader.readLine()) != null) {\n                        System.out.println(\"Received from Android: \" + line);\n                    }\n                } catch (IOException e) {\n                    System.err.println(\"Error reading from client: \" + e.getMessage());\n                }\n            }).start();\n\n            // 主线程负责发送指令\n            PrintWriter writer = new PrintWriter(socket.getOutputStream(), true);\n            Scanner scanner = new Scanner(System.in);\n\n            System.out.println(\"Enter command (click/swipe/input/open/back/home/screenshot/exit):\");\n\n            while (true) {\n                // 注意：在 JUnit 环境下 System.in 可能不工作，或者 IDE 控制台支持有限。\n                // 如果是运行 main 方法会更好。这里为了作为 Test 存在，可能需要手动修改代码发送，或者这是一个长时间运行的 Test。\n                // 为了演示，这里假设用户可以在控制台输入。\n\n                String cmdType = scanner.nextLine().trim();\n                if (\"exit\".equalsIgnoreCase(cmdType)) {\n                    break;\n                }\n\n                Map<String, Object> payload = new HashMap<>();\n                payload.put(\"id\", String.valueOf(System.currentTimeMillis()));\n                payload.put(\"action\", cmdType);\n                Map<String, Object> params = new HashMap<>();\n\n                switch (cmdType) {\n                    case \"click\":\n                        System.out.print(\"X: \");\n                        params.put(\"x\", Float.parseFloat(scanner.nextLine()));\n                        System.out.print(\"Y: \");\n                        params.put(\"y\", Float.parseFloat(scanner.nextLine()));\n                        break;\n                    case \"swipe\":\n                        System.out.print(\"Start X: \");\n                        params.put(\"x1\", Float.parseFloat(scanner.nextLine()));\n                        System.out.print(\"Start Y: \");\n                        params.put(\"y1\", Float.parseFloat(scanner.nextLine()));\n                        System.out.print(\"End X: \");\n                        params.put(\"x2\", Float.parseFloat(scanner.nextLine()));\n                        System.out.print(\"End Y: \");\n                        params.put(\"y2\", Float.parseFloat(scanner.nextLine()));\n                        System.out.print(\"Duration (ms): \");\n                        String dur = scanner.nextLine();\n                        params.put(\"duration\", dur.isEmpty() ? 500 : Long.parseLong(dur));\n                        break;\n                    case \"input\":\n                        System.out.print(\"Text: \");\n                        params.put(\"text\", scanner.nextLine());\n                        break;\n                    case \"open\":\n                        System.out.print(\"Package: \");\n                        params.put(\"package\", scanner.nextLine());\n                        break;\n                    case \"back\":\n                    case \"home\":\n                    case \"recents\":\n                    case \"screenshot\":\n                        // No params\n                        break;\n                    default:\n                        System.out.println(\"Unknown command, sending anyway...\");\n                }\n\n                payload.put(\"params\", params);\n                String jsonStr = JSON.toJSONString(payload);\n                System.out.println(\"Sending: \" + jsonStr);\n\n                // 关键：发送换行符，确保 Android 端 readLine() 能读到\n                writer.println(jsonStr);\n            }\n\n        } catch (IOException e) {\n            e.printStackTrace();\n        }\n    }\n\n    /**\n     * 提供一个 main 方法版本，方便直接运行，不受 JUnit Runner 限制\n     */\n    public static void main(String[] args) {\n        new SocketServerTest().test_server();\n    }\n\n}",
+        "startLine": 145,
+        "endLine": 251,
+        "hasLanguage": false
+      },
+      "detectedLanguage": "ini",
+      "confidence": 100,
+      "method": "vscode-ml",
+      "applied": true,
+      "id": "1785734667697-xhcw22lel",
+      "timestamp": 1785734667697
+    },
+    {
+      "fileName": "01 手机网关动作调度设计.md",
+      "filePath": "the way to the agent/项目7：手机龙虾/01 手机网关动作调度设计.md",
+      "codeBlock": {
+        "content": "data class Command(\n    @SerializedName(\"id\") val id: String,\n    @SerializedName(\"action\") val action: String, // click, swipe, input, open, back, home, screenshot\n    @SerializedName(\"params\") val params: Map<String, Any>?\n)\n\ndata class GatewayResponse(\n    @SerializedName(\"id\") val id: String,\n    @SerializedName(\"status\") val status: String, // success, error\n    @SerializedName(\"message\") val message: String?,\n    @SerializedName(\"data\") val data: String? // base64 for screenshot\n)",
+        "startLine": 39,
+        "endLine": 52,
+        "hasLanguage": false
+      },
+      "detectedLanguage": "ini",
+      "confidence": 90,
+      "method": "vscode-ml",
+      "applied": true,
+      "id": "1785734667696-n4svov1tj",
+      "timestamp": 1785734667696
+    },
+    {
+      "fileName": "01 手机网关动作调度设计.md",
+      "filePath": "the way to the agent/项目7：手机龙虾/01 手机网关动作调度设计.md",
+      "codeBlock": {
+        "content": "fun executeCommand(command: Command, onResult: (GatewayResponse) -> Unit) {\n    Log.d(\"GatewayService\", \"Executing command: ${command.action}\")\n    try {\n        when (command.action) {\n            \"click\" -> performClick(command, onResult)\n            \"swipe\" -> performSwipe(command, onResult)\n            \"input\" -> performInput(command, onResult)\n            \"open\" -> performOpenApp(command, onResult)\n            \"back\" -> performGlobalActionWrapped(GLOBAL_ACTION_BACK, command, onResult)\n            \"home\" -> performGlobalActionWrapped(GLOBAL_ACTION_HOME, command, onResult)\n            \"recents\" -> performGlobalActionWrapped(GLOBAL_ACTION_RECENTS, command, onResult)\n            \"screenshot\" -> performScreenshot(command, onResult)\n            else -> onResult(GatewayResponse(command.id, \"error\", \"Unknown command: ${command.action}\", null))\n        }\n    } catch (e: Exception) {\n        Log.e(\"GatewayService\", \"Error executing command\", e)\n        onResult(GatewayResponse(command.id, \"error\", e.message, null))\n    }\n}",
+        "startLine": 59,
+        "endLine": 79,
+        "hasLanguage": false
+      },
+      "detectedLanguage": "ini",
+      "confidence": 100,
+      "method": "vscode-ml",
+      "applied": true,
+      "id": "1785734667696-d86bt48dh",
+      "timestamp": 1785734667696
+    },
+    {
+      "fileName": "01 手机网关动作调度设计.md",
+      "filePath": "the way to the agent/项目7：手机龙虾/01 手机网关动作调度设计.md",
+      "codeBlock": {
+        "content": "@Composable\nfun GatewayApp(modifier: Modifier = Modifier, onOpenSettings: () -> Unit) {\n    var host by remember { mutableStateOf(\"192.168.1.110\") } // Default IP\n    var port by remember { mutableStateOf(\"8777\") } // Default Port\n    \n    val connectionStatus by GatewayController.connectionStatus.collectAsState()\n    val logs by GatewayController.logs.collectAsState()\n    \n... 省略部分代码",
+        "startLine": 86,
+        "endLine": 97,
+        "hasLanguage": false
+      },
+      "detectedLanguage": "ini",
+      "confidence": 98,
+      "method": "vscode-ml",
+      "applied": true,
+      "id": "1785734667696-ennolutit",
+      "timestamp": 1785734667696
+    },
+    {
       "fileName": "00 Maven脚手架配置.md",
       "filePath": "the way to the agent/项目5：脚手架工程化/00 Maven脚手架配置.md",
       "codeBlock": {
@@ -208,7 +288,7 @@
       "fileName": "16 增强装配-回调plugin.md",
       "filePath": "the way to the agent/项目4：脚手架/16 增强装配-回调plugin.md",
       "codeBlock": {
-        api-key: ${OPENAI_API_KEY}
+        "content": "ai:\n  agent:\n    config:\n      tables:\n        testAgent03:\n          app-name: testAgent03\n          agent:\n            agent-id: 100003\n            agent-name: 单一智能体\n            agent-desc: 单一智能体\n          module:\n            ai-api:\n              base-url: https://apis.itedus.cn\n              api-key: sk-REDACTED\n              completions-path: v1/chat/completions\n              embeddings-path: v1/embeddings\n            chat-model:\n              model: gpt-4.1\n              tool-mcp-list:\n                - sse:\n                    name: baidu-search\n                    base-uri: https://appbuilder.baidu.com/v2/ai_search/mcp/\n                    sse-endpoint: sse?api_key=bce-v3/REDACTED\n                    request-timeout: 5000\n                - local:\n                    name: myToolCallbackProvider\n            agents:\n              - name: onlyAgent\n                description: 小傅哥学习项目计划\n                instruction: |\n                  通过百度检索小傅哥编程实战项目，并根据检索内容，针对初学用户给出学习计划。\n            runner:\n              agent-name: onlyAgent\n              plugin-name-list:\n                - myTestPlugin\n                - myLogPlugin",
         "startLine": 242,
         "endLine": 279,
         "hasLanguage": false
@@ -240,7 +320,7 @@
       "fileName": "增强装配-本地mcp.md",
       "filePath": "the way to the agent/项目4：脚手架/增强装配-本地mcp.md",
       "codeBlock": {
-        api-key: ${OPENAI_API_KEY}
+        "content": "ai:\n  agent:\n    config:\n      tables:\n        testAgent03:\n          app-name: testAgent03\n          agent:\n            agent-id: 100003\n            agent-name: 单一智能体\n            agent-desc: 单一智能体\n          module:\n            ai-api:\n              base-url: https://apis.itedus.cn\n              api-key: sk-REDACTED\n              completions-path: v1/chat/completions\n              embeddings-path: v1/embeddings\n            chat-model:\n              model: gpt-4.1\n              tool-mcp-list:\n                - sse:\n                    name: baidu-search\n                    base-uri: https://appbuilder.baidu.com/v2/ai_search/mcp/\n                    sse-endpoint: sse?api_key=bce-v3/REDACTED\n                    request-timeout: 5000\n                - local:\n                    name: myToolCallbackProvider\n            agents:\n              - name: onlyAgent\n                description: 小傅哥学习项目计划\n                instruction: |\n                  通过百度检索小傅哥编程实战项目，并根据检索内容，针对初学用户给出学习计划。\n            runner:\n              agent-name: onlyAgent",
         "startLine": 376,
         "endLine": 411,
         "hasLanguage": false
@@ -1563,86 +1643,6 @@
       "applied": true,
       "id": "1780629834933-y7viqwx4a",
       "timestamp": 1780629834933
-    },
-    {
-      "fileName": "06 记忆与检索.md",
-      "filePath": "hello-agent/06 记忆与检索.md",
-      "codeBlock": {
-        "content": "`python\ndef _consolidate(self, from_type: str = \"working\", to_type: str = \"episodic\", importance_threshold: float = 0.7) -> str:\n    \"\"\"整合记忆（将重要的短期记忆提升为长期记忆）\"\"\"\n    try:\n        count = self.memory_manager.consolidate_memories(\n            from_type=from_type,\n            to_type=to_type,\n            importance_threshold=importance_threshold,\n        )\n        return f\"🔄 已整合 {count} 条记忆为长期记忆（{from_type} → {to_type}，阈值={importance_threshold}）\"\n    except Exception as e:\n        return f\"❌ 整合记忆失败: {str(e)}\"",
-        "startLine": 594,
-        "endLine": 606,
-        "hasLanguage": false
-      },
-      "detectedLanguage": "ini",
-      "confidence": 99,
-      "method": "vscode-ml",
-      "applied": true,
-      "id": "1780629834933-n21a5o3yp",
-      "timestamp": 1780629834933
-    },
-    {
-      "fileName": "06 记忆与检索.md",
-      "filePath": "hello-agent/06 记忆与检索.md",
-      "codeBlock": {
-        "content": "hello-agents/\n├── hello_agents/\n│   ├── memory/                   # 记忆系统模块\n│   │   ├── base.py               # 基础数据结构（MemoryItem, MemoryConfig, BaseMemory）\n│   │   ├── manager.py            # 记忆管理器（统一协调调度）\n│   │   ├── embedding.py          # 统一嵌入服务（DashScope/Local/TFIDF）\n│   │   ├── types/                # 记忆类型实现\n│   │   │   ├── working.py        # 工作记忆（TTL管理，纯内存）\n│   │   │   ├── episodic.py       # 情景记忆（事件序列，SQLite+Qdrant）\n│   │   │   ├── semantic.py       # 语义记忆（知识图谱，Qdrant+Neo4j）\n│   │   │   └── perceptual.py     # 感知记忆（多模态，SQLite+Qdrant）\n│   │   ├── storage/              # 存储后端实现\n│   │   │   ├── qdrant_store.py   # Qdrant向量存储（高性能向量检索）\n│   │   │   ├── neo4j_store.py    # Neo4j图存储（知识图谱管理）\n│   │   │   └── document_store.py # SQLite文档存储（结构化持久化）\n│   │   └── rag/                  # RAG系统\n│   │       ├── pipeline.py       # RAG管道（端到端处理）\n│   │       └── document.py       # 文档处理器（多格式解析）\n│   └── tools/builtin/            # 扩展内置工具\n│       ├── memory_tool.py        # 记忆工具（Agent记忆能力）\n│       └── rag_tool.py           # RAG工具（智能问答能力）\n└──",
-        "startLine": 126,
-        "endLine": 149,
-        "hasLanguage": false
-      },
-      "detectedLanguage": "ini",
-      "confidence": 100,
-      "method": "vscode-ml",
-      "applied": true,
-      "id": "1780629834932-w9parqvsn",
-      "timestamp": 1780629834932
-    },
-    {
-      "fileName": "06 记忆与检索.md",
-      "filePath": "hello-agent/06 记忆与检索.md",
-      "codeBlock": {
-        "content": "`python\ndef execute(self, action: str, **kwargs) -> str:\n    \"\"\"执行记忆操作\n\n    支持的操作：\n    - add: 添加记忆（支持4种类型: working/episodic/semantic/perceptual）\n    - search: 搜索记忆\n    - summary: 获取记忆摘要\n    - stats: 获取统计信息\n    - update: 更新记忆\n    - remove: 删除记忆\n    - forget: 遗忘记忆（多种策略）\n    - consolidate: 整合记忆（短期→长期）\n    - clear_all: 清空所有记忆\n    \"\"\"\n\n    if action == \"add\":\n        return self._add_memory(**kwargs)\n    elif action == \"search\":\n        return self._search_memory(**kwargs)\n    elif action == \"summary\":\n        return self._get_summary(**kwargs)\n    # ... 其他操作",
-        "startLine": 367,
-        "endLine": 390,
-        "hasLanguage": false
-      },
-      "detectedLanguage": "ini",
-      "confidence": 100,
-      "method": "vscode-ml",
-      "applied": true,
-      "id": "1780629834932-9de04oy13",
-      "timestamp": 1780629834932
-    },
-    {
-      "fileName": "06 记忆与检索.md",
-      "filePath": "hello-agent/06 记忆与检索.md",
-      "codeBlock": {
-        "content": "`python\ndef _add_memory(\n    self,\n    content: str = \"\",\n    memory_type: str = \"working\",\n    importance: float = 0.5,\n    file_path: str = None,\n    modality: str = None,\n    **metadata\n) -> str:\n    \"\"\"添加记忆\"\"\"\n    try:\n        # 确保会话ID存在\n        if self.current_session_id is None:\n            self.current_session_id = f\"session_{datetime.now().strftime('%Y%m%d_%H%M%S')}\"\n\n        # 感知记忆文件支持\n        if memory_type == \"perceptual\" and file_path:\n            inferred = modality or self._infer_modality(file_path)\n            metadata.setdefault(\"modality\", inferred)\n            metadata.setdefault(\"raw_data\", file_path)\n\n        # 添加会话信息到元数据\n        metadata.update({\n            \"session_id\": self.current_session_id,\n            \"timestamp\": datetime.now().isoformat()\n        })\n\n        memory_id = self.memory_manager.add_memory(\n            content=content,\n            memory_type=memory_type,\n            importance=importance,\n            metadata=metadata,\n            auto_classify=False\n        )\n\n        return f\"✅ 记忆已添加 (ID: {memory_id[:8]}...)\"\n\n    except Exception as e:\n        return f\"❌ 添加记忆失败: {str(e)}\"",
-        "startLine": 398,
-        "endLine": 438,
-        "hasLanguage": false
-      },
-      "detectedLanguage": "python",
-      "confidence": 100,
-      "method": "highlight-js",
-      "applied": true,
-      "id": "1780629834932-mgxu3e486",
-      "timestamp": 1780629834932
-    },
-    {
-      "fileName": "06 记忆与检索.md",
-      "filePath": "hello-agent/06 记忆与检索.md",
-      "codeBlock": {
-        "content": "HelloAgents记忆系统\n├── 基础设施层 (Infrastructure Layer)\n│   ├── MemoryManager - 记忆管理器（统一调度和协调）\n│   ├── MemoryItem - 记忆数据结构（标准化记忆项）\n│   ├── MemoryConfig - 配置管理（系统参数设置）\n│   └── BaseMemory - 记忆基类（通用接口定义）\n├── 记忆类型层 (Memory Types Layer)\n│   ├── WorkingMemory - 工作记忆（临时信息，TTL管理）\n│   ├── EpisodicMemory - 情景记忆（具体事件，时间序列）\n│   ├── SemanticMemory - 语义记忆（抽象知识，图谱关系）\n│   └── PerceptualMemory - 感知记忆（多模态数据）\n├── 存储后端层 (Storage Backend Layer)\n│   ├── QdrantVectorStore - 向量存储（高性能语义检索）\n│   ├── Neo4jGraphStore - 图存储（知识图谱管理）\n│   └── SQLiteDocumentStore - 文档存储（结构化持久化）\n└── 嵌入服务层 (Embedding Service Layer)\n    ├── DashScopeEmbedding - 通义千问嵌入（云端API）\n    ├── LocalTransformerEmbedding - 本地嵌入（离线部署）\n    └── TFIDFEmbedding - TFIDF嵌入（轻量级兜底）",
-        "startLine": 82,
-        "endLine": 102,
-        "hasLanguage": false
-      },
-      "detectedLanguage": "ini",
-      "confidence": 100,
-      "method": "vscode-ml",
-      "applied": true,
-      "id": "1780629834931-x27pu6p5f",
-      "timestamp": 1780629834931
     }
   ],
   "uiState": {
