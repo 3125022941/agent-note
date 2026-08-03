@@ -56,40 +56,49 @@ class ApiPlannerController extends PlannerControllerBase {
   // ---- 周视图 ----
 
   List<PlannerItem> _weekItems = [];
+  @override
   List<PlannerItem> get weekItems => List.unmodifiable(_weekItems);
 
   // ---- 月视图 ----
 
   List<PlannerItem> _monthItems = [];
+  @override
   List<PlannerItem> get monthItems => List.unmodifiable(_monthItems);
 
   List<api.HeatmapPointDto> _heatmap = [];
+  @override
   List<api.HeatmapPointDto> get heatmap => List.unmodifiable(_heatmap);
 
   /// 月视图点击某日展开的 items，key = "YYYY-MM-DD"。
   final Map<String, List<PlannerItem>> _monthDayItems = {};
+  @override
   Map<String, List<PlannerItem>> get monthDayItems =>
       Map.unmodifiable(_monthDayItems);
 
   DateTime? _selectedMonthDay;
+  @override
   DateTime? get selectedMonthDay => _selectedMonthDay;
 
   // ---- 主动消息轮询 ----
 
   Timer? _proactivePollTimer;
   int _unreadProactiveCount = 0;
+  @override
   int get unreadProactiveCount => _unreadProactiveCount;
 
   String? _lastProactiveMessageId;
 
   /// 当日 daily conversation 的主动消息（对话页顶部展示）。
   List<ConversationMessage> _proactiveMessages = [];
+  @override
   List<ConversationMessage> get proactiveMessages =>
       List.unmodifiable(_proactiveMessages);
 
   /// 看板视图模式：0=今日 / 1=周 / 2=月。
   int _boardViewMode = 0;
+  @override
   int get boardViewMode => _boardViewMode;
+  @override
   set boardViewMode(int v) {
     if (_boardViewMode == v) return;
     _boardViewMode = v;
@@ -115,6 +124,7 @@ class ApiPlannerController extends PlannerControllerBase {
   }
 
   /// 加载本周（周一→周日）items。
+  @override
   Future<void> refreshWeek() async {
     try {
       final now = this.now();

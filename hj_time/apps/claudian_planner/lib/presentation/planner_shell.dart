@@ -14,7 +14,8 @@ class PlannerShell extends StatefulWidget {
   State<PlannerShell> createState() => _PlannerShellState();
 }
 
-class _PlannerShellState extends State<PlannerShell> {
+class _PlannerShellState extends State<PlannerShell>
+    with WidgetsBindingObserver {
   var index = 0;
   late final List<Widget> _pages;
 
@@ -27,23 +28,59 @@ class _PlannerShellState extends State<PlannerShell> {
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     // IndexedStack 缓存三页，避免未显示页持续重建
     _pages = [
       BoardPage(controller: widget.controller),
       ChatPage(controller: widget.controller),
       FarmPage(controller: widget.controller),
     ];
+    // 启动主动消息轮询（立即拉一次）
+    widget.controller.startProactivePolling();
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    widget.controller.pauseProactivePolling();
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    switch (state) {
+      case AppLifecycleState.paused:
+      case AppLifecycleState.inactive:
+        widget.controller.pauseProactivePolling();
+      case AppLifecycleState.resumed:
+        widget.controller.resumeProactivePolling();
+      case AppLifecycleState.detached:
+      case AppLifecycleState.hidden:
+        break;
+    }
+  }
+
+  void _onTap(int next) {
+    setState(() => index = next);
+    // 切到对话 tab 时清未读红点（chat_page initState 也会清，这里双保险）
+    if (next == 1) {
+      widget.controller.markProactiveRead();
+    }
   }
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: ClaudianColors.background,
-      body: IndexedStack(index: index, children: _pages),
-      bottomNavigationBar: _CapsuleNav(
-        destinations: _destinations,
-        index: index,
-        onTap: (next) => setState(() => index = next),
+    return AnimatedBuilder(
+      animation: widget.controller,
+      builder: (context, _) => Scaffold(
+        backgroundColor: ClaudianColors.background,
+        body: IndexedStack(index: index, children: _pages),
+        bottomNavigationBar: _CapsuleNav(
+          destinations: _destinations,
+          index: index,
+          onTap: _onTap,
+          unreadChat: widget.controller.unreadProactiveCount,
+        ),
       ),
     );
   }
@@ -60,11 +97,13 @@ class _CapsuleNav extends StatelessWidget {
     required this.destinations,
     required this.index,
     required this.onTap,
+    this.unreadChat = 0,
   });
 
   final List<_NavDestination> destinations;
   final int index;
   final ValueChanged<int> onTap;
+  final int unreadChat;
 
   @override
   Widget build(BuildContext context) {
@@ -88,6 +127,7 @@ class _CapsuleNav extends StatelessWidget {
                   destination: destinations[i],
                   selected: i == index,
                   onTap: () => onTap(i),
+                  badge: i == 1 && unreadChat > 0 ? unreadChat : 0,
                 ),
             ],
           ),
@@ -102,11 +142,15 @@ class _NavButton extends StatelessWidget {
     required this.destination,
     required this.selected,
     required this.onTap,
+    this.badge = 0,
   });
 
   final _NavDestination destination;
   final bool selected;
   final VoidCallback onTap;
+
+  /// >0 时在 emoji 右上角显示红色数字徽标。
+  final int badge;
 
   @override
   Widget build(BuildContext context) {
@@ -128,16 +172,45 @@ class _NavButton extends StatelessWidget {
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Container(
-              width: 36,
-              height: 36,
-              alignment: Alignment.center,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                gradient: selected ? ClaudianGradients.primaryButton : null,
-                color: selected ? null : ClaudianColors.primaryUltraLight,
-              ),
-              child: Text(emoji, style: TextStyle(fontSize: 18, color: selected ? Colors.white : null)),
+            Stack(
+              clipBehavior: Clip.none,
+              children: [
+                Container(
+                  width: 36,
+                  height: 36,
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    gradient: selected ? ClaudianGradients.primaryButton : null,
+                    color: selected ? null : ClaudianColors.primaryUltraLight,
+                  ),
+                  child: Text(emoji, style: TextStyle(fontSize: 18, color: selected ? Colors.white : null)),
+                ),
+                if (badge > 0)
+                  Positioned(
+                    right: -2,
+                    top: -2,
+                    child: Container(
+                      constraints: const BoxConstraints(minWidth: 16),
+                      height: 16,
+                      padding: const EdgeInsets.symmetric(horizontal: 3),
+                      alignment: Alignment.center,
+                      decoration: BoxDecoration(
+                        color: const Color(0xFFEF4444),
+                        border: Border.all(color: Colors.white, width: 1.5),
+                        borderRadius: BorderRadius.circular(999),
+                      ),
+                      child: Text(
+                        badge > 9 ? '9+' : '$badge',
+                        style: const TextStyle(
+                          fontSize: 9,
+                          fontWeight: FontWeight.w800,
+                          color: Colors.white,
+                        ),
+                      ),
+                    ),
+                  ),
+              ],
             ),
             const SizedBox(width: 8),
             AnimatedSize(

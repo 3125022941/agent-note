@@ -425,10 +425,14 @@ class _MessageBubble extends StatelessWidget {
         ),
       );
     }
+    // 主动消息用浅紫背景 + 🤖 标签区分
+    final isProactive = message.isProactive;
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: const Color(0xFFF0F1F4),
+        color: isProactive
+            ? const Color(0xFFF3E8FF) // primaryUltraLight
+            : const Color(0xFFF0F1F4),
         borderRadius: const BorderRadius.only(
           topLeft: Radius.circular(6),
           topRight: Radius.circular(8),
@@ -439,6 +443,25 @@ class _MessageBubble extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          if (isProactive)
+            const Padding(
+              padding: EdgeInsets.only(bottom: 4),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text('🤖', style: TextStyle(fontSize: 11)),
+                  SizedBox(width: 4),
+                  Text(
+                    '主动提醒',
+                    style: TextStyle(
+                      fontSize: 10,
+                      fontWeight: FontWeight.w600,
+                      color: ClaudianColors.primary,
+                    ),
+                  ),
+                ],
+              ),
+            ),
           Text(
             _formatAssistantText(message.text),
             style: const TextStyle(
