@@ -119,14 +119,18 @@ def test_pre_task_reminder_writes_conversation(session):
     assert "马上开始" in msgs[0].content
 
 
-def test_pre_task_reminder_skips_reminded(session):
-    """已提醒过的 item 不重复写对话。"""
+def test_pre_task_reminder_writes_despite_reminded_at(session):
+    """reminder_scheduler 已设置 reminded_at（发过飞书）不应阻止 proactive 写对话。
+
+    这是 proactive_scheduler 与 reminder_scheduler 解耦的核心保证：两者各自
+    用独立字段去重（proactive 用 notification 表，reminder 用 reminded_at）。
+    """
     now = datetime.now(timezone.utc)
     _make_item(
         session,
-        "已提醒",
+        "飞书已发",
         scheduled_at=now + timedelta(minutes=5),
-        reminded_at=now,
+        reminded_at=now,  # 模拟 reminder_scheduler 已处理
     )
 
     proactive_scheduler.run_pre_task_reminder()
@@ -135,7 +139,23 @@ def test_pre_task_reminder_skips_reminded(session):
 
     today = datetime.now(timezone.utc).astimezone(ZoneInfo("Asia/Shanghai")).date()
     msgs = proactive_repo.list_daily_messages(session, today)
-    assert len(msgs) == 0
+    assert len(msgs) == 1
+    assert "飞书已发" in msgs[0].content
+
+
+def test_pre_task_reminder_dedup(session):
+    """已写过 pre_task 消息的 item 不重复写对话（基于 notification 表去重）。"""
+    now = datetime.now(timezone.utc)
+    _make_item(session, "已提醒", scheduled_at=now + timedelta(minutes=5))
+
+    proactive_scheduler.run_pre_task_reminder()
+    proactive_scheduler.run_pre_task_reminder()  # 第二次应被跳过
+
+    from app.repositories import proactive_repo
+
+    today = datetime.now(timezone.utc).astimezone(ZoneInfo("Asia/Shanghai")).date()
+    msgs = proactive_repo.list_daily_messages(session, today)
+    assert len(msgs) == 1
 
 
 def test_pre_task_reminder_skips_out_of_window(session):

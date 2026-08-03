@@ -119,8 +119,9 @@ def _morning_briefing() -> None:
 def _pre_task_reminder() -> None:
     """扫描未来 15min 待提醒项 → 写入对话。
 
-    与 reminder_scheduler 共存：reminder_scheduler 负责飞书推送，
-    本函数仅写入对话消息。两者基于相同 reminded_at 字段去重。
+    与 reminder_scheduler 解耦：reminder_scheduler 负责飞书推送（用
+    item.reminded_at 去重），本函数仅写入对话消息，用 proactive_notification
+    表 (kind, target_date, payload.item_id) 去重，两者互不干扰。
     """
     try:
         with Session(engine) as session:
@@ -131,46 +132,47 @@ def _pre_task_reminder() -> None:
 
             now = datetime.now(timezone.utc)
             window_end = now + timedelta(minutes=15)
+            # 不依赖 item.reminded_at：该字段由 reminder_scheduler 维护（飞书去重）。
+            # 本函数用 proactive_notification 表去重，避免与 reminder_scheduler 竞争
+            # 同一字段导致对话消息写不进去。
             stmt = select(Item).where(
                 Item.status == ItemStatus.open.value,
                 Item.scheduled_at.is_not(None),  # type: ignore[union-attr]
                 Item.scheduled_at <= window_end,
                 Item.scheduled_at >= now,
-                Item.reminded_at.is_(None),  # type: ignore[union-attr]
             )
             due_items = list(session.exec(stmt).all())
             if not due_items:
                 return
 
+            # 今日已发过 pre_task 消息的 item_id 集合
+            already = list(session.exec(
+                select(ProactiveNotification).where(
+                    ProactiveNotification.kind == ProactiveKind.pre_task.value,
+                    ProactiveNotification.target_date == today,
+                )
+            ))
+            already_ids = {
+                (r.payload or {}).get("item_id") for r in already
+            }
+
             conv = proactive_repo.get_or_create_daily_conversation(session, today)
+            sent_count = 0
             for item in due_items:
+                if item.id in already_ids:
+                    continue  # 已写过 pre_task 消息，跳过避免重复
                 local_time = item.scheduled_at.astimezone(tzinfo)
                 content = f"⏰「{item.title}」马上要开始啦（{local_time:%H:%M}）"
                 msg = proactive_repo.add_proactive_message(
                     session, conv.id, content, ProactiveKind.pre_task
                 )
-                # 一个 pre_task 对应一条记录，多个 item 各自发消息
-                # 用 (kind, target_date, payload.item_id) 做去重判断
-                already = list(session.exec(
-                    select(ProactiveNotification).where(
-                        ProactiveNotification.kind == ProactiveKind.pre_task.value,
-                        ProactiveNotification.target_date == today,
-                    )
-                ))
-                already_ids = {
-                    (r.payload or {}).get("item_id") for r in already
-                }
-                if item.id not in already_ids:
-                    proactive_repo.record_sent(
-                        session, ProactiveKind.pre_task, today,
-                        conversation_id=conv.id, message_id=msg.id,
-                        payload={"item_id": item.id, "title": item.title},
-                    )
-                # 标记 item.reminded_at（避免 reminder_scheduler 重复发飞书 + 本函数重复写消息）
-                item.reminded_at = now
-                session.add(item)
-            session.commit()
-            logger.info("pre_task_reminder: %d items", len(due_items))
+                proactive_repo.record_sent(
+                    session, ProactiveKind.pre_task, today,
+                    conversation_id=conv.id, message_id=msg.id,
+                    payload={"item_id": item.id, "title": item.title},
+                )
+                sent_count += 1
+            logger.info("pre_task_reminder: sent %d/%d items", sent_count, len(due_items))
     except Exception as e:  # noqa: BLE001
         logger.exception("pre_task_reminder failed: %s", e)
 

@@ -722,10 +722,10 @@ function renderWeekView(items) {
     day.setDate(weekStart.getDate() + i);
     const nextDay = new Date(day);
     nextDay.setDate(day.getDate() + 1);
+    const dayStr = fmt(day);
     const dayItems = items.filter(it => {
       if (!it.scheduled_at) return false;
-      const d = new Date(it.scheduled_at);
-      return d >= day && d < nextDay;
+      return it.scheduled_at.slice(0, 10) === dayStr;
     });
     const isToday = day.toDateString() === now.toDateString();
     const dateLabel = `${day.getMonth() + 1}/${day.getDate()}`;
