@@ -45,6 +45,118 @@
   "processingScope": "current-note",
   "historyData": [
     {
+      "fileName": "02.md",
+      "filePath": "the way to the agent/项目7：手机龙虾/02.md",
+      "codeBlock": {
+        "content": "26-02-24.08:24:17.278 [http-nio-8091-exec-2] INFO  AgentServiceController - 移动端自动化操作 action:home params:{}\n26-02-24.08:24:17.284 [http-nio-8091-exec-2] INFO  NettySocketServer      - Sent command: {\"action\":\"home\",\"id\":\"f9ca6b9e-7165-44a8-a32c-1488f23e1f0a\",\"params\":{}}\n26-02-24.08:24:17.332 [nioEventLoopGroup-3-1] INFO  NettySocketServer      - Received message: {\"id\":\"f9ca6b9e-7165-44a8-a32c-1488f23e1f0a\",\"message\":\"Global action 2 performed\",\"status\":\"success\"}\n26-02-24.08:24:21.909 [nioEventLoopGroup-3-1] INFO  NettySocketServer      - Client disconnected: /192.168.1.110:58518\n26-02-24.08:24:23.259 [SpringApplicationShutdownHook] INFO  GracefulShutdown       - Commencing graceful shutdown. Waiting for active requests to complete\n26-02-24.08:24:23.262 [tomcat-shutdown ] INFO  GracefulShutdown       - Graceful shutdown complete",
+        "startLine": 352,
+        "endLine": 359,
+        "hasLanguage": false
+      },
+      "detectedLanguage": "ini",
+      "confidence": 100,
+      "method": "vscode-ml",
+      "applied": true,
+      "id": "1785734755532-vcc8gboeg",
+      "timestamp": 1785734755532
+    },
+    {
+      "fileName": "02.md",
+      "filePath": "the way to the agent/项目7：手机龙虾/02.md",
+      "codeBlock": {
+        "content": "@Getter\n@AllArgsConstructor\npublic enum GatewayCommandActionEnum {\n\n    CLICK(\"click\", \"点击\"),\n    SWIPE(\"swipe\", \"滑动\"),\n    INPUT(\"input\", \"输入文本\"),\n    OPEN(\"open\", \"打开应用\"),\n    BACK(\"back\", \"返回\"),\n    HOME(\"home\", \"主页\"),\n    RECENTS(\"recents\", \"最近任务\"),\n    SCREENSHOT(\"screenshot\", \"截图\"),\n    ;\n\n    private final String code;\n    private final String info;\n\n}",
+        "startLine": 191,
+        "endLine": 210,
+        "hasLanguage": false
+      },
+      "detectedLanguage": "ini",
+      "confidence": 95,
+      "method": "vscode-ml",
+      "applied": true,
+      "id": "1785734755531-tpoer33k2",
+      "timestamp": 1785734755531
+    },
+    {
+      "fileName": "02.md",
+      "filePath": "the way to the agent/项目7：手机龙虾/02.md",
+      "codeBlock": {
+        "content": "@Data\n@Builder\n@NoArgsConstructor\n@AllArgsConstructor\npublic class GatewayCommandEntity {\n\n    /** 唯一ID */\n    private String id;\n    /** 动作类型 */\n    private String action;\n    /** 参数集合 */\n    private Map<String, Object> params;\n\n    // ... 省略部分\n\n    /**\n     * 构建全局动作命令 (Back, Home, Recents, Screenshot)\n     */\n    public static GatewayCommandEntity buildGlobalAction(GatewayCommandActionEnum actionEnum) {\n        return GatewayCommandEntity.builder()\n                .id(UUID.randomUUID().toString())\n                .action(actionEnum.getCode())\n                .params(new HashMap<>())\n                .build();\n    }\n\n}",
+        "startLine": 217,
+        "endLine": 245,
+        "hasLanguage": false
+      },
+      "detectedLanguage": "ini",
+      "confidence": 100,
+      "method": "vscode-ml",
+      "applied": true,
+      "id": "1785734755531-oxbws7iy5",
+      "timestamp": 1785734755531
+    },
+    {
+      "fileName": "02.md",
+      "filePath": "the way to the agent/项目7：手机龙虾/02.md",
+      "codeBlock": {
+        "content": "@Service\npublic class MobileClawService implements IMobileClawService {\n\n    @Resource\n    private IBusinessPort port;\n\n    @Override\n    public GatewayResponseVO action(GatewayCommandEntity commandEntity) {\n        return port.action(commandEntity);\n    }\n\n}",
+        "startLine": 255,
+        "endLine": 268,
+        "hasLanguage": false
+      },
+      "detectedLanguage": "typescript",
+      "confidence": 100,
+      "method": "highlight-js",
+      "applied": true,
+      "id": "1785734755531-txvlwoh7o",
+      "timestamp": 1785734755531
+    },
+    {
+      "fileName": "02.md",
+      "filePath": "the way to the agent/项目7：手机龙虾/02.md",
+      "codeBlock": {
+        "content": "public interface IAgentService {\n\n  // ... 省略部分\n  \n    Response<MobileClawResponseDTO> autoMobileClaw(MobileClawRequestDTO requestDTO);\n\n}\n\n@RequestMapping(value = \"auto_mobile_claw\", method = RequestMethod.POST)\npublic Response<MobileClawResponseDTO> autoMobileClaw(@RequestBody MobileClawRequestDTO requestDTO) {\n    try {\n        log.info(\"移动端自动化操作 action:{} params:{}\", requestDTO.getAction(), JSON.toJSONString(requestDTO.getParams()));\n        GatewayCommandEntity commandEntity = GatewayCommandEntity.builder()\n                .id(UUID.randomUUID().toString())\n                .action(requestDTO.getAction())\n                .params(requestDTO.getParams())\n                .build();\n      \n        GatewayResponseVO responseVO = mobileClawService.action(commandEntity);\n      \n        MobileClawResponseDTO responseDTO = MobileClawResponseDTO.builder()\n                .id(responseVO.getId())\n                .status(responseVO.getStatus())\n                .message(responseVO.getMessage())\n                .data(responseVO.getData())\n                .build();\n      \n        return Response.<MobileClawResponseDTO>builder()\n                .code(ResponseCode.SUCCESS.getCode())\n                .info(ResponseCode.SUCCESS.getInfo())\n                .data(responseDTO)\n                .build();\n    } catch (Exception e) {\n        log.error(\"移动端自动化操作失败 action:{}\", requestDTO.getAction(), e);\n        return Response.<MobileClawResponseDTO>builder()\n                .code(ResponseCode.UN_ERROR.getCode())\n                .info(ResponseCode.UN_ERROR.getInfo())\n                .build();\n    }\n}",
+        "startLine": 275,
+        "endLine": 316,
+        "hasLanguage": false
+      },
+      "detectedLanguage": "ini",
+      "confidence": 100,
+      "method": "vscode-ml",
+      "applied": true,
+      "id": "1785734755531-npfynv0f4",
+      "timestamp": 1785734755531
+    },
+    {
+      "fileName": "02.md",
+      "filePath": "the way to the agent/项目7：手机龙虾/02.md",
+      "codeBlock": {
+        "content": "<!-- 引入 netty 做 socket 通信处理 -->\n<dependency>\n    <groupId>io.netty</groupId>\n    <artifactId>netty-all</artifactId>\n</dependency>",
+        "startLine": 43,
+        "endLine": 49,
+        "hasLanguage": false
+      },
+      "detectedLanguage": "xml",
+      "confidence": 100,
+      "method": "highlight-js",
+      "applied": true,
+      "id": "1785734755530-shodjxgd0",
+      "timestamp": 1785734755530
+    },
+    {
+      "fileName": "02.md",
+      "filePath": "the way to the agent/项目7：手机龙虾/02.md",
+      "codeBlock": {
+        "content": "@Slf4j\n@Service\npublic class NettySocketServer {\n\n    @Value(\"${gateway.socket.port}\")\n    private int port;\n\n    private EventLoopGroup bossGroup;\n    private EventLoopGroup workerGroup;\n    private Channel serverChannel;\n\n    // 存储连接的 Channel，这里简单起见只存储最近的一个或者用 Map 存储\n    // 假设是单设备控制，或者后续可以根据 ID 路由\n    private Channel clientChannel;\n\n    // 存储待响应的 Future: Map<requestId, Future>\n    private final Map<String, CompletableFuture<GatewayResponseVO>> pendingResponses = new ConcurrentHashMap<>();\n\n    @PostConstruct\n    public void start() {\n        new Thread(() -> {\n            bossGroup = new NioEventLoopGroup(1);\n            workerGroup = new NioEventLoopGroup();\n            try {\n                ServerBootstrap b = new ServerBootstrap();\n                b.group(bossGroup, workerGroup)\n                        .channel(NioServerSocketChannel.class)\n                        .childHandler(new ChannelInitializer<SocketChannel>() {\n                            @Override\n                            public void initChannel(SocketChannel ch) {\n                                ChannelPipeline p = ch.pipeline();\n                                // 基于换行符的解码器，解决粘包拆包问题\n                                p.addLast(new LineBasedFrameDecoder(1024 * 1024 * 5)); // 5MB max frame (for screenshots)\n                                p.addLast(new StringDecoder(StandardCharsets.UTF_8));\n                                p.addLast(new StringEncoder(StandardCharsets.UTF_8));\n                                p.addLast(new NettyServerHandler());\n                            }\n                        })\n                        .option(ChannelOption.SO_BACKLOG, 128)\n                        .childOption(ChannelOption.SO_KEEPALIVE, true);\n\n                ChannelFuture f = b.bind(port).sync();\n                log.info(\"Netty Socket Server started on port: {}\", port);\n                serverChannel = f.channel();\n                serverChannel.closeFuture().sync();\n            } catch (Exception e) {\n                log.error(\"Netty Server start error\", e);\n            } finally {\n                workerGroup.shutdownGracefully();\n                bossGroup.shutdownGracefully();\n            }\n        }).start();\n    }\n\n    /**\n     * 发送指令并等待响应\n     *\n     * @param command 指令对象\n     * @return 响应结果\n     */\n    public GatewayResponseVO sendCommand(GatewayCommandEntity command) {\n        if (clientChannel == null || !clientChannel.isActive()) {\n            throw new RuntimeException(\"No client connected\");\n        }\n\n        CompletableFuture<GatewayResponseVO> future = new CompletableFuture<>();\n        pendingResponses.put(command.getId(), future);\n\n        try {\n            String json = JSON.toJSONString(command);\n            // 发送数据，注意要带上换行符，因为客户端（或者解码器）可能依赖它\n            clientChannel.writeAndFlush(json + \"\\n\");\n            log.info(\"Sent command: {}\", json);\n\n            // 等待响应，设置超时时间，例如 30 秒\n            return future.get(30, TimeUnit.SECONDS);\n        } catch (Exception e) {\n            pendingResponses.remove(command.getId());\n            throw new RuntimeException(\"Command execution failed or timed out\", e);\n        }\n    }\n\n    /**\n     * Netty Handler\n     */\n    private class NettyServerHandler extends SimpleChannelInboundHandler<String> {\n\n        @Override\n        public void channelActive(ChannelHandlerContext ctx) {\n            log.info(\"Client connected: {}\", ctx.channel().remoteAddress());\n            clientChannel = ctx.channel();\n        }\n\n        @Override\n        public void channelInactive(ChannelHandlerContext ctx) {\n            log.info(\"Client disconnected: {}\", ctx.channel().remoteAddress());\n            if (clientChannel == ctx.channel()) {\n                clientChannel = null;\n            }\n        }\n\n        @Override\n        protected void channelRead0(ChannelHandlerContext ctx, String msg) {\n            log.info(\"Received message: {}\", msg);\n            try {\n                GatewayResponseVO response = JSON.parseObject(msg, GatewayResponseVO.class);\n                if (response != null && response.getId() != null) {\n                    CompletableFuture<GatewayResponseVO> future = pendingResponses.remove(response.getId());\n                    if (future != null) {\n                        future.complete(response);\n                    } else {\n                        log.warn(\"Received response for unknown or expired request ID: {}\", response.getId());\n                    }\n                }\n            } catch (Exception e) {\n                log.error(\"Error parsing response\", e);\n            }\n        }\n\n        @Override\n        public void exceptionCaught(ChannelHandlerContext ctx, Throwable cause) {\n            log.error(\"Connection error\", cause);\n            ctx.close();\n        }\n    }\n\n}",
+        "startLine": 53,
+        "endLine": 181,
+        "hasLanguage": false
+      },
+      "detectedLanguage": "ini",
+      "confidence": 100,
+      "method": "vscode-ml",
+      "applied": true,
+      "id": "1785734755530-s414iycnq",
+      "timestamp": 1785734755530
+    },
+    {
       "fileName": "01 手机网关动作调度设计.md",
       "filePath": "the way to the agent/项目7：手机龙虾/01 手机网关动作调度设计.md",
       "codeBlock": {
@@ -1531,118 +1643,6 @@
       "applied": true,
       "id": "1780629834936-9iay78r92",
       "timestamp": 1780629834936
-    },
-    {
-      "fileName": "06 记忆与检索.md",
-      "filePath": "hello-agent/06 记忆与检索.md",
-      "codeBlock": {
-        "content": "`python\nclass WorkingMemory:\n    \"\"\"工作记忆实现\n    特点：\n    - 容量有限（默认50条）+ TTL自动清理\n    - 纯内存存储，访问速度极快\n    - 混合检索：TF-IDF向量化 + 关键词匹配\n    \"\"\"\n    \n    def __init__(self, config: MemoryConfig):\n        self.max_capacity = config.working_memory_capacity or 50\n        self.max_age_minutes = config.working_memory_ttl or 60\n        self.memories = []\n    \n    def add(self, memory_item: MemoryItem) -> str:\n        \"\"\"添加工作记忆\"\"\"\n        self._expire_old_memories()  # 过期清理\n        \n        if len(self.memories) >= self.max_capacity:\n            self._remove_lowest_priority_memory()  # 容量管理\n        \n        self.memories.append(memory_item)\n        return memory_item.id\n    \n    def retrieve(self, query: str, limit: int = 5, **kwargs) -> List[MemoryItem]:\n        \"\"\"混合检索：TF-IDF向量化 + 关键词匹配\"\"\"\n        self._expire_old_memories()\n        \n        # 尝试TF-IDF向量检索\n        vector_scores = self._try_tfidf_search(query)\n        \n        # 计算综合分数\n        scored_memories = []\n        for memory in self.memories:\n            vector_score = vector_scores.get(memory.id, 0.0)\n            keyword_score = self._calculate_keyword_score(query, memory.content)\n            \n            # 混合评分\n            base_relevance = vector_score * 0.7 + keyword_score * 0.3 if vector_score > 0 else keyword_score\n            time_decay = self._calculate_time_decay(memory.timestamp)\n            importance_weight = 0.8 + (memory.importance * 0.4)\n            \n            final_score = base_relevance * time_decay * importance_weight\n            if final_score > 0:\n                scored_memories.append((final_score, memory))\n        \n        scored_memories.sort(key=lambda x: x[0], reverse=True)\n        return [memory for _, memory in scored_memories[:limit]]",
-        "startLine": 712,
-        "endLine": 760,
-        "hasLanguage": false
-      },
-      "detectedLanguage": "ini",
-      "confidence": 100,
-      "method": "vscode-ml",
-      "applied": true,
-      "id": "1780629834935-pbz6ev30k",
-      "timestamp": 1780629834935
-    },
-    {
-      "fileName": "06 记忆与检索.md",
-      "filePath": "hello-agent/06 记忆与检索.md",
-      "codeBlock": {
-        "content": "`python\nclass EpisodicMemory:\n    \"\"\"情景记忆实现\n    特点：\n    - SQLite+Qdrant混合存储架构\n    - 支持时间序列和会话级检索\n    - 结构化过滤 + 语义向量检索\n    \"\"\"\n    \n    def __init__(self, config: MemoryConfig):\n        self.doc_store = SQLiteDocumentStore(config.database_path)\n        self.vector_store = QdrantVectorStore(config.qdrant_url, config.qdrant_api_key)\n        self.embedder = create_embedding_model_with_fallback()\n        self.sessions = {}  # 会话索引\n    \n    def add(self, memory_item: MemoryItem) -> str:\n        \"\"\"添加情景记忆\"\"\"\n        # 创建情景对象\n        episode = Episode(\n            episode_id=memory_item.id,\n            session_id=memory_item.metadata.get(\"session_id\", \"default\"),\n            timestamp=memory_item.timestamp,\n            content=memory_item.content,\n            context=memory_item.metadata\n        )\n        \n        # 更新会话索引\n        session_id = episode.session_id\n        if session_id not in self.sessions:\n            self.sessions[session_id] = []\n        self.sessions[session_id].append(episode.episode_id)\n        \n        # 持久化存储（SQLite + Qdrant）\n        self._persist_episode(episode)\n        return memory_item.id\n    \n    def retrieve(self, query: str, limit: int = 5, **kwargs) -> List[MemoryItem]:\n        \"\"\"混合检索：结构化过滤 + 语义向量检索\"\"\"\n        # 1. 结构化预过滤（时间范围、重要性等）\n        candidate_ids = self._structured_filter(**kwargs)\n        \n        # 2. 向量语义检索\n        hits = self._vector_search(query, limit * 5, kwargs.get(\"user_id\"))\n        \n        # 3. 综合评分与排序\n        results = []\n        for hit in hits:\n            if self._should_include(hit, candidate_ids, kwargs):\n                score = self._calculate_episode_score(hit)\n                memory_item = self._create_memory_item(hit)\n                results.append((score, memory_item))\n        \n        results.sort(key=lambda x: x[0], reverse=True)\n        return [item for _, item in results[:limit]]\n    \n    def _calculate_episode_score(self, hit) -> float:\n        \"\"\"情景记忆评分算法\"\"\"\n        vec_score = float(hit.get(\"score\", 0.0))\n        recency_score = self._calculate_recency(hit[\"metadata\"][\"timestamp\"])\n        importance = hit[\"metadata\"].get(\"importance\", 0.5)\n        \n        # 评分公式：(向量相似度 × 0.8 + 时间近因性 × 0.2) × 重要性权重\n        base_relevance = vec_score * 0.8 + recency_score * 0.2\n        importance_weight = 0.8 + (importance * 0.4)\n        \n        return base_relevance * importance_weight",
-        "startLine": 767,
-        "endLine": 833,
-        "hasLanguage": false
-      },
-      "detectedLanguage": "ini",
-      "confidence": 100,
-      "method": "vscode-ml",
-      "applied": true,
-      "id": "1780629834935-4jctzptax",
-      "timestamp": 1780629834935
-    },
-    {
-      "fileName": "06 记忆与检索.md",
-      "filePath": "hello-agent/06 记忆与检索.md",
-      "codeBlock": {
-        "content": "`python\nclass SemanticMemory(BaseMemory):\n    \"\"\"语义记忆实现\n    \n    特点：\n    - 使用HuggingFace中文预训练模型进行文本嵌入\n    - 向量检索进行快速相似度匹配\n    - 知识图谱存储实体和关系\n    - 混合检索策略：向量+图+语义推理\n    \"\"\"\n    \n    def __init__(self, config: MemoryConfig, storage_backend=None):\n        super().__init__(config, storage_backend)\n        \n        # 嵌入模型（统一提供）\n        self.embedding_model = get_text_embedder()\n        \n        # 专业数据库存储\n        self.vector_store = QdrantConnectionManager.get_instance(**qdrant_config)\n        self.graph_store = Neo4jGraphStore(**neo4j_config)\n        \n        # 实体和关系缓存\n        self.entities: Dict[str, Entity] = {}\n        self.relations: List[Relation] = []\n        \n        # NLP处理器（支持中英文）\n        self.nlp = self._init_nlp()",
-        "startLine": 840,
-        "endLine": 867,
-        "hasLanguage": false
-      },
-      "detectedLanguage": "ini",
-      "confidence": 100,
-      "method": "vscode-ml",
-      "applied": true,
-      "id": "1780629834935-f7r121rrr",
-      "timestamp": 1780629834935
-    },
-    {
-      "fileName": "06 记忆与检索.md",
-      "filePath": "hello-agent/06 记忆与检索.md",
-      "codeBlock": {
-        "content": "`python\nclass MemoryTool(Tool):\n    \"\"\"记忆工具 - 为Agent提供记忆功能\"\"\"\n    \n    def __init__(\n        self,\n        user_id: str = \"default_user\",\n        memory_config: MemoryConfig = None,\n        memory_types: List[str] = None\n    ):\n        super().__init__(\n            name=\"memory\",\n            description=\"记忆工具 - 可以存储和检索对话历史、知识和经验\"\n        )\n        \n        # 初始化记忆管理器\n        self.memory_config = memory_config or MemoryConfig()\n        self.memory_types = memory_types or [\"working\", \"episodic\", \"semantic\"]\n        \n        self.memory_manager = MemoryManager(\n            config=self.memory_config,\n            user_id=user_id,\n            enable_working=\"working\" in self.memory_types,\n            enable_episodic=\"episodic\" in self.memory_types,\n            enable_semantic=\"semantic\" in self.memory_types,\n            enable_perceptual=\"perceptual\" in self.memory_types\n        )",
-        "startLine": 636,
-        "endLine": 663,
-        "hasLanguage": false
-      },
-      "detectedLanguage": "ini",
-      "confidence": 98,
-      "method": "vscode-ml",
-      "applied": true,
-      "id": "1780629834934-kv4ti9voj",
-      "timestamp": 1780629834934
-    },
-    {
-      "fileName": "06 记忆与检索.md",
-      "filePath": "hello-agent/06 记忆与检索.md",
-      "codeBlock": {
-        "content": "`python\nclass MemoryManager:\n    \"\"\"记忆管理器 - 统一的记忆操作接口\"\"\"\n\n    def __init__(\n        self,\n        config: Optional[MemoryConfig] = None,\n        user_id: str = \"default_user\",\n        enable_working: bool = True,\n        enable_episodic: bool = True,\n        enable_semantic: bool = True,\n        enable_perceptual: bool = False\n    ):\n        self.config = config or MemoryConfig()\n        self.user_id = user_id\n\n        # 初始化存储和检索组件\n        self.store = MemoryStore(self.config)\n        self.retriever = MemoryRetriever(self.store, self.config)\n\n        # 初始化各类型记忆\n        self.memory_types = {}\n\n        if enable_working:\n            self.memory_types['working'] = WorkingMemory(self.config, self.store)\n\n        if enable_episodic:\n            self.memory_types['episodic'] = EpisodicMemory(self.config, self.store)\n\n        if enable_semantic:\n            self.memory_types['semantic'] = SemanticMemory(self.config, self.store)\n\n        if enable_perceptual:\n            self.memory_types['perceptual'] = PerceptualMemory(self.config, self.store)",
-        "startLine": 666,
-        "endLine": 700,
-        "hasLanguage": false
-      },
-      "detectedLanguage": "python",
-      "confidence": 100,
-      "method": "highlight-js",
-      "applied": true,
-      "id": "1780629834934-mfw28xjow",
-      "timestamp": 1780629834934
-    },
-    {
-      "fileName": "06 记忆与检索.md",
-      "filePath": "hello-agent/06 记忆与检索.md",
-      "codeBlock": {
-        "content": "`python\ndef _search_memory(\n    self,\n    query: str,\n    limit: int = 5,\n    memory_types: List[str] = None,\n    memory_type: str = None,\n    min_importance: float = 0.1\n) -> str:\n    \"\"\"搜索记忆\"\"\"\n    try:\n        # 参数标准化处理\n        if memory_type and not memory_types:\n            memory_types = [memory_type]\n\n        results = self.memory_manager.retrieve_memories(\n            query=query,\n            limit=limit,\n            memory_types=memory_types,\n            min_importance=min_importance\n        )\n\n        if not results:\n            return f\"🔍 未找到与 '{query}' 相关的记忆\"\n\n        # 格式化结果\n        formatted_results = []\n        formatted_results.append(f\"🔍 找到 {len(results)} 条相关记忆:\")\n\n        for i, memory in enumerate(results, 1):\n            memory_type_label = {\n                \"working\": \"工作记忆\",\n                \"episodic\": \"情景记忆\", \n                \"semantic\": \"语义记忆\",\n                \"perceptual\": \"感知记忆\"\n            }.get(memory.memory_type, memory.memory_type)\n\n            content_preview = memory.content[:80] + \"...\" if len(memory.content) > 80 else memory.content\n            formatted_results.append(\n                f\"{i}. [{memory_type_label}] {content_preview} (重要性: {memory.importance:.2f})\"\n            )\n\n        return \"\\n\".join(formatted_results)\n\n    except Exception as e:\n        return f\"❌ 搜索记忆失败: {str(e)}\"",
-        "startLine": 483,
-        "endLine": 529,
-        "hasLanguage": false
-      },
-      "detectedLanguage": "ini",
-      "confidence": 97,
-      "method": "vscode-ml",
-      "applied": true,
-      "id": "1780629834933-1f1dz0tof",
-      "timestamp": 1780629834933
-    },
-    {
-      "fileName": "06 记忆与检索.md",
-      "filePath": "hello-agent/06 记忆与检索.md",
-      "codeBlock": {
-        "content": "`python\ndef _forget(self, strategy: str = \"importance_based\", threshold: float = 0.1, max_age_days: int = 30) -> str:\n    \"\"\"遗忘记忆（支持多种策略）\"\"\"\n    try:\n        count = self.memory_manager.forget_memories(\n            strategy=strategy,\n            threshold=threshold,\n            max_age_days=max_age_days\n        )\n        return f\"🧹 已遗忘 {count} 条记忆（策略: {strategy}）\"\n    except Exception as e:\n        return f\"❌ 遗忘记忆失败: {str(e)}\"",
-        "startLine": 556,
-        "endLine": 568,
-        "hasLanguage": false
-      },
-      "detectedLanguage": "ini",
-      "confidence": 95,
-      "method": "vscode-ml",
-      "applied": true,
-      "id": "1780629834933-y7viqwx4a",
-      "timestamp": 1780629834933
     }
   ],
   "uiState": {
