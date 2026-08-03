@@ -1,1 +1,0 @@
-/home/neurobo/development/flutter/CONTRIBUTING.md

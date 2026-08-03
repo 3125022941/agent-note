@@ -1,1 +1,0 @@
-/home/neurobo/development/flutter/CODE_OF_CONDUCT.md
