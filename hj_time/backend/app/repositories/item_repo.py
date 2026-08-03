@@ -5,7 +5,7 @@ from datetime import datetime, timezone
 
 from sqlmodel import Session, select
 
-from app.models import Item, OperationKind, OperationLog
+from app.models import Item, ItemStatus, OperationKind, OperationLog
 from app.schemas.api import ItemCreate, ItemUpdate
 
 
