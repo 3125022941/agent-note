@@ -97,7 +97,7 @@ def test_heatmap_aggregates_completed_and_scheduled():
             assert len(result) == 1
             assert result[0]["date"] == "2026-08-03"
             assert result[0]["completed"] == 2
-            assert result[0]["scheduled"] == 5  # A,B,C,D,E 都有 scheduled_at
+            assert result[0]["scheduled"] == 4  # A,B,C,D 有 scheduled_at；E 无
     finally:
         SQLModel.metadata.drop_all(engine)
 

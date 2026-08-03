@@ -121,8 +121,8 @@ def test_backfill_completed_at():
             session.refresh(item)
 
             assert item.completed_at is not None
-            # completed_at 应等于 updated_at
-            assert item.completed_at == old_updated
+            # completed_at 应等于 updated_at（SQLite 存储 naive datetime）
+            assert item.completed_at.replace(tzinfo=None) == old_updated.replace(tzinfo=None)
     finally:
         SQLModel.metadata.drop_all(engine)
 
@@ -154,7 +154,8 @@ def test_backfill_is_idempotent():
             session.commit()
             session.refresh(item)
 
-            assert item.completed_at == original
+            # SQLite 存储 naive datetime，比较时去掉 tzinfo
+            assert item.completed_at.replace(tzinfo=None) == original.replace(tzinfo=None)
     finally:
         SQLModel.metadata.drop_all(engine)
 
