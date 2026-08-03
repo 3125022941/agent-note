@@ -45,6 +45,22 @@
   "processingScope": "current-note",
   "historyData": [
     {
+      "fileName": "11 装配域节点-RunnerNode.md",
+      "filePath": "the way to the agent/项目4：脚手架/11 装配域节点-RunnerNode.md",
+      "codeBlock": {
+        "content": "@Slf4j\n@Service\npublic class RunnerNode extends AbstractArmorySupport {\n\n    @Override\n    protected AiAgentRegisterVO doApply(ArmoryCommandEntity requestParameter, DefaultArmoryFactory.DynamicContext dynamicContext) throws Exception {\n        log.info(\"Ai Agent 装配操作 - RunnerNode\");\n\n        AiAgentConfigTableVO aiAgentConfigTableVO = requestParameter.getAiAgentConfigTableVO();\n        String appName = aiAgentConfigTableVO.getAppName();\n        String agentId = aiAgentConfigTableVO.getAgent().getAgentId();\n        String agentName = aiAgentConfigTableVO.getAgent().getAgentName();\n        String agentDesc = aiAgentConfigTableVO.getAgent().getAgentDesc();\n\n        // 获取上下文对象\n        SequentialAgent sequentialAgent = dynamicContext.getSequentialAgent();\n\n        // 会话运行节点\n        InMemoryRunner runner = new InMemoryRunner(sequentialAgent, appName);\n\n        // 构建注册对象\n        AiAgentRegisterVO aiAgentRegisterVO = AiAgentRegisterVO.builder()\n                .agentId(agentId)\n                .appName(appName)\n                .agentName(agentName)\n                .agentDesc(agentDesc)\n                .runner(runner)\n                .build();\n\n        // 注册到 Spring 容器\n        registerBean(agentId, AiAgentRegisterVO.class, aiAgentRegisterVO);\n\n        return aiAgentRegisterVO;\n    }\n\n    @Override\n    public StrategyHandler<ArmoryCommandEntity, DefaultArmoryFactory.DynamicContext, AiAgentRegisterVO> get(ArmoryCommandEntity requestParameter, DefaultArmoryFactory.DynamicContext dynamicContext) throws Exception {\n        return defaultStrategyHandler;\n    }\n\n}",
+        "startLine": 52,
+        "endLine": 94,
+        "hasLanguage": false
+      },
+      "detectedLanguage": "ini",
+      "confidence": 100,
+      "method": "vscode-ml",
+      "applied": true,
+      "id": "1785723947062-u7p3gu30i",
+      "timestamp": 1785723947062
+    },
+    {
       "fileName": "10 装配域节点-Loop、Parallel、Sequential.md",
       "filePath": "the way to the agent/项目4：脚手架/10 装配域节点-Loop、Parallel、Sequential.md",
       "codeBlock": {

@@ -47,3 +47,53 @@ public class SequentialAgentNode extends AbstractArmorySupport {
 ```
 
 - 从 SequentialAgentNode 流转到 RunnerNode
+#### 2.2 执行节点
+
+```ini
+@Slf4j
+@Service
+public class RunnerNode extends AbstractArmorySupport {
+
+    @Override
+    protected AiAgentRegisterVO doApply(ArmoryCommandEntity requestParameter, DefaultArmoryFactory.DynamicContext dynamicContext) throws Exception {
+        log.info("Ai Agent 装配操作 - RunnerNode");
+
+        AiAgentConfigTableVO aiAgentConfigTableVO = requestParameter.getAiAgentConfigTableVO();
+        String appName = aiAgentConfigTableVO.getAppName();
+        String agentId = aiAgentConfigTableVO.getAgent().getAgentId();
+        String agentName = aiAgentConfigTableVO.getAgent().getAgentName();
+        String agentDesc = aiAgentConfigTableVO.getAgent().getAgentDesc();
+
+        // 获取上下文对象
+        SequentialAgent sequentialAgent = dynamicContext.getSequentialAgent();
+
+        // 会话运行节点
+        InMemoryRunner runner = new InMemoryRunner(sequentialAgent, appName);
+
+        // 构建注册对象
+        AiAgentRegisterVO aiAgentRegisterVO = AiAgentRegisterVO.builder()
+                .agentId(agentId)
+                .appName(appName)
+                .agentName(agentName)
+                .agentDesc(agentDesc)
+                .runner(runner)
+                .build();
+
+        // 注册到 Spring 容器
+        registerBean(agentId, AiAgentRegisterVO.class, aiAgentRegisterVO);
+
+        return aiAgentRegisterVO;
+    }
+
+    @Override
+    public StrategyHandler<ArmoryCommandEntity, DefaultArmoryFactory.DynamicContext, AiAgentRegisterVO> get(ArmoryCommandEntity requestParameter, DefaultArmoryFactory.DynamicContext dynamicContext) throws Exception {
+        return defaultStrategyHandler;
+    }
+
+}
+```
+
+- RunnerNode 的作用是构建 InMemoryRunner 会话运行节点（咱们做过案例 Google ADK 运行的时候需要 InMemoryRunner），并注册到 Spring 容器中，用于后续对话使用。
+    
+
+- 注册 Spring 容器的时候，会使用一个 AiAgentRegisterVO 对象，这样可以更好的封装数据，用于后续使用。
