@@ -157,6 +157,19 @@
   .week-day-section { margin-bottom: 16px; }
   .week-day-title { font-size: 14px; font-weight: 700; margin-bottom: 8px; display: flex; align-items: center; gap: 8px; }
   .week-day-title .dot { width: 6px; height: 6px; border-radius: 50%; }
+  /* Month detail banner */
+  .all-done-banner {
+    background: linear-gradient(135deg, #FEF3C7 0%, #FDE68A 100%);
+    border-radius: 14px; padding: 12px 14px; margin-bottom: 12px;
+    display: flex; align-items: center; gap: 8px;
+    font-size: 13px; font-weight: 700; color: #92400E;
+    box-shadow: 0 2px 8px rgba(217, 119, 6, .12);
+  }
+  .all-done-banner span:first-child { font-size: 18px; }
+  .month-detail-empty {
+    background: white; border-radius: 16px; padding: 28px 16px;
+    box-shadow: var(--card-shadow); margin-top: 4px;
+  }
   /* Farm */
   .farm-bg {
     background: linear-gradient(180deg, #DBEAFE 0%, #DCFCE7 60%, #BBF7D0 100%);
@@ -660,20 +673,29 @@ async function renderMonthView() {
     const date = new Date(year, month, d);
     const ds = fmt(date);
     const pt = hmMap[ds] || { completed: 0, scheduled: 0 };
-    const bg = heatColor(pt.completed);
     const isToday = ds === todayStr;
-    const ratio = pt.scheduled > 0 ? `<span class="ratio">${pt.completed}/${pt.scheduled}</span>` : '';
-    cells += `<div class="heatmap-cell${isToday ? ' today' : ''}" style="background:${bg}" data-date="${ds}"><span>${d}</span>${ratio}</div>`;
+    const allDone = pt.scheduled > 0 && pt.completed === pt.scheduled;
+    const bg = allDone ? '' : ` style="background:${heatColor(pt.completed, pt.scheduled)}"`;
+    const ratio = pt.scheduled > 0 ? `<div class="cell-ratio">${pt.completed}/${pt.scheduled}</div>` : '';
+    const bar = pt.scheduled > 0
+      ? `<div class="cell-bar"><div class="cell-bar-fill" style="width:${(pt.completed / pt.scheduled * 100).toFixed(0)}%"></div></div>`
+      : '';
+    const badge = allDone ? `<span class="cell-badge">★</span>` : '';
+    const cls = ['heatmap-cell'];
+    if (isToday) cls.push('today');
+    if (allDone) cls.push('all-done');
+    cells += `<div class="${cls.join(' ')}"${bg} data-date="${ds}"><div class="cell-row"><span class="cell-date">${d}</span>${badge}</div>${ratio}${bar}</div>`;
   }
 
   document.getElementById('boardContent').innerHTML = `
     <div class="heatmap-grid">
       <div class="heatmap-title"><span>${year} 年 ${month + 1} 月</span>
         <div class="heatmap-legend"><span>少</span>
-          <span class="swatch" style="background:${heatColor(0)}"></span>
-          <span class="swatch" style="background:${heatColor(2)}"></span>
-          <span class="swatch" style="background:${heatColor(4)}"></span>
-          <span class="swatch" style="background:${heatColor(6)}"></span>
+          <span class="swatch" style="background:${heatColor(0, 1)}"></span>
+          <span class="swatch" style="background:${heatColor(1, 4)}"></span>
+          <span class="swatch" style="background:${heatColor(3, 4)}"></span>
+          <span class="swatch" style="background:${heatColor(2, 2)}"></span>
+          <span class="swatch" style="background:linear-gradient(135deg,#FEF3C7,#FDE68A)"></span>
           <span>多</span></div>
       </div>
       <div class="heatmap-weekdays">${wdLabels.map(l => `<div class="heatmap-weekday">${l}</div>`).join('')}</div>
@@ -681,31 +703,50 @@ async function renderMonthView() {
     </div>
     <div id="monthDayDetail"></div>`;
 
+  const showDayDetail = (ds) => {
+    const dayItems = items.filter(it => {
+      if (!it.scheduled_at) return false;
+      return fmt(new Date(it.scheduled_at)) === ds;
+    });
+    const detail = document.getElementById('monthDayDetail');
+    const done = dayItems.filter(it => it.status === 'completed').length;
+    const total = dayItems.length;
+    const isAllDone = total > 0 && done === total;
+    const headColor = isAllDone ? '#D97706' : 'var(--today-bar)';
+    const titleExtra = total > 0 ? `${done}/${total}` : '';
+    const headLabel = `${ds.slice(5).replace('-', '/')} ${total > 0 ? '· ' + titleExtra : ''}`.trim();
+    if (dayItems.length === 0) {
+      detail.innerHTML = `<div class="month-detail-empty"><div class="empty">🍃 这天没有安排</div></div>`;
+      return;
+    }
+    const allDoneBanner = isAllDone ? `<div class="all-done-banner"><span>🌟</span><span>全部完成，干得漂亮！</span></div>` : '';
+    detail.innerHTML = `${allDoneBanner}<div class="section"><div class="section-title"><div class="section-bar" style="background:${headColor}"></div>${headLabel}</div>${dayItems.map(renderCard).join('')}</div>`;
+    attachCardCheckListeners();
+  };
+
   document.querySelectorAll('.heatmap-cell[data-date]').forEach(c => {
     c.addEventListener('click', () => {
       document.querySelectorAll('.heatmap-cell').forEach(x => x.classList.remove('selected'));
       c.classList.add('selected');
-      const ds = c.dataset.date;
-      const dayItems = items.filter(it => {
-        if (!it.scheduled_at) return false;
-        return fmt(new Date(it.scheduled_at)) === ds;
-      });
-      const detail = document.getElementById('monthDayDetail');
-      if (dayItems.length === 0) {
-        detail.innerHTML = `<div class="empty">${ds} 暂无安排</div>`;
-      } else {
-        detail.innerHTML = `<div class="section"><div class="section-title"><div class="section-bar" style="background:var(--today-bar)"></div>${ds}（${dayItems.length}）</div>${dayItems.map(renderCard).join('')}</div>`;
-        attachCardCheckListeners();
-      }
+      showDayDetail(c.dataset.date);
     });
   });
+
+  // 默认选中今天
+  const todayCell = document.querySelector(`.heatmap-cell[data-date="${todayStr}"]`);
+  if (todayCell) {
+    todayCell.classList.add('selected');
+    showDayDetail(todayStr);
+  }
 }
 
-function heatColor(completed) {
-  if (completed === 0) return '#F5F3FF';
-  if (completed <= 2) return '#DDD6FE';
-  if (completed <= 4) return '#A78BFA';
-  return '#7C3AED';
+function heatColor(completed, scheduled) {
+  if (!scheduled) return '#F9FAFB';
+  const ratio = completed / scheduled;
+  if (ratio === 0) return '#F5F3FF';
+  if (ratio < 0.5) return '#EDE9FE';
+  if (ratio < 1) return '#C4B5FD';
+  return '#A78BFA';
 }
 
 function attachCardCheckListeners() {
