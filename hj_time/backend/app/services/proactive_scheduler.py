@@ -161,7 +161,12 @@ def _pre_task_reminder() -> None:
             for item in due_items:
                 if item.id in already_ids:
                     continue  # 已写过 pre_task 消息，跳过避免重复
-                local_time = item.scheduled_at.astimezone(tzinfo)
+                # item.scheduled_at 从 DB 读出为 naive datetime（实为 UTC），
+                # 需先标注 UTC 再转本地时区，否则 .astimezone 会把它当系统本地时间。
+                sched = item.scheduled_at
+                if sched.tzinfo is None:  # type: ignore[union-attr]
+                    sched = sched.replace(tzinfo=timezone.utc)  # type: ignore[union-attr]
+                local_time = sched.astimezone(tzinfo)
                 content = f"⏰「{item.title}」马上要开始啦（{local_time:%H:%M}）"
                 msg = proactive_repo.add_proactive_message(
                     session, conv.id, content, ProactiveKind.pre_task
