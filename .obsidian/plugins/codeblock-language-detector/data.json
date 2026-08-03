@@ -45,6 +45,22 @@
   "processingScope": "current-note",
   "historyData": [
     {
+      "fileName": "08 装配域节点-AgentNode.md",
+      "filePath": "the way to the agent/项目4：脚手架/08 装配域节点-AgentNode.md",
+      "codeBlock": {
+        "content": "@Slf4j\n@Service\npublic class ChatModelNode extends AbstractArmorySupport {\n\n    @Resource\n    private AgentNode agentNode;\n\n    @Override\n    protected AiAgentRegisterVO doApply(ArmoryCommandEntity requestParameter, DefaultArmoryFactory.DynamicContext dynamicContext) throws Exception {\n        log.info(\"Ai Agent 装配操作 - ChatModelNode\");\n\n        // ... 业务\n\n        return router(requestParameter, dynamicContext);\n    }\n\n    @Override\n    public StrategyHandler<ArmoryCommandEntity, DefaultArmoryFactory.DynamicContext, AiAgentRegisterVO> get(ArmoryCommandEntity requestParameter, DefaultArmoryFactory.DynamicContext dynamicContext) throws Exception {\n        return agentNode;\n    }\n    \n}",
+        "startLine": 28,
+        "endLine": 51,
+        "hasLanguage": false
+      },
+      "detectedLanguage": "ini",
+      "confidence": 100,
+      "method": "vscode-ml",
+      "applied": true,
+      "id": "1785722303782-ehb0zvbur",
+      "timestamp": 1785722303782
+    },
+    {
       "fileName": "01 s0阶段.md",
       "filePath": "the way to the agent/项目2：类Claude/kamaClaude/01 s0阶段.md",
       "codeBlock": {
