@@ -60,3 +60,76 @@ public class LoopAgentNode extends AbstractArmorySupport {
 
 - 所以要注意，agentWorkflow.getName() 这些配置的智能体名称都是唯一的。### 2. 核心模块
 
+#### 2 .2 Parallel 并行
+
+```ini
+@Slf4j
+@Service
+public class ParallelAgentNode extends AbstractArmorySupport {
+
+    @Override
+    protected AiAgentRegisterVO doApply(ArmoryCommandEntity requestParameter, DefaultArmoryFactory.DynamicContext dynamicContext) throws Exception {
+        log.info("Ai Agent 装配操作 - ParallelAgentNode");
+
+        List<AiAgentConfigTableVO.Module.AgentWorkflow> agentWorkflows = dynamicContext.getAgentWorkflows();
+        AiAgentConfigTableVO.Module.AgentWorkflow agentWorkflow = agentWorkflows.remove(0);
+
+        List<BaseAgent> subAgents = dynamicContext.queryAgentList(agentWorkflow.getSubAgents());
+
+        ParallelAgent parallelAgent =
+                ParallelAgent.builder()
+                        .name(agentWorkflow.getName())
+                        .subAgents(subAgents)
+                        .description(agentWorkflow.getDescription())
+                        .build();
+
+        dynamicContext.getAgentGroup().put(agentWorkflow.getName(), parallelAgent);
+
+        return router(requestParameter, dynamicContext);
+    }
+    
+    // ... 省略 get，前面章节已经体现过
+}    
+```
+
+- 同上，装配 ParallelAgent，完成后填充到上下文中。
+#### 2.3 Sequentail 串行
+
+```ini
+@Service
+public class SequentialAgentNode extends AbstractArmorySupport {
+
+    @Resource
+    private RunnerNode runnerNode;
+
+    @Override
+    protected AiAgentRegisterVO doApply(ArmoryCommandEntity requestParameter, DefaultArmoryFactory.DynamicContext dynamicContext) throws Exception {
+        log.info("Ai Agent 装配操作 - SequentialAgentNode");
+
+        List<AiAgentConfigTableVO.Module.AgentWorkflow> agentWorkflows = dynamicContext.getAgentWorkflows();
+        AiAgentConfigTableVO.Module.AgentWorkflow agentWorkflow = agentWorkflows.remove(0);
+
+        List<BaseAgent> subAgents = dynamicContext.queryAgentList(agentWorkflow.getSubAgents());
+
+        SequentialAgent sequentialAgent =
+                SequentialAgent.builder()
+                        .name(agentWorkflow.getName())
+                        .description(agentWorkflow.getDescription())
+                        .subAgents(subAgents)
+                        .build();
+
+        dynamicContext.getAgentGroup().put(agentWorkflow.getName(), sequentialAgent);
+
+        // 设置上下文（Agent 工作流包装体）
+        dynamicContext.setSequentialAgent(sequentialAgent);
+
+        // 注册到 Spring 容器
+        registerBean(agentWorkflow.getName(), SequentialAgent.class, sequentialAgent);
+
+        return router(requestParameter, dynamicContext);
+    }
+
+}
+```
+
+- 这一部分是装配 SequentialAgent 节点，目前到这一块是咱们这一期的设计，把 SequentialAgent 作为最终节点。后续我们在做一些扩展。

@@ -48,6 +48,38 @@
       "fileName": "10 装配域节点-Loop、Parallel、Sequential.md",
       "filePath": "the way to the agent/项目4：脚手架/10 装配域节点-Loop、Parallel、Sequential.md",
       "codeBlock": {
+        "content": "@Service\npublic class SequentialAgentNode extends AbstractArmorySupport {\n\n    @Resource\n    private RunnerNode runnerNode;\n\n    @Override\n    protected AiAgentRegisterVO doApply(ArmoryCommandEntity requestParameter, DefaultArmoryFactory.DynamicContext dynamicContext) throws Exception {\n        log.info(\"Ai Agent 装配操作 - SequentialAgentNode\");\n\n        List<AiAgentConfigTableVO.Module.AgentWorkflow> agentWorkflows = dynamicContext.getAgentWorkflows();\n        AiAgentConfigTableVO.Module.AgentWorkflow agentWorkflow = agentWorkflows.remove(0);\n\n        List<BaseAgent> subAgents = dynamicContext.queryAgentList(agentWorkflow.getSubAgents());\n\n        SequentialAgent sequentialAgent =\n                SequentialAgent.builder()\n                        .name(agentWorkflow.getName())\n                        .description(agentWorkflow.getDescription())\n                        .subAgents(subAgents)\n                        .build();\n\n        dynamicContext.getAgentGroup().put(agentWorkflow.getName(), sequentialAgent);\n\n        // 设置上下文（Agent 工作流包装体）\n        dynamicContext.setSequentialAgent(sequentialAgent);\n\n        // 注册到 Spring 容器\n        registerBean(agentWorkflow.getName(), SequentialAgent.class, sequentialAgent);\n\n        return router(requestParameter, dynamicContext);\n    }\n\n}",
+        "startLine": 98,
+        "endLine": 133,
+        "hasLanguage": false
+      },
+      "detectedLanguage": "ini",
+      "confidence": 100,
+      "method": "vscode-ml",
+      "applied": true,
+      "id": "1785723340316-75oyldyd0",
+      "timestamp": 1785723340316
+    },
+    {
+      "fileName": "10 装配域节点-Loop、Parallel、Sequential.md",
+      "filePath": "the way to the agent/项目4：脚手架/10 装配域节点-Loop、Parallel、Sequential.md",
+      "codeBlock": {
+        "content": "@Slf4j\n@Service\npublic class ParallelAgentNode extends AbstractArmorySupport {\n\n    @Override\n    protected AiAgentRegisterVO doApply(ArmoryCommandEntity requestParameter, DefaultArmoryFactory.DynamicContext dynamicContext) throws Exception {\n        log.info(\"Ai Agent 装配操作 - ParallelAgentNode\");\n\n        List<AiAgentConfigTableVO.Module.AgentWorkflow> agentWorkflows = dynamicContext.getAgentWorkflows();\n        AiAgentConfigTableVO.Module.AgentWorkflow agentWorkflow = agentWorkflows.remove(0);\n\n        List<BaseAgent> subAgents = dynamicContext.queryAgentList(agentWorkflow.getSubAgents());\n\n        ParallelAgent parallelAgent =\n                ParallelAgent.builder()\n                        .name(agentWorkflow.getName())\n                        .subAgents(subAgents)\n                        .description(agentWorkflow.getDescription())\n                        .build();\n\n        dynamicContext.getAgentGroup().put(agentWorkflow.getName(), parallelAgent);\n\n        return router(requestParameter, dynamicContext);\n    }\n    \n    // ... 省略 get，前面章节已经体现过\n}",
+        "startLine": 65,
+        "endLine": 93,
+        "hasLanguage": false
+      },
+      "detectedLanguage": "ini",
+      "confidence": 100,
+      "method": "vscode-ml",
+      "applied": true,
+      "id": "1785723323294-felyzy2in",
+      "timestamp": 1785723323294
+    },
+    {
+      "fileName": "10 装配域节点-Loop、Parallel、Sequential.md",
+      "filePath": "the way to the agent/项目4：脚手架/10 装配域节点-Loop、Parallel、Sequential.md",
+      "codeBlock": {
         "content": "@Service\npublic class LoopAgentNode extends AbstractArmorySupport {\n\n    @Override\n    protected AiAgentRegisterVO doApply(ArmoryCommandEntity requestParameter, DefaultArmoryFactory.DynamicContext dynamicContext) throws Exception {\n        log.info(\"Ai Agent 装配操作 - LoopAgentNode\");\n\n        List<AiAgentConfigTableVO.Module.AgentWorkflow> agentWorkflows = dynamicContext.getAgentWorkflows();\n        AiAgentConfigTableVO.Module.AgentWorkflow agentWorkflow = agentWorkflows.remove(0);\n\n        List<BaseAgent> subAgents = dynamicContext.queryAgentList(agentWorkflow.getSubAgents());\n\n        LoopAgent loopAgent =\n                LoopAgent.builder()\n                        .name(agentWorkflow.getName())\n                        .description(agentWorkflow.getDescription())\n                        .subAgents(subAgents)\n                        .maxIterations(agentWorkflow.getMaxIterations())\n                        .build();\n\n        dynamicContext.getAgentGroup().put(agentWorkflow.getName(), loopAgent);\n\n        return router(requestParameter, dynamicContext);\n    }\n    \n    // ... 省略 get，前面章节已经体现过\n}",
         "startLine": 65,
         "endLine": 93,
