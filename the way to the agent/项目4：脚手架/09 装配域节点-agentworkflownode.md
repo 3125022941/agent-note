@@ -1,0 +1,48 @@
+## 一、本章诉求
+
+在 AiApi、ChatModel、Agent 装配完成后，接下来要进入到智能体工作流编排的操作了，他们的组合可能是 LoopAgent 把几个 LlmAgent 作为子 Agent，也有可能是 ParallelAgent 把几个 LlmAgent 作为并行，最后又会被 SequentialAgent 串行使用。
+
+正是因为这块能有多重组合，所以，我们才需要有一个流转判断器的节点，让这些节点的执行可以串联起来。
+## 二、流程设计
+
+如图，智能体装配中，AgentWorkflowNode 部分；
+
+![ai-agent-scaffold-2-8-01.png](https://article-images.zsxq.com/FkRFVr0f_g-N7Uz2ZJ6S7hv8vSAo)  
+
+- 首先，这一节重点设计关于 AgentWorkflowNode 到其他3个节点节点的流转操作，包括；LoopAgent、ParallelAgentNode、SequentialAgentNode，并最终由 SequentialAgentNode 作为结束，也就是最后是一个序列化的执行。
+    
+
+- 注意，LoopAgent、ParallelAgentNode、SequentialAgentNode 这三个节点，本节只关注他们的流转操作，后续在做具体的节点功能实现。
+    
+
+- 另外，还有一种可能，就是单一智能体 LlmAgent 直接作为结束，没有配置 SequentialAgentNode 包装一层序列化执行，后续在扩展这部分。
+## 三、功能实现
+
+### 1. 工程结构
+
+![ai-agent-scaffold-2-8-02.png](https://article-images.zsxq.com/Fu2rmkM__VnPeq5VscqgEnQ-3fIm)  
+
+- 如图，设计 AgentWorkflowNode 进入到 workflow 中每一个节点的流转操作。这部分可以参考 LoopAgentTest、ParallelAgentTest、SequentialAgentTest 来对照思考本部分设计。
+### 2. 链路分析
+
+```
+agent-workflows:
+  - type: sequential
+    name: CodePipelineAgent
+    description: Executes a sequence of code writing, reviewing, and refactoring.
+    sub-agents:
+      - CodeWriterAgent
+      - CodeReviewerAgent
+      - CodeRefactorerAgent
+```
+
+- 首先，这部分的编码要根据设计的 `agent-workflows` 配置来，type 是三种 Agent 智能体类型，可能是 LoopAgent、ParallelAgentNode、SequentialAgentNode 的任何一个。所以，要先有 AgentWorkflowNode 进行分发。
+    
+
+- 之后，从 LoopAgent、ParallelAgentNode 开始，这2个节点可能会出现循环，先进入哪一个，都有可能在进入另外一个。比如；LoopAgent -> ParallelAgentNode，或者 ParallelAgentNode -> LoopAgent，那么就需要在这2个节点的流转中，还要处理他们的内部循环。
+    
+
+- 最后，SequentialAgentNode 作为最终结束节点，因为 SequentialAgentNode 本身就是顺序的序列化执行，从配置上来说，作为最后的兜底最为合适，也更易于配置出各种智能体流转组合的类型。
+    
+
+- 注意，如果将来你要的组合更为复杂，甚至可能是 `SequentialAgentNode(LlmAgent01、LlmAgent02) -> SequentialAgentNode(LlmAgent03、LlmAgent04) -> LoopAgent(SequentialAgentNode01、SequentialAgentNode02、LlmAgent05) -> ParallelAgentNode(LlmAgent06、LlmAgent07、LlmAgent08) -> SequentialAgentNode(LoopAgent01、ParallelAgentNode01、LlmAgent09、xiaofugeAgent10)` 也可以扩展 AgentWorkflowNode + 后续几个节点的流转，来做处理的。不过有时候设计 Agent 执行链路，太过于复杂，会导致上下文过长，出现幻觉更大。而更加明确清晰的 Agent 链路，效果也会更好。
