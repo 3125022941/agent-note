@@ -14,6 +14,11 @@ const REQUEST_TIMEOUT_MS = Number.isFinite(parsedTimeoutMs)
 
 const nextConfig: NextConfig = {
   output: 'standalone',
+  // Keep jsdom-backed sanitization in Node instead of bundling it into the
+  // Next.js server chunk. Webpack rewrites jsdom's __dirname during SSR,
+  // making it look for `.next/browser/default-stylesheet.css` instead of the
+  // stylesheet shipped with jsdom and crashing routes that render SafeHtml.
+  serverExternalPackages: ['isomorphic-dompurify'],
   experimental: {
     proxyTimeout: REQUEST_TIMEOUT_MS,
     // Tree-shake barrel imports — saves ~200-800ms cold start per route
