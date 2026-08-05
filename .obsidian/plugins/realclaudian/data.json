@@ -10,8 +10,9 @@
         "conversationId": "conv-1782553936624-at16hhkb5"
       },
       {
+        "draftModel": "gpt-5.5",
         "tabId": "tab-1781770187188-bqa8aed",
-        "conversationId": "conv-1785766519774-c9is4iryv"
+        "conversationId": null
       }
     ],
     "activeTabId": "tab-1781770187188-bqa8aed"
