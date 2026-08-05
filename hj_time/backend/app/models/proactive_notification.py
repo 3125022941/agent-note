@@ -11,6 +11,7 @@ from sqlmodel import Field, SQLModel
 
 class ProactiveKind(str, Enum):
     morning_briefing = "morning_briefing"
+    noon_briefing = "noon_briefing"
     pre_task = "pre_task"
     idle_nudge = "idle_nudge"
     evening_review = "evening_review"

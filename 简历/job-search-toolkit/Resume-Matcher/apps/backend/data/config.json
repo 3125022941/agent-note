@@ -1,5 +1,9 @@
 {
-  "provider": "openai",
-  "model": "gpt-5-nano-2025-08-07",
-  "api_base": "https://example.services.ai.azure.com/openai/v1/responses"
+  "provider": "deepseek",
+  "model": "deepseek-v4-flash",
+  "api_base": null,
+  "ui_language": "en",
+  "reasoning_effort": "",
+  "enable_cover_letter": true,
+  "content_language": "zh"
 }

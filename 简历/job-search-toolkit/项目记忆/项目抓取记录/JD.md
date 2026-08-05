@@ -418,3 +418,5 @@ Commercial AI负责交易和广告To B应用的统一模型、AI Infra、商业�
 7. 英语水平参考雅思6.5、托福或大学英语六级同等水平。
 
 [查看职位](https://www.zhipin.com/job_detail/cd00c30e108795880nFy39y7E1pW.html)
+
+# 腾讯

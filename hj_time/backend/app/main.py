@@ -20,6 +20,7 @@ from app.services import calendar_sync_scheduler, proactive_scheduler, reminder_
 async def lifespan(app: FastAPI):
     init_db()
     backfill_completed_at()
+    proactive_scheduler.init_default_config()
     reminder_scheduler.start_scheduler()
     calendar_sync_scheduler.start_scheduler()
     proactive_scheduler.start_scheduler()
@@ -95,6 +96,7 @@ def create_app() -> FastAPI:
         """联调用：手动触发主动消息（morning/pre_task/idle/evening）。"""
         kind_map = {
             "morning": proactive_scheduler.run_morning_briefing,
+            "noon": proactive_scheduler.run_noon_briefing,
             "pre_task": proactive_scheduler.run_pre_task_reminder,
             "idle": proactive_scheduler.run_idle_nudge,
             "evening": proactive_scheduler.run_evening_review,

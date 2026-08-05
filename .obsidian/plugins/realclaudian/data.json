@@ -2,18 +2,19 @@
   "tabManagerState": {
     "openTabs": [
       {
-        "tabId": "tab-1781339732592-hx5x2z8",
-        "conversationId": "conv-1781437106749-zphhixkpr"
-      },
-      {
-        "tabId": "tab-1781490631476-q5rbuea",
-        "conversationId": "conv-1782553936624-at16hhkb5"
-      },
-      {
         "tabId": "tab-1781770187188-bqa8aed",
-        "conversationId": "conv-1785913133395-sr72e5hqc"
+        "conversationId": "conv-1785747827901-gl8jr2f1h"
+      },
+      {
+        "draftModel": "gpt-5.6-sol",
+        "tabId": "tab-1784789704401-y979cpj",
+        "conversationId": null
+      },
+      {
+        "tabId": "tab-1785139816005-wvzgv4k",
+        "conversationId": "conv-1785917692221-xb73pypo7"
       }
     ],
-    "activeTabId": "tab-1781770187188-bqa8aed"
+    "activeTabId": "tab-1784789704401-y979cpj"
   }
 }

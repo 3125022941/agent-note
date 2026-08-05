@@ -103,6 +103,71 @@ def test_morning_briefing_dedup(session):
     assert len(msgs) == 1  # 只有一条
 
 
+def test_morning_briefing_displays_local_time(session):
+    """morning_briefing 显示本地时间而非 UTC（时区 bug 修复回归）。"""
+    tz = ZoneInfo("Asia/Shanghai")
+    today = datetime.now(timezone.utc).astimezone(tz).date()
+    day_start = datetime.combine(today, datetime.min.time(), tzinfo=tz).astimezone(timezone.utc)
+    # day_start=前日16:00 UTC，+10h => 今日 02:00 UTC => 10:00 CST
+    _make_item(session, "晨会", scheduled_at=day_start + timedelta(hours=10))
+
+    proactive_scheduler.run_morning_briefing()
+
+    from app.repositories import proactive_repo
+
+    msgs = proactive_repo.list_daily_messages(session, today)
+    assert len(msgs) == 1
+    assert "10:00 晨会" in msgs[0].content  # 本地时间 10:00，而非 UTC 02:00
+    assert "02:00" not in msgs[0].content
+
+
+# ---------- noon_briefing ----------
+
+def test_noon_briefing_with_upcoming(session):
+    """午间简报列出今日剩余安排。"""
+    now = datetime.now(timezone.utc)
+    _make_item(session, "下午会议", scheduled_at=now + timedelta(hours=2))
+    _make_item(session, "晚上健身", scheduled_at=now + timedelta(hours=5))
+
+    proactive_scheduler.run_noon_briefing()
+
+    from app.repositories import proactive_repo
+
+    today = datetime.now(timezone.utc).astimezone(ZoneInfo("Asia/Shanghai")).date()
+    msgs = proactive_repo.list_daily_messages(session, today)
+    assert len(msgs) == 1
+    assert "2 项安排" in msgs[0].content
+    assert "下午会议" in msgs[0].content
+    assert "晚上健身" in msgs[0].content
+
+
+def test_noon_briefing_empty(session):
+    """无剩余安排时的午间简报。"""
+    proactive_scheduler.run_noon_briefing()
+
+    from app.repositories import proactive_repo
+
+    today = datetime.now(timezone.utc).astimezone(ZoneInfo("Asia/Shanghai")).date()
+    msgs = proactive_repo.list_daily_messages(session, today)
+    assert len(msgs) == 1
+    assert "没有固定安排" in msgs[0].content or "轻松一下" in msgs[0].content
+
+
+def test_noon_briefing_dedup(session):
+    """午间简报不重复发。"""
+    now = datetime.now(timezone.utc)
+    _make_item(session, "下午会议", scheduled_at=now + timedelta(hours=2))
+
+    proactive_scheduler.run_noon_briefing()
+    proactive_scheduler.run_noon_briefing()  # 第二次应被跳过
+
+    from app.repositories import proactive_repo
+
+    today = datetime.now(timezone.utc).astimezone(ZoneInfo("Asia/Shanghai")).date()
+    msgs = proactive_repo.list_daily_messages(session, today)
+    assert len(msgs) == 1
+
+
 # ---------- pre_task_reminder ----------
 
 def test_pre_task_reminder_writes_conversation(session):

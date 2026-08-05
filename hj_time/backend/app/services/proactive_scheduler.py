@@ -26,9 +26,20 @@ logger = logging.getLogger(__name__)
 
 DEFAULT_TZ = "Asia/Shanghai"
 DEFAULT_MORNING_TIME = "09:00"
+DEFAULT_NOON_TIME = "12:00"
 DEFAULT_EVENING_TIME = "22:00"
 DEFAULT_IDLE_HOURS = 4
 MAX_IDLE_NUDGES_PER_DAY = 2
+
+# 首次启动时写入 app_config 的默认值（key 不存在才写）
+DEFAULT_CONFIG: dict[str, str] = {
+    "proactive_enabled": "true",
+    "proactive_tz": DEFAULT_TZ,
+    "proactive_morning_time": DEFAULT_MORNING_TIME,
+    "proactive_noon_time": DEFAULT_NOON_TIME,
+    "proactive_evening_time": DEFAULT_EVENING_TIME,
+    "proactive_idle_hours": str(DEFAULT_IDLE_HOURS),
+}
 
 _scheduler: BackgroundScheduler | None = None
 
@@ -57,6 +68,27 @@ def _parse_hhmm(s: str) -> tuple[int, int]:
         return int(parts[0]), int(parts[1])
     except ValueError:
         return 9, 0
+
+
+def _to_local(naive_utc: datetime, tzinfo: ZoneInfo) -> datetime:
+    """DB 读出的 naive datetime（实为 UTC）转本地时区。
+
+    避免直接 .astimezone() 把 naive 当系统本地时间。
+    """
+    if naive_utc.tzinfo is None:
+        naive_utc = naive_utc.replace(tzinfo=timezone.utc)
+    return naive_utc.astimezone(tzinfo)
+
+
+def init_default_config() -> None:
+    """首次启动时把 proactive 默认配置写入 app_config（已存在的 key 不覆盖）。"""
+    try:
+        with Session(engine) as session:
+            for key, value in DEFAULT_CONFIG.items():
+                if config_repo.get_config(session, key) is None:
+                    config_repo.set_config(session, key, value)
+    except Exception as e:  # noqa: BLE001
+        logger.warning("init_default_config failed: %s", e)
 
 
 def _send_feishu(session: Session, title: str, content: str) -> None:
@@ -94,7 +126,7 @@ def _morning_briefing() -> None:
 
             # 构造消息
             if today_items:
-                lines = [f"- {it.scheduled_at.astimezone(tzinfo):%H:%M} {it.title}" for it in today_items]
+                lines = [f"- {_to_local(it.scheduled_at, tzinfo):%H:%M} {it.title}" for it in today_items]  # type: ignore[arg-type]
                 content = f"🌅 早安老大，今天你有 {len(today_items)} 项安排：\n" + "\n".join(lines)
             else:
                 content = "🌸 早安～今天没有固定安排，要不要计划一件想做的事？"
@@ -112,6 +144,52 @@ def _morning_briefing() -> None:
             logger.info("morning_briefing sent: %d items", len(today_items))
     except Exception as e:  # noqa: BLE001
         logger.exception("morning_briefing failed: %s", e)
+
+
+# ---------- 午间简报 ----------
+
+def _noon_briefing() -> None:
+    """午间简报：列出今日剩余（当前时间之后）的 open 安排。"""
+    try:
+        with Session(engine) as session:
+            if not _is_enabled(session):
+                return
+            tzinfo = _get_tz(session)
+            today = datetime.now(timezone.utc).astimezone(tzinfo).date()
+
+            if proactive_repo.has_sent_today(session, ProactiveKind.noon_briefing, today):
+                return  # 已发过
+
+            now = datetime.now(timezone.utc)
+            day_end_local = datetime.combine(today, datetime.min.time(), tzinfo=tzinfo) + timedelta(days=1)
+            # 今日剩余 open items（scheduled_at >= now 且在今日范围内）
+            stmt = select(Item).where(
+                Item.status == ItemStatus.open.value,
+                Item.scheduled_at.is_not(None),  # type: ignore[union-attr]
+                Item.scheduled_at >= now,
+                Item.scheduled_at < day_end_local.astimezone(timezone.utc),
+            ).order_by(Item.scheduled_at.asc())
+            upcoming = list(session.exec(stmt).all())
+
+            if upcoming:
+                lines = [f"- {_to_local(it.scheduled_at, tzinfo):%H:%M} {it.title}" for it in upcoming]  # type: ignore[arg-type]
+                content = f"🌤️ 午安，今天还剩 {len(upcoming)} 项安排：\n" + "\n".join(lines)
+            else:
+                content = "🌤️ 午安～今天剩下的时间没有固定安排，轻松一下～"
+
+            conv = proactive_repo.get_or_create_daily_conversation(session, today)
+            msg = proactive_repo.add_proactive_message(
+                session, conv.id, content, ProactiveKind.noon_briefing
+            )
+            proactive_repo.record_sent(
+                session, ProactiveKind.noon_briefing, today,
+                conversation_id=conv.id, message_id=msg.id,
+                payload={"item_count": len(upcoming)},
+            )
+            _send_feishu(session, "🌤️ 午间简报", content)
+            logger.info("noon_briefing sent: %d upcoming items", len(upcoming))
+    except Exception as e:  # noqa: BLE001
+        logger.exception("noon_briefing failed: %s", e)
 
 
 # ---------- 任务前提醒（写入对话） ----------
@@ -317,11 +395,15 @@ def start_scheduler() -> BackgroundScheduler:
         with Session(engine) as session:
             tz_str = config_repo.get_config(session, "proactive_tz") or DEFAULT_TZ
             morning = config_repo.get_config(session, "proactive_morning_time") or DEFAULT_MORNING_TIME
+            noon = config_repo.get_config(session, "proactive_noon_time") or DEFAULT_NOON_TIME
             evening = config_repo.get_config(session, "proactive_evening_time") or DEFAULT_EVENING_TIME
     except Exception:  # noqa: BLE001
-        tz_str, morning, evening = DEFAULT_TZ, DEFAULT_MORNING_TIME, DEFAULT_EVENING_TIME
+        tz_str, morning, noon, evening = (
+            DEFAULT_TZ, DEFAULT_MORNING_TIME, DEFAULT_NOON_TIME, DEFAULT_EVENING_TIME,
+        )
 
     m_h, m_m = _parse_hhmm(morning)
+    n_h, n_m = _parse_hhmm(noon)
     e_h, e_m = _parse_hhmm(evening)
 
     _scheduler = BackgroundScheduler(timezone=tz_str)
@@ -330,6 +412,13 @@ def start_scheduler() -> BackgroundScheduler:
         trigger="cron",
         hour=m_h, minute=m_m,
         id="proactive_morning",
+        replace_existing=True,
+    )
+    _scheduler.add_job(
+        _noon_briefing,
+        trigger="cron",
+        hour=n_h, minute=n_m,
+        id="proactive_noon",
         replace_existing=True,
     )
     _scheduler.add_job(
@@ -355,8 +444,8 @@ def start_scheduler() -> BackgroundScheduler:
     )
     _scheduler.start()
     logger.info(
-        "proactive scheduler started (tz=%s, morning=%02d:%02d, evening=%02d:%02d)",
-        tz_str, m_h, m_m, e_h, e_m,
+        "proactive scheduler started (tz=%s, morning=%02d:%02d, noon=%02d:%02d, evening=%02d:%02d)",
+        tz_str, m_h, m_m, n_h, n_m, e_h, e_m,
     )
     return _scheduler
 
@@ -373,6 +462,10 @@ def shutdown_scheduler() -> None:
 
 def run_morning_briefing() -> None:
     _morning_briefing()
+
+
+def run_noon_briefing() -> None:
+    _noon_briefing()
 
 
 def run_pre_task_reminder() -> None:
