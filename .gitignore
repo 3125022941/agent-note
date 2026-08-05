@@ -78,3 +78,28 @@ repos_cache/
 
 # Personal resume and recommendation letters
 /简历/
+
+# Track the resume workspace itself, but keep regenerated dependencies,
+# build caches, nested Git metadata, and local secrets out of this vault repo.
+!/简历/
+!/简历/**
+/简历/**/.git/
+/简历/**/.venv/
+/简历/**/venv/
+/简历/**/env/
+/简历/**/node_modules/
+/简历/**/__pycache__/
+/简历/**/.pytest_cache/
+/简历/**/.mypy_cache/
+/简历/**/.ruff_cache/
+/简历/**/.ipynb_checkpoints/
+/简历/**/.next/
+/简历/**/.vite/
+/简历/**/dist/
+/简历/**/build/
+/简历/**/.output/
+/简历/**/_partial_installs/
+/简历/**/.env
+/简历/**/.env.*
+!/简历/**/.env.example
+!/简历/**/.env.sample
