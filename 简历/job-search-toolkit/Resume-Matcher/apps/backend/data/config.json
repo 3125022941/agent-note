@@ -1,0 +1,5 @@
+{
+  "provider": "openai",
+  "model": "gpt-5-nano-2025-08-07",
+  "api_base": "https://example.services.ai.azure.com/openai/v1/responses"
+}
