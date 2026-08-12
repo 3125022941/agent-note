@@ -2,16 +2,19 @@
   "tabManagerState": {
     "openTabs": [
       {
+        "draftModel": "sonnet",
         "tabId": "tab-1781770187188-bqa8aed",
-        "conversationId": "conv-1785747827901-gl8jr2f1h"
+        "conversationId": null
       },
       {
+        "draftModel": "sonnet",
         "tabId": "tab-1784789704401-y979cpj",
-        "conversationId": "conv-1785928498124-629fltpr3"
+        "conversationId": null
       },
       {
+        "draftModel": "sonnet",
         "tabId": "tab-1785139816005-wvzgv4k",
-        "conversationId": "conv-1785917692221-xb73pypo7"
+        "conversationId": null
       }
     ],
     "activeTabId": "tab-1785139816005-wvzgv4k"
