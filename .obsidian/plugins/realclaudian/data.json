@@ -7,16 +7,14 @@
         "conversationId": null
       },
       {
-        "draftModel": "sonnet",
         "tabId": "tab-1784789704401-y979cpj",
-        "conversationId": null
+        "conversationId": "conv-1786538991506-h7sbv2obu"
       },
       {
-        "draftModel": "sonnet",
         "tabId": "tab-1785139816005-wvzgv4k",
-        "conversationId": null
+        "conversationId": "conv-1786538972237-maa4rszeq"
       }
     ],
-    "activeTabId": "tab-1785139816005-wvzgv4k"
+    "activeTabId": "tab-1784789704401-y979cpj"
   }
 }
