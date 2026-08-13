@@ -58,7 +58,7 @@ private McpSyncClient createMcpSyncClient(AiAgentConfigTableVO.Module.ChatMode
     AiAgentConfigTableVO.Module.ChatModel.ToolMcp.SSEServerParameters sseConfig = toolMcp.getSse();
     AiAgentConfigTableVO.Module.ChatModel.ToolMcp.StdioServerParameters stdioConfig = toolMcp.getStdio();
     if (null != sseConfig) {
-        // https://127.0.0.1:9999/sse?apikey=DElk89iu8Ehhnbu
+        // https://127.0.0.1:9999/sse?apikey=REDACTED
         String originalBaseUri = sseConfig.getBaseUri();
         String baseUri;
         String sseEndpoint;
@@ -125,7 +125,7 @@ public class SSEToolMcpCreateService implements ToolMcpCreateService {
     public ToolCallback[] buildToolCallback(AiAgentConfigTableVO.Module.ChatModel.ToolMcp toolMcp) {
         AiAgentConfigTableVO.Module.ChatModel.ToolMcp.SSEServerParameters sseConfig = toolMcp.getSse();
 
-        // https://127.0.0.1:9999/sse?apikey=DElk89iu8Ehhnbu
+        // https://127.0.0.1:9999/sse?apikey=REDACTED
         String originalBaseUri = sseConfig.getBaseUri();
         String baseUri;
         String sseEndpoint;
