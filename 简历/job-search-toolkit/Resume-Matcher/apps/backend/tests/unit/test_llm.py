@@ -359,6 +359,12 @@ class TestAppearsTruncated:
 class TestCompleteJsonFallback:
     """Tests for JSON mode fallback in complete_json()."""
 
+    def test_deepseek_v4_uses_json_mode_even_when_registry_lacks_model(self):
+        """DeepSeek V4 supports JSON Output even if LiteLLM's local registry is stale."""
+        from app.llm import _supports_json_mode
+
+        assert _supports_json_mode("deepseek/deepseek-v4-flash") is True
+
     @pytest.mark.asyncio
     @patch("app.llm.get_router")
     @patch("app.llm.get_model_name")
@@ -544,6 +550,38 @@ class TestCompleteJsonFallback:
         assert result == {"required_skills": [], "preferred_skills": [], "keywords": []}
         second_messages = router.acompletion.call_args_list[1].kwargs["messages"]
         assert "Output ONLY a valid JSON object" in second_messages[-1]["content"]
+
+    @pytest.mark.asyncio
+    @patch("app.llm.get_router")
+    @patch("app.llm.get_model_name")
+    @patch("app.llm._supports_json_mode")
+    async def test_deepseek_json_calls_disable_thinking(
+        self, mock_supports_json, mock_get_name, mock_get_router
+    ):
+        """DeepSeek V4 defaults to thinking mode, which can fill content with analysis."""
+        mock_supports_json.return_value = True
+        mock_get_name.return_value = "deepseek/deepseek-v4-flash"
+
+        choice = MagicMock()
+        choice.message.content = '{"changes": [], "strategy_notes": "ok"}'
+        response = MagicMock()
+        response.choices = [choice]
+
+        router = MagicMock()
+        router.acompletion = AsyncMock(return_value=response)
+        config = MagicMock()
+        config.provider = "deepseek"
+        config.reasoning_effort = None
+        mock_get_router.return_value = (router, config)
+
+        from app.llm import complete_json
+
+        result = await complete_json(prompt="Generate diff", schema_type="diff")
+
+        assert result == {"changes": [], "strategy_notes": "ok"}
+        call_kwargs = router.acompletion.call_args.kwargs
+        assert call_kwargs["response_format"] == {"type": "json_object"}
+        assert call_kwargs["extra_body"] == {"thinking": {"type": "disabled"}}
 
     @pytest.mark.asyncio
     @patch("app.llm.get_router")

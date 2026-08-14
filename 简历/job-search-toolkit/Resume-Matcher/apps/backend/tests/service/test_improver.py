@@ -99,6 +99,25 @@ class TestGenerateResumeDiffs:
         assert "add_skill" in prompt
 
     @patch("app.services.improver.complete_json", new_callable=AsyncMock)
+    async def test_uses_large_output_budget_for_diff_generation(
+        self,
+        mock_llm,
+        sample_resume,
+        sample_job_keywords,
+        sample_job_description,
+    ):
+        mock_llm.return_value = {"changes": [], "strategy_notes": "test"}
+        await generate_resume_diffs(
+            original_resume="# Resume",
+            job_description=sample_job_description,
+            job_keywords=sample_job_keywords,
+            language="zh",
+            original_resume_data=sample_resume,
+        )
+
+        assert mock_llm.call_args.kwargs["max_tokens"] >= 8192
+
+    @patch("app.services.improver.complete_json", new_callable=AsyncMock)
     async def test_handles_empty_changes(self, mock_llm, sample_resume, sample_job_keywords):
         mock_llm.return_value = {"changes": [], "strategy_notes": "No changes needed"}
         result = await generate_resume_diffs(
