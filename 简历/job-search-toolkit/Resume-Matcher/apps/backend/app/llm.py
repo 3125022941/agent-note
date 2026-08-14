@@ -831,6 +831,13 @@ def _supports_json_mode(model_name: str) -> bool:
     if model_name.startswith(("ollama/", "ollama_chat/")):
         return True
 
+    # DeepSeek's API supports OpenAI-compatible JSON Output for v4 models, but
+    # local LiteLLM registries can lag newly released model ids such as
+    # deepseek-v4-flash. Keep JSON mode enabled for this provider family instead
+    # of falling back to prompt-only parsing.
+    if model_name.startswith("deepseek/"):
+        return True
+
     try:
         info = litellm.get_model_info(model=model_name)
         supported_params = info.get("supported_openai_params", [])
@@ -1249,6 +1256,8 @@ async def complete_json(
                 reasoning_effort = "minimal"
             if reasoning_effort:
                 kwargs["reasoning_effort"] = reasoning_effort
+            if config.provider == "deepseek":
+                kwargs["extra_body"] = {"thinking": {"type": "disabled"}}
 
             # JSON-012: Fallback to prompt-only JSON mode after JSON-mode failure.
             # LiteLLM registry may report support for models that the upstream

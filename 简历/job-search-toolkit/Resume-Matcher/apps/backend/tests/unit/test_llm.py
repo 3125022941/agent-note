@@ -359,8 +359,12 @@ class TestAppearsTruncated:
 class TestCompleteJsonFallback:
     """Tests for JSON mode fallback in complete_json()."""
 
-    def test_deepseek_v4_uses_json_mode_even_when_registry_lacks_model(self):
+    @patch("app.llm.litellm.get_model_info")
+    def test_deepseek_v4_uses_json_mode_even_when_registry_lacks_model(
+        self, mock_get_model_info
+    ):
         """DeepSeek V4 supports JSON Output even if LiteLLM's local registry is stale."""
+        mock_get_model_info.side_effect = Exception("model not found")
         from app.llm import _supports_json_mode
 
         assert _supports_json_mode("deepseek/deepseek-v4-flash") is True
