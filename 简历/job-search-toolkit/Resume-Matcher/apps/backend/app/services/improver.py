@@ -862,7 +862,7 @@ async def generate_skill_target_plan(
             "You are a resume skill planning agent. Output only valid JSON with "
             "target_skills and strategy_notes."
         ),
-        max_tokens=2048,
+        max_tokens=4096,
         schema_type="diff",
     )
 
