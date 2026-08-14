@@ -503,6 +503,52 @@ class TestCompleteJsonFallback:
     @patch("app.llm.get_router")
     @patch("app.llm.get_model_name")
     @patch("app.llm._supports_json_mode")
+    async def test_json_extraction_failure_retries_with_json_only_hint(
+        self, mock_supports_json, mock_get_name, mock_get_router
+    ):
+        """Extraction failures should strengthen the retry prompt.
+
+        A truncated JSON object or reasoning preamble raises ValueError before
+        json.loads runs. Retrying the identical prompt often repeats the same
+        failure, so the next attempt must include the same JSON-only hint used
+        for JSONDecodeError retries.
+        """
+        mock_supports_json.return_value = False
+        mock_get_name.return_value = "deepseek/deepseek-v4-flash"
+
+        bad_choice = MagicMock()
+        bad_choice.message.content = "We need output JSON only. {"
+        bad_response = MagicMock()
+        bad_response.choices = [bad_choice]
+
+        good_choice = MagicMock()
+        good_choice.message.content = (
+            '{"required_skills": [], "preferred_skills": [], "keywords": []}'
+        )
+        good_response = MagicMock()
+        good_response.choices = [good_choice]
+
+        router = MagicMock()
+        router.acompletion = AsyncMock(side_effect=[bad_response, good_response])
+        config = MagicMock()
+        config.provider = "deepseek"
+        config.reasoning_effort = None
+        mock_get_router.return_value = (router, config)
+
+        from app.llm import complete_json
+
+        result = await complete_json(
+            prompt="Extract keywords", schema_type="keywords", retries=2
+        )
+
+        assert result == {"required_skills": [], "preferred_skills": [], "keywords": []}
+        second_messages = router.acompletion.call_args_list[1].kwargs["messages"]
+        assert "Output ONLY a valid JSON object" in second_messages[-1]["content"]
+
+    @pytest.mark.asyncio
+    @patch("app.llm.get_router")
+    @patch("app.llm.get_model_name")
+    @patch("app.llm._supports_json_mode")
     async def test_json_mode_fallback_on_response_format_rejection(
         self, mock_supports_json, mock_get_name, mock_get_router
     ):

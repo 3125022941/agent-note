@@ -243,6 +243,24 @@ class TestSkillTargetPlanning:
         assert result["strategy_notes"] == "Prioritize platform keywords"
         assert mock_llm.call_args.kwargs["schema_type"] == "diff"
 
+    @patch("app.services.improver.complete_json", new_callable=AsyncMock)
+    async def test_generate_skill_target_plan_uses_room_for_non_english_output(
+        self,
+        mock_llm,
+        sample_resume,
+        sample_job_keywords,
+        sample_job_description,
+    ):
+        mock_llm.return_value = {"target_skills": [], "strategy_notes": ""}
+        await generate_skill_target_plan(
+            original_resume_data=sample_resume,
+            job_description=sample_job_description,
+            job_keywords=sample_job_keywords,
+            language="zh",
+        )
+
+        assert mock_llm.call_args.kwargs["max_tokens"] >= 4096
+
     def test_verify_skill_target_plan_allows_existing_and_jd_skills(
         self,
         sample_resume,
