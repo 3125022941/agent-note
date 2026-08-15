@@ -1,7 +1,0 @@
-com/example/aiops/AiOpsMiniApplication.class
-com/example/aiops/model/ChatRequest.class
-com/example/aiops/service/ShellCommandService.class
-com/example/aiops/controller/ShellController.class
-com/example/aiops/controller/ChatController.class
-com/example/aiops/service/ChatService.class
-com/example/aiops/model/ShellRequest.class
