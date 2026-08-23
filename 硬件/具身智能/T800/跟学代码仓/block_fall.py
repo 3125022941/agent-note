@@ -1,74 +1,46 @@
 """
-MuJoCo 木块自由落体仿真
-========================
-在重力作用下，一个木块从高处自由下落，与地面发生碰撞反弹。
-
-依赖: mujoco, numpy
-运行: python block_fall.py
+MuJoCo 木块自由落体 — 最简 Demo
+===================================
+单文件即可运行，内嵌 XML 模型字符串。
 """
 
 import mujoco
-import numpy as np
-import time
-import os
 
-MODEL_XML = os.path.join(os.path.dirname(__file__), "block_fall.xml")
-OUTPUT_VIDEO = os.path.join(os.path.dirname(__file__), "block_fall.mp4")
+XML = """
+<mujoco model="block_fall">
+  <compiler angle="radian"/>
+  <option timestep="0.005" gravity="0 0 -9.81"/>
+  <worldbody>
+    <light pos="0 0 3" dir="0 0 -1" diffuse="0.6 0.6 0.6"/>
+    <geom name="ground" type="plane" size="5 5 0.1" rgba="0.8 0.9 0.8 1" condim="3"/>
+    <body name="block" pos="0 0 2">
+      <freejoint name="block_joint"/>
+      <geom name="block_geom" type="box" size="0.2 0.2 0.2"
+            rgba="0.8 0.2 0.2 1" mass="1" friction="1.0 0.005 0.001"/>
+    </body>
+  </worldbody>
+  <default>
+    <joint damping="0.1" armature="0.01"/>
+    <geom condim="3" solref="0.02 1" solimp="0.95 0.99 0.001"/>
+  </default>
+</mujoco>
+"""
 
+model = mujoco.MjModel.from_xml_string(XML)
+data = mujoco.MjData(model)
 
-def run_simulation():
-    model = mujoco.MjModel.from_xml_path(MODEL_XML)
-    data = mujoco.MjData(model)
+print(" MuJoCo 木块自由落体 ")
+print(f"dt={model.opt.timestep}s  g={-model.opt.gravity[2]}m/s²  初始z=2m")
+print(f"{'t':>6}  {'z':>8}  {'vz':>8}")
+print("-" * 28)
 
-    renderer = mujoco.Renderer(model, height=480, width=640)
+for step in range(1001):
+    if step % 50 == 0:
+        t = step * model.opt.timestep
+        z = data.qpos[2]
+        vz = data.qvel[2]
+        print(f"{t:6.3f}  {z:8.3f}  {vz:8.3f}")
+    mujoco.mj_step(model, data)
 
-    print("=" * 50)
-    print("MuJoCo 木块自由落体仿真")
-    print("=" * 50)
-    print(f"重力加速度: g = -{model.opt.gravity[2]:.2f} m/s²")
-    print(f"时间步长:   dt = {model.opt.timestep:.4f} s")
-    print(f"仿真总时长: 5.0 s")
-    print(f"初始位置:   (0, 0, 2) m")
-    print("-" * 50)
-    print(f"{'时间(s)':>10} {'x(m)':>8} {'y(m)':>8} {'z(m)':>8} {'vz(m/s)':>10}")
-    print("-" * 50)
-
-    duration = 5.0
-    dt = model.opt.timestep
-    steps = int(duration / dt)
-
-    frames = []
-
-    for step in range(steps + 1):
-        t = step * dt
-
-        if step % 10 == 0:
-            pos = data.qpos[:3].copy()
-            vel = data.qvel[:3].copy()
-            print(f"{t:10.3f} {pos[0]:8.3f} {pos[1]:8.3f} {pos[2]:8.3f} {vel[2]:10.3f}")
-
-            renderer.update_scene(data)
-            pixels = renderer.render()
-            frames.append(pixels)
-
-        mujoco.mj_step(model, data)
-
-    print("-" * 50)
-    print(f"仿真结束。最终位置: z = {data.qpos[2]:.4f} m")
-    print(f"最终速度: vz = {data.qvel[2]:.4f} m/s")
-
-    if frames:
-        try:
-            import imageio
-            imageio.mimsave(OUTPUT_VIDEO, frames, fps=30)
-            print(f"\n视频已保存至: {OUTPUT_VIDEO}")
-        except ImportError:
-            print("\n[提示] 安装 imageio 可生成视频: pip install imageio")
-            print(f"      当前已捕获 {len(frames)} 帧画面，可用如下方式查看:")
-            print(f"      python -c \"import imageio; imageio.mimsave('{OUTPUT_VIDEO}', frames, fps=30)\"")
-
-    renderer.close()
-
-
-if __name__ == "__main__":
-    run_simulation()
+print("-" * 28)
+print(f"最终: z={data.qpos[2]:.4f}m,  vz={data.qvel[2]:.4f}m/s")
