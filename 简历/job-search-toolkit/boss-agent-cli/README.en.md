@@ -15,7 +15,7 @@
 [![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg?style=flat-square)](https://github.com/can4hou6joeng4/boss-agent-cli/pulls)
 [![MCP Toplist](https://mcptoplist.com/badge/glama%2Fcan4hou6joeng4%2Fboss-agent-cli.svg)](https://mcptoplist.com/server/glama%2Fcan4hou6joeng4%2Fboss-agent-cli)
 
-[Getting Started](docs/getting-started.en.md) · [Agent Integration](#-agent-integration) · [Commands](#-commands) · [Troubleshooting](docs/troubleshooting.en.md) · [Roadmap](ROADMAP.en.md) · [中文](README.md) | **English**
+[Getting Started](docs/getting-started.en.md) · [Agent Integration](#-agent-integration) · [Commands](#-commands) · [Troubleshooting](docs/troubleshooting.en.md) · [Roadmap](ROADMAP.en.md) · [中文](简历/job-search-toolkit/boss-agent-cli/README.md) | **English**
 
 <a href="demo/showcase/boss-agent-cli-showcase.mp4" title="Watch the full project showcase video">
   <img src="demo/showcase/boss-agent-cli-showcase.gif" alt="boss-agent-cli project showcase animation" width="100%">
@@ -176,7 +176,7 @@ Settings live in `~/.boss-agent/config.json`: request delays, batch-greet delay,
 
 ## 🏗️ Architecture
 
-```
+```ini
 CLI (Click)
   └─ Compliance Guardrails (low-risk by default; blocks sensitive writes & candidate personal-data flows)
        └─ AuthManager ── user-triggered login state (Fernet + PBKDF2 machine-bound encryption)

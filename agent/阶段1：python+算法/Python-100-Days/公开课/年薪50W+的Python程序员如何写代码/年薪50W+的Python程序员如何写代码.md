@@ -603,7 +603,7 @@ cProfile.run('list(PrimeIter(10000))')
 
 执行结果：
 
-```
+```apache
    114734 function calls in 0.573 seconds
 
    Ordered by: standard name

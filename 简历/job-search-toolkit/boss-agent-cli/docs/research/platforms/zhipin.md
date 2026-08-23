@@ -122,4 +122,4 @@ uv run mypy src/boss_agent_cli
 - 智联候选者侧研究：[zhaopin.md](zhaopin.md)
 - 拉勾风险占位：[lagou.md](lagou.md)
 - 猎聘风险占位：[liepin.md](liepin.md)
-- 平台准入模板：[README.md](README.md)
+- 平台准入模板：[README.md](简历/job-search-toolkit/boss-agent-cli/docs/research/platforms/README.md)

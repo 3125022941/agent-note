@@ -147,7 +147,7 @@ git diff --check
 ## 参考资料
 
 - Issue #230：前程无忧（51job）支持需求。
-- 多平台适配器研究模板：[README.md](README.md)。
+- 多平台适配器研究模板：[README.md](简历/job-search-toolkit/boss-agent-cli/docs/research/platforms/README.md)。
 - 平台风险边界：[../../platform-risk.md](../../platform-risk.md)。
 - 平台抽象设计：[../../platform-abstraction.md](../../platform-abstraction.md)。
 

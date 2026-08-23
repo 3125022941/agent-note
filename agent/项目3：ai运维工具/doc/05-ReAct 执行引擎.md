@@ -43,7 +43,7 @@ AI 可能需要：
 
 ## 入口在哪里？
 
-[[the way to the agent/项目3：ai运维工具/walissh - AI 运维工具/walissh-server/walissh-server-case/src/main/java/cn/bugstack/ai/cases/react/AIAgentReActServiceCase.java]]
+[[agent/项目3：ai运维工具/walissh - AI 运维工具/walissh-server/walissh-server-case/src/main/java/cn/bugstack/ai/cases/react/AIAgentReActServiceCase.java]]
 
 它负责启动 ReAct 流程。
 
@@ -59,11 +59,11 @@ UserFeedbackNode
 
 对应源码：
 
-- [[the way to the agent/项目3：ai运维工具/walissh - AI 运维工具/walissh-server/walissh-server-case/src/main/java/cn/bugstack/ai/cases/react/node/RootNode.java]]
-- [[the way to the agent/项目3：ai运维工具/walissh - AI 运维工具/walissh-server/walissh-server-case/src/main/java/cn/bugstack/ai/cases/react/node/AiCallNode.java]]
-- [[the way to the agent/项目3：ai运维工具/walissh - AI 运维工具/walissh-server/walissh-server-case/src/main/java/cn/bugstack/ai/cases/react/node/ToolCallNode.java]]
-- [[the way to the agent/项目3：ai运维工具/walissh - AI 运维工具/walissh-server/walissh-server-case/src/main/java/cn/bugstack/ai/cases/react/node/LoopDecisionNode.java]]
-- [[the way to the agent/项目3：ai运维工具/walissh - AI 运维工具/walissh-server/walissh-server-case/src/main/java/cn/bugstack/ai/cases/react/node/UserFeedbackNode.java]]
+- [[agent/项目3：ai运维工具/walissh - AI 运维工具/walissh-server/walissh-server-case/src/main/java/cn/bugstack/ai/cases/react/node/RootNode.java]]
+- [[agent/项目3：ai运维工具/walissh - AI 运维工具/walissh-server/walissh-server-case/src/main/java/cn/bugstack/ai/cases/react/node/AiCallNode.java]]
+- [[agent/项目3：ai运维工具/walissh - AI 运维工具/walissh-server/walissh-server-case/src/main/java/cn/bugstack/ai/cases/react/node/ToolCallNode.java]]
+- [[agent/项目3：ai运维工具/walissh - AI 运维工具/walissh-server/walissh-server-case/src/main/java/cn/bugstack/ai/cases/react/node/LoopDecisionNode.java]]
+- [[agent/项目3：ai运维工具/walissh - AI 运维工具/walissh-server/walissh-server-case/src/main/java/cn/bugstack/ai/cases/react/node/UserFeedbackNode.java]]
 
 ## 每个节点干什么？
 

@@ -19,8 +19,8 @@ SSH 工具就是 AI 的“手”。
 
 项目里和 SSH 命令执行相关的核心类有两个：
 
-- [[the way to the agent/项目3：ai运维工具/walissh - AI 运维工具/walissh-server/walissh-server-domain/src/main/java/cn/bugstack/ai/domain/agent/service/armory/matter/tools/SshExecuteAdkTool.java]]
-- [[the way to the agent/项目3：ai运维工具/walissh - AI 运维工具/walissh-server/walissh-server-domain/src/main/java/cn/bugstack/ai/domain/agent/service/armory/matter/mcp/server/SshExecuteMcpService.java]]
+- [[agent/项目3：ai运维工具/walissh - AI 运维工具/walissh-server/walissh-server-domain/src/main/java/cn/bugstack/ai/domain/agent/service/armory/matter/tools/SshExecuteAdkTool.java]]
+- [[agent/项目3：ai运维工具/walissh - AI 运维工具/walissh-server/walissh-server-domain/src/main/java/cn/bugstack/ai/domain/agent/service/armory/matter/mcp/server/SshExecuteMcpService.java]]
 
 小白先这样理解：
 
@@ -49,7 +49,7 @@ terminalSessionId
 
 先通过终端接口打开 SSH 终端：
 
-[[the way to the agent/项目3：ai运维工具/walissh - AI 运维工具/walissh-server/walissh-server-trigger/src/main/java/cn/bugstack/ai/trigger/http/SshTerminalController.java]]
+[[agent/项目3：ai运维工具/walissh - AI 运维工具/walissh-server/walissh-server-trigger/src/main/java/cn/bugstack/ai/trigger/http/SshTerminalController.java]]
 
 大致流程：
 
@@ -63,7 +63,7 @@ terminalSessionId
 
 绑定接口在：
 
-[[the way to the agent/项目3：ai运维工具/walissh - AI 运维工具/walissh-server/walissh-server-trigger/src/main/java/cn/bugstack/ai/trigger/http/SshAgentController.java]]
+[[agent/项目3：ai运维工具/walissh - AI 运维工具/walissh-server/walissh-server-trigger/src/main/java/cn/bugstack/ai/trigger/http/SshAgentController.java]]
 
 ## 工具执行流程
 

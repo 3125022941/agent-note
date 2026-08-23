@@ -1,6 +1,5 @@
 ﻿02AI开发基础：Langgraph框架从入门到实战开发智能体-附带完整可运行代码 副本 副本
-
-![[闲鱼版ai笔记/assets/02langgraph/02langgraph-01.png]]
+![[02langgraph-01.png]]]
 
 
 
@@ -21,8 +20,7 @@
 ---
 
 ## 第一章 LangGraph 是什么
-
-![[闲鱼版ai笔记/assets/02langgraph/02langgraph-02.png]]
+![[02langgraph-02.png]]]
 
 ### 一句话解释
 
@@ -91,8 +89,7 @@ os.environ["OPENAI_API_KEY"] = "你的key"
 ## 第三章 核心概念
 
 LangGraph 就三个核心概念，搞懂了这三个，其他都是组合拳。
-
-![[闲鱼版ai笔记/assets/02langgraph/02langgraph-03.png]]
+![[02langgraph-03.png]]]
 
 1. ### State（状态）
     
@@ -146,8 +143,7 @@ workflow.add_conditional_edges(
 ## 第四章 第一个程序
 
 让我们写一个最简单的计数器程序，理解状态是怎么流转的。
-
-![[闲鱼版ai笔记/assets/02langgraph/02langgraph-04.png]]
+![[02langgraph-04.png]]]
 
 ### 完整代码
 
@@ -242,8 +238,7 @@ print(f"\n最终计数: {result['count']}")
 这是很多人一开始搞不明白的点：**为什么有时候状态会被覆盖，有时候会累加？**
 
 答案就是 **Reducer**。
-
-![[闲鱼版ai笔记/assets/02langgraph/02langgraph-05.png]]
+![[02langgraph-05.png]]]
 
 ### 问题：状态被覆盖
 
@@ -326,8 +321,7 @@ print(f"完成动作: {result['actions']}")
 ## 第六章 条件分支
 
 真实的应用不可能一条路走到黑，肯定需要根据情况走不同的路。
-
-![[闲鱼版ai笔记/assets/02langgraph/02langgraph-06.png]]
+![[02langgraph-06.png]]]
 
 ### 关键函数：add_conditional_edges
 
@@ -434,8 +428,7 @@ for q in test_questions:
 ## 第七章 循环流程
 
 有时候一次处理不够好，需要反复迭代优化。LangGraph 天然支持循环。
-
-![[闲鱼版ai笔记/assets/02langgraph/02langgraph-07.png]]
+![[02langgraph-07.png]]]
 
 ### 关键点
 
@@ -683,8 +676,7 @@ def get_weather(city: str) -> str:
 ## 第十章 ReAct Agent
 
 ReAct = Reasoning + Acting，是目前最流行的 Agent 架构。
-
-![[闲鱼版ai笔记/assets/02langgraph/02langgraph-08.png]]
+![[02langgraph-08.png]]]
 
 ### 工作流程
 
@@ -791,8 +783,7 @@ app = workflow.compile()
 当任务复杂时，一个 Agent 搞不定，需要多个专业 Agent 配合。
 
 ### Supervisor 模式
-
-![[闲鱼版ai笔记/assets/02langgraph/02langgraph-09.png]]
+![[02langgraph-09.png]]]
 
 核心思想：**一个 Supervisor 负责调度，多个专业 Agent 负责执行**。
 

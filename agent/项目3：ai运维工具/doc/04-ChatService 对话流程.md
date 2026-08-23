@@ -24,17 +24,17 @@
 
 ## 它在哪里？
 
-[[the way to the agent/项目3：ai运维工具/walissh - AI 运维工具/walissh-server/walissh-server-domain/src/main/java/cn/bugstack/ai/domain/agent/service/chat/ChatService.java]]
+[[agent/项目3：ai运维工具/walissh - AI 运维工具/walissh-server/walissh-server-domain/src/main/java/cn/bugstack/ai/domain/agent/service/chat/ChatService.java]]
 
 接口定义：
 
-[[the way to the agent/项目3：ai运维工具/walissh - AI 运维工具/walissh-server/walissh-server-domain/src/main/java/cn/bugstack/ai/domain/agent/service/IChatService.java]]
+[[agent/项目3：ai运维工具/walissh - AI 运维工具/walissh-server/walissh-server-domain/src/main/java/cn/bugstack/ai/domain/agent/service/IChatService.java]]
 
 ## 谁调用它？
 
 主要是 Controller：
 
-[[the way to the agent/项目3：ai运维工具/walissh - AI 运维工具/walissh-server/walissh-server-trigger/src/main/java/cn/bugstack/ai/trigger/http/AgentServiceController.java]]
+[[agent/项目3：ai运维工具/walissh - AI 运维工具/walissh-server/walissh-server-trigger/src/main/java/cn/bugstack/ai/trigger/http/AgentServiceController.java]]
 
 常见接口：
 
@@ -109,7 +109,7 @@ Flowable<Event>
 
 它通过：
 
-[[the way to the agent/项目3：ai运维工具/walissh - AI 运维工具/walissh-server/walissh-server-domain/src/main/java/cn/bugstack/ai/domain/agent/service/armory/factory/DefaultArmoryFactory.java]]
+[[agent/项目3：ai运维工具/walissh - AI 运维工具/walissh-server/walissh-server-domain/src/main/java/cn/bugstack/ai/domain/agent/service/armory/factory/DefaultArmoryFactory.java]]
 
 调用：
 

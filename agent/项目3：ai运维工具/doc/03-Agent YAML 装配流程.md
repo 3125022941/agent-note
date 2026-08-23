@@ -17,7 +17,7 @@
 
 ## 它在哪里？
 
-[[the way to the agent/项目3：ai运维工具/walissh - AI 运维工具/walissh-server/walissh-server-app/src/main/resources/agent/ssh-agent.yml]]
+[[agent/项目3：ai运维工具/walissh - AI 运维工具/walissh-server/walissh-server-app/src/main/resources/agent/ssh-agent.yml]]
 
 ## 它主要写了什么？
 
@@ -140,7 +140,7 @@ runner.agent-name = sshOperator
 
 关键类：
 
-[[the way to the agent/项目3：ai运维工具/walissh - AI 运维工具/walissh-server/walissh-server-domain/src/main/java/cn/bugstack/ai/domain/agent/model/valobj/properties/AiAgentAutoConfigProperties.java]]
+[[agent/项目3：ai运维工具/walissh - AI 运维工具/walissh-server/walissh-server-domain/src/main/java/cn/bugstack/ai/domain/agent/model/valobj/properties/AiAgentAutoConfigProperties.java]]
 
 它会把：
 
@@ -162,11 +162,11 @@ sshAgent → AiAgentConfigTableVO
 
 ## 谁开始装配？
 
-[[the way to the agent/项目3：ai运维工具/walissh - AI 运维工具/walissh-server/walissh-server-app/src/main/java/cn/bugstack/ai/config/AiAgentAutoConfig.java]]
+[[agent/项目3：ai运维工具/walissh - AI 运维工具/walissh-server/walissh-server-app/src/main/java/cn/bugstack/ai/config/AiAgentAutoConfig.java]]
 
 项目启动完成后，它把配置交给：
 
-[[the way to the agent/项目3：ai运维工具/walissh - AI 运维工具/walissh-server/walissh-server-domain/src/main/java/cn/bugstack/ai/domain/agent/service/armory/ArmoryService.java]]
+[[agent/项目3：ai运维工具/walissh - AI 运维工具/walissh-server/walissh-server-domain/src/main/java/cn/bugstack/ai/domain/agent/service/armory/ArmoryService.java]]
 
 ## 装配成什么？
 

@@ -154,7 +154,7 @@
 
 ### 后续研究入口
 
-若拉勾重新进入候选列表，先按 [README.md](README.md) 的研究模板重跑公开
+若拉勾重新进入候选列表，先按 [README.md](简历/job-search-toolkit/boss-agent-cli/docs/research/platforms/README.md) 的研究模板重跑公开
 观察，并证明 `search_jobs` / `job_detail` 可用脱敏 mock 稳定覆盖，再创建
 平台 stub 任务。
 

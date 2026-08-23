@@ -5,8 +5,7 @@
 ## 一、Transformer到底是个啥?
 
 简单来说，**Transformer就是一种****神经网络****架构**，就像盖房子的图纸一样。2017年Google的研究人员在论文《Attention is All You Need》中提出了它，从此改变了整个AI界。
-
-![[闲鱼版ai笔记/assets/06 大模型Transformer架构从0-1架构深度解析/06 大模型Transformer架构从0-1架构深度解析-01.png]]
+![[06 大模型Transformer架构从0-1架构深度解析-01.png]]]
 
 ### **1.1 Transformer解决了什么问题?**
 
@@ -22,8 +21,7 @@
     
 - 架构
     
-
-![[闲鱼版ai笔记/assets/06 大模型Transformer架构从0-1架构深度解析/06 大模型Transformer架构从0-1架构深度解析-02.png]]
+![[06 大模型Transformer架构从0-1架构深度解析-02.png]]]
 
 而Transformer用了**自注意力机制(Self-Attention)**，可以**同时看所有的字**，就像开了很多个窗口，大家一起办业务，效率高多了！
 
@@ -41,8 +39,7 @@ Transformer的核心是"**注意力机制**"。什么意思呢？
     
 
 **Transformer就是模仿这个过程，让模型学会关注句子中最重要的部分。**
-
-![[闲鱼版ai笔记/assets/06 大模型Transformer架构从0-1架构深度解析/06 大模型Transformer架构从0-1架构深度解析-03.png]]
+![[06 大模型Transformer架构从0-1架构深度解析-03.png]]]
 
 ## 二、Transformer和大模型是什么关系?
 
@@ -104,8 +101,7 @@ Transformer的核心是"**注意力机制**"。什么意思呢？
     
 - 大模型 = 练出来的好身材
     
-
-![[闲鱼版ai笔记/assets/06 大模型Transformer架构从0-1架构深度解析/06 大模型Transformer架构从0-1架构深度解析-04.png]]
+![[06 大模型Transformer架构从0-1架构深度解析-04.png]]]
 
 ## 三、神经网络是什么?
 
@@ -166,10 +162,8 @@ Transformer的核心是"**注意力机制**"。什么意思呢？
     
 3. **输出层**：给出最终结果
     
-
-![[闲鱼版ai笔记/assets/06 大模型Transformer架构从0-1架构深度解析/06 大模型Transformer架构从0-1架构深度解析-05.png]]
-
-![[闲鱼版ai笔记/assets/06 大模型Transformer架构从0-1架构深度解析/06 大模型Transformer架构从0-1架构深度解析-06.png]]
+![[06 大模型Transformer架构从0-1架构深度解析-05.png]]]
+![[06 大模型Transformer架构从0-1架构深度解析-06.png]]]
 
 ## 四、激活函数：神经网络的灵魂
 
@@ -202,8 +196,7 @@ y = w1×x1 + w2×x2 + w3×x3 + b
     
 
 ### 4.2 常见的激活函数
-
-![[闲鱼版ai笔记/assets/06 大模型Transformer架构从0-1架构深度解析/06 大模型Transformer架构从0-1架构深度解析-07.png]]
+![[06 大模型Transformer架构从0-1架构深度解析-07.png]]]
 
 4. Sigmoid函数
     
@@ -281,8 +274,7 @@ y = w1×x1 + w2×x2 + w3×x3 + b
 
 - "Dead ReLU"问题：有些神经元可能永远输出0
     
-
-![[闲鱼版ai笔记/assets/06 大模型Transformer架构从0-1架构深度解析/06 大模型Transformer架构从0-1架构深度解析-08.png]]
+![[06 大模型Transformer架构从0-1架构深度解析-08.png]]]
 
 6. Leaky ReLU - ReLU的改进版
     
@@ -333,8 +325,7 @@ y = w1×x1 + w2×x2 + w3×x3 + b
     
 - GPT、BERT都在用！
     
-
-![[闲鱼版ai笔记/assets/06 大模型Transformer架构从0-1架构深度解析/06 大模型Transformer架构从0-1架构深度解析-09.png]]
+![[06 大模型Transformer架构从0-1架构深度解析-09.png]]]
 
 8. Tanh (双曲正切函数)
     
@@ -391,8 +382,7 @@ y = w1×x1 + w2×x2 + w3×x3 + b
     
 - 需要概率分布的时候
     
-
-![[闲鱼版ai笔记/assets/06 大模型Transformer架构从0-1架构深度解析/06 大模型Transformer架构从0-1架构深度解析-10.png]]
+![[06 大模型Transformer架构从0-1架构深度解析-10.png]]]
 
 ## 五、总结：把所有知识串起来
 
@@ -547,8 +537,7 @@ y = w1×x1 + w2×x2 + w3×x3 + b
     
 
 这就是为什么GPT、BERT、DALL-E、Stable Diffusion等顶级模型全都基于Transformer架构！
-
-![[闲鱼版ai笔记/assets/06 大模型Transformer架构从0-1架构深度解析/06 大模型Transformer架构从0-1架构深度解析-11.png]]
+![[06 大模型Transformer架构从0-1架构深度解析-11.png]]]
 
 ## 三、Transformer整体架构详解
 
@@ -562,12 +551,10 @@ y = w1×x1 + w2×x2 + w3×x3 + b
     
 - **输出：** 对应的英语翻译
     
-
-![[闲鱼版ai笔记/assets/06 大模型Transformer架构从0-1架构深度解析/06 大模型Transformer架构从0-1架构深度解析-12.png]]
+![[06 大模型Transformer架构从0-1架构深度解析-12.png]]]
 
 ### 3.2 打开黑盒：编码器-解码器结构
-
-![[闲鱼版ai笔记/assets/06 大模型Transformer架构从0-1架构深度解析/06 大模型Transformer架构从0-1架构深度解析-13.png]]
+![[06 大模型Transformer架构从0-1架构深度解析-13.png]]]
 
 **Transformer由两大部分组成：**
 
@@ -579,8 +566,7 @@ y = w1×x1 + w2×x2 + w3×x3 + b
 这就像你听到法语（编码器理解），然后用英语说出来（解码器生成）。
 
 ### 3.3 堆叠结构：6层编码器 + 6层解码器
-
-![[闲鱼版ai笔记/assets/06 大模型Transformer架构从0-1架构深度解析/06 大模型Transformer架构从0-1架构深度解析-14.png]]
+![[06 大模型Transformer架构从0-1架构深度解析-14.png]]]
 
 原始论文中：
 
@@ -592,8 +578,7 @@ y = w1×x1 + w2×x2 + w3×x3 + b
     
 
 ### 3.4 编码器内部结构
-
-![[闲鱼版ai笔记/assets/06 大模型Transformer架构从0-1架构深度解析/06 大模型Transformer架构从0-1架构深度解析-15.png]]
+![[06 大模型Transformer架构从0-1架构深度解析-15.png]]]
 
 每个编码器有两个子层：
 
@@ -635,8 +620,7 @@ Add & Norm
 输出到下一层编码器
 
 ### 3.5 解码器内部结构
-
-![[闲鱼版ai笔记/assets/06 大模型Transformer架构从0-1架构深度解析/06 大模型Transformer架构从0-1架构深度解析-16.png]]
+![[06 大模型Transformer架构从0-1架构深度解析-16.png]]]
 
 解码器比编码器多了一层，有三个子层：
 
@@ -661,8 +645,7 @@ Add & Norm
 不能让模型在生成"I"的时候就看到答案里的"love"，那不就作弊了吗？
 
 ### 3.6 完整数据流
-
-![[闲鱼版ai笔记/assets/06 大模型Transformer架构从0-1架构深度解析/06 大模型Transformer架构从0-1架构深度解析-17.png]]
+![[06 大模型Transformer架构从0-1架构深度解析-17.png]]]
 
 **训练时的完整流程：**
 
@@ -700,8 +683,7 @@ Add & Norm
 这种情况下，不需要分开的编码器和解码器，只用解码器就够了！
 
 ### 4.2 Decoder-Only的工作原理
-
-![[闲鱼版ai笔记/assets/06 大模型Transformer架构从0-1架构深度解析/06 大模型Transformer架构从0-1架构深度解析-18.png]]
+![[06 大模型Transformer架构从0-1架构深度解析-18.png]]]
 
 **核心思想：** 把输入和输出看成同一个序列
 
@@ -764,8 +746,7 @@ Add & Norm
 人类秒懂：it = animal（而不是street）
 
 但对于计算机，怎么让它理解这种关系呢？这就需要**注意力机制**！
-
-![[闲鱼版ai笔记/assets/06 大模型Transformer架构从0-1架构深度解析/06 大模型Transformer架构从0-1架构深度解析-19.png]]
+![[06 大模型Transformer架构从0-1架构深度解析-19.png]]]
 
 当模型处理"it"这个词时：
 
@@ -781,8 +762,7 @@ Add & Norm
 假设我们在处理句子："Thinking Machines"
 
 **Step 1：为每个词创建三个向量**
-
-![[闲鱼版ai笔记/assets/06 大模型Transformer架构从0-1架构深度解析/06 大模型Transformer架构从0-1架构深度解析-20.png]]
+![[06 大模型Transformer架构从0-1架构深度解析-20.png]]]
 
 对于每个词（比如"Thinking"），我们创建三个向量：
 
@@ -815,8 +795,7 @@ Add & Norm
 其中W_Q、W_K、W_V是模型训练学习到的权重矩阵。
 
 **Step 2：计算注意力分数**
-
-![[闲鱼版ai笔记/assets/06 大模型Transformer架构从0-1架构深度解析/06 大模型Transformer架构从0-1架构深度解析-21.png]]
+![[06 大模型Transformer架构从0-1架构深度解析-21.png]]]
 
 假设我们在处理"Thinking"这个词：
 
@@ -839,8 +818,7 @@ Add & Norm
     
 
 **Step 3 & 4：缩放 + Softmax归一化**
-
-![[闲鱼版ai笔记/assets/06 大模型Transformer架构从0-1架构深度解析/06 大模型Transformer架构从0-1架构深度解析-22.png]]
+![[06 大模型Transformer架构从0-1架构深度解析-22.png]]]
 
 `缩放：除以sqrt(d_k)，这里d_k=64`
 
@@ -866,8 +844,7 @@ Softmax后：[0.2, 0.1, 0.7] ← 变成概率，和为1
 这样我们就知道了：对于"Thinking"这个词，应该给"Machines"0.7的权重。
 
 **Step 5 & 6：加权求和**
-
-![[闲鱼版ai笔记/assets/06 大模型Transformer架构从0-1架构深度解析/06 大模型Transformer架构从0-1架构深度解析-23.png]]
+![[06 大模型Transformer架构从0-1架构深度解析-23.png]]]
 
 最后一步：用注意力权重对Value向量加权求和
 
@@ -880,8 +857,7 @@ Softmax后：[0.2, 0.1, 0.7] ← 变成概率，和为1
 ### 5.3 矩阵形式计算（实际代码中的做法）
 
 实际中，我们不会一个词一个词算，而是用矩阵一次性处理所有词：
-
-![[闲鱼版ai笔记/assets/06 大模型Transformer架构从0-1架构深度解析/06 大模型Transformer架构从0-1架构深度解析-24.png]]
+![[06 大模型Transformer架构从0-1架构深度解析-24.png]]]
 
 **Step 1：计算Q、K、V矩阵**
 
@@ -896,8 +872,7 @@ Softmax后：[0.2, 0.1, 0.7] ← 变成概率，和为1
 `V = X @ W_V # (seq_len, 64)`
 
 **Step 2：一个公式搞定所有！**
-
-![[闲鱼版ai笔记/assets/06 大模型Transformer架构从0-1架构深度解析/06 大模型Transformer架构从0-1架构深度解析-25.png]]
+![[06 大模型Transformer架构从0-1架构深度解析-25.png]]]
 
 `Attention(Q, K, V) = softmax(Q @ K^T / sqrt(d_k)) @ V`
 
@@ -997,8 +972,7 @@ Softmax后：[0.2, 0.1, 0.7] ← 变成概率，和为1
     
 
 **多头注意力的思想：** 让模型同时学习多种不同的关系！
-
-![[闲鱼版ai笔记/assets/06 大模型Transformer架构从0-1架构深度解析/06 大模型Transformer架构从0-1架构深度解析-26.png]]
+![[06 大模型Transformer架构从0-1架构深度解析-26.png]]]
 
 ### 6.2 多头注意力的实现
 
@@ -1021,14 +995,12 @@ Softmax后：[0.2, 0.1, 0.7] ← 变成概率，和为1
 `# 独立计算attention`
 
 `Z_i = Attention(Q_i, K_i, V_i)`
-
-![[闲鱼版ai笔记/assets/06 大模型Transformer架构从0-1架构深度解析/06 大模型Transformer架构从0-1架构深度解析-27.png]]
+![[06 大模型Transformer架构从0-1架构深度解析-27.png]]]
 
 最后得到8个输出：Z_0, Z_1, ..., Z_7
 
 ### 6.3 合并多头输出
-
-![[闲鱼版ai笔记/assets/06 大模型Transformer架构从0-1架构深度解析/06 大模型Transformer架构从0-1架构深度解析-28.png]]
+![[06 大模型Transformer架构从0-1架构深度解析-28.png]]]
 
 问题：前馈网络期望一个矩阵输入，但我们现在有8个！
 
@@ -1043,8 +1015,7 @@ Softmax后：[0.2, 0.1, 0.7] ← 变成概率，和为1
 `Z_final = Z_concat @ W_O # (seq_len, d_model)`
 
 ### 6.4 完整流程图
-
-![[闲鱼版ai笔记/assets/06 大模型Transformer架构从0-1架构深度解析/06 大模型Transformer架构从0-1架构深度解析-29.png]]
+![[06 大模型Transformer架构从0-1架构深度解析-29.png]]]
 
 **总结：**
 
@@ -1060,8 +1031,7 @@ Softmax后：[0.2, 0.1, 0.7] ← 变成概率，和为1
 ### 6.5 多头注意力的可视化
 
 看看不同的头在关注什么：
-
-![[闲鱼版ai笔记/assets/06 大模型Transformer架构从0-1架构深度解析/06 大模型Transformer架构从0-1架构深度解析-30.png]]
+![[06 大模型Transformer架构从0-1架构深度解析-30.png]]]
 
 当模型处理"it"这个词时：
 
@@ -1090,14 +1060,11 @@ Self-Attention有个严重问题：**它不知道词的顺序**！
 但词的顺序在语言中太重要了！
 
 ### 7.2 位置编码的方案
-
-![[闲鱼版ai笔记/assets/06 大模型Transformer架构从0-1架构深度解析/06 大模型Transformer架构从0-1架构深度解析-31.png]]
-
-![[闲鱼版ai笔记/assets/06 大模型Transformer架构从0-1架构深度解析/06 大模型Transformer架构从0-1架构深度解析-32.png]]
+![[06 大模型Transformer架构从0-1架构深度解析-31.png]]]
+![[06 大模型Transformer架构从0-1架构深度解析-32.png]]]
 
 ### 7.3 位置编码可视化
-
-![[闲鱼版ai笔记/assets/06 大模型Transformer架构从0-1架构深度解析/06 大模型Transformer架构从0-1架构深度解析-33.png]]
+![[06 大模型Transformer架构从0-1架构深度解析-33.png]]]
 
 这是20个位置、512维的位置编码：
 
@@ -1183,8 +1150,7 @@ Self-Attention有个严重问题：**它不知道词的顺序**！
     
 
 ### 8.2 QKV的维度设计
-
-![[闲鱼版ai笔记/assets/06 大模型Transformer架构从0-1架构深度解析/06 大模型Transformer架构从0-1架构深度解析-34.png]]
+![[06 大模型Transformer架构从0-1架构深度解析-34.png]]]
 
 ### 8.3 QKV变换的详细过程
 
@@ -1442,14 +1408,12 @@ class SelfAttention(nn.Module):
 ### 9.2 完整架构图演示
 
 让我们画一个完整的Attention计算流程图：
-
-![[闲鱼版ai笔记/assets/06 大模型Transformer架构从0-1架构深度解析/06 大模型Transformer架构从0-1架构深度解析-35.png]]
+![[06 大模型Transformer架构从0-1架构深度解析-35.png]]]
 
 ### 9.3 实际尺寸的计算
 
 让我们用真实的Transformer参数走一遍：
-
-![[闲鱼版ai笔记/assets/06 大模型Transformer架构从0-1架构深度解析/06 大模型Transformer架构从0-1架构深度解析-36.png]]
+![[06 大模型Transformer架构从0-1架构深度解析-36.png]]]
 
 ### 9.4 可视化Attention矩阵
 
@@ -1713,14 +1677,12 @@ mat [ 0.0 0.1 0.0 0.1 0.3 0.5 ]
 **关键点1：split_heads函数**
 
 这个函数把(batch, seq_len, d_model)转换成(batch, num_heads, seq_len, d_k)
-
-![[闲鱼版ai笔记/assets/06 大模型Transformer架构从0-1架构深度解析/06 大模型Transformer架构从0-1架构深度解析-37.png]]
+![[06 大模型Transformer架构从0-1架构深度解析-37.png]]]
 
   
 
 **关键点2：残差连接（Residual Connection）**
-
-![[闲鱼版ai笔记/assets/06 大模型Transformer架构从0-1架构深度解析/06 大模型Transformer架构从0-1架构深度解析-38.png]]
+![[06 大模型Transformer架构从0-1架构深度解析-38.png]]]
 
 为什么重要？
 

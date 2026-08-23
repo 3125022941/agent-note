@@ -55,7 +55,7 @@ mvn spring-boot:run
 
 这个阶段只对应原项目的一个文件：
 
-[[the way to the agent/项目3：ai运维工具/walissh - AI 运维工具/walissh-server/walissh-server-app/src/main/java/cn/bugstack/ai/Application.java]]
+[[agent/项目3：ai运维工具/walissh - AI 运维工具/walissh-server/walissh-server-app/src/main/java/cn/bugstack/ai/Application.java]]
 
 也就是：
 

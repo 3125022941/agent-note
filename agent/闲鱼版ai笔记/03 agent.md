@@ -3,8 +3,7 @@
 # 【Agent入门到实战】深度理解Agent全链路内容和深度优化、系统评估
 
 ---
-
-![[闲鱼版ai笔记/assets/03 agent/03 agent-01.png]]
+![[03 agent-01.png]]]
 
 1. ## **什么是Agent？为什么说它是AI的下一个战场**
     
@@ -23,8 +22,7 @@
     
 
 **AI Agent的体验：**
-
-![[闲鱼版ai笔记/assets/03 agent/03 agent-02.png]]
+![[03 agent-02.png]]]
 
 - 你：「帮我规划一次周末去京都的旅行，预算5000元」
     
@@ -47,8 +45,7 @@
     
 
 **用一句话总结：Agent =** **LLM****（大脑） + 工具（手脚） + 记忆（经验） + 规划（智慧）**
-
-![[闲鱼版ai笔记/assets/03 agent/03 agent-03.png]]
+![[03 agent-03.png]]]
 
   
 
@@ -60,8 +57,7 @@
 ### 2.1 Agent整体架构图
 
 **让我们先看一张完整的Agent架构图，理解各个组件如何协同工作：**
-
-![[闲鱼版ai笔记/assets/03 agent/03 agent-04.png]]
+![[03 agent-04.png]]]
 
 ### 2.2 架构分层解析
 
@@ -143,8 +139,7 @@
     
 
 ### 3.1 组成部分总览
-
-![[闲鱼版ai笔记/assets/03 agent/03 agent-05.png]]
+![[03 agent-05.png]]]
 
 ### 3.2 组成部分一：大语言模型（LLM Brain）
 
@@ -228,8 +223,7 @@ print(response.content)
 #### 两种主流规划方法
 
 **方法一：****ReAct****框架（边想边做）**
-
-![[闲鱼版ai笔记/assets/03 agent/03 agent-06.png]]
+![[03 agent-06.png]]]
 
 **ReAct****特点**：
 
@@ -241,8 +235,7 @@ print(response.content)
     
 
 **方法二：Plan-and-Execute（先计划后执行）**
-
-![[闲鱼版ai笔记/assets/03 agent/03 agent-07.png]]
+![[03 agent-07.png]]]
 
 **Plan-and-Execute特点**：
 
@@ -444,8 +437,7 @@ prompt = f"""
 ```
 
 #### 记忆架构图
-
-![[闲鱼版ai笔记/assets/03 agent/03 agent-08.png]]
+![[03 agent-08.png]]]
 
 #### 记忆模块的高级技巧
 
@@ -736,8 +728,7 @@ def logged_tool(input_data):
 ReAct（Reasoning + Acting）是目前最主流的Agent工作框架，由Google Brain研究团队提出。
 
 #### ReAct的核心循环
-
-![[闲鱼版ai笔记/assets/03 agent/03 agent-09.png]]
+![[03 agent-09.png]]]
 
 #### 完整的ReAct示例
 
@@ -853,8 +844,7 @@ print(result["output"])
 除了ReAct，还有其他几种重要的工作模式：
 
 #### 模式1：Chain of Thought (CoT) - 纯推理
-
-![[闲鱼版ai笔记/assets/03 agent/03 agent-10.png]]
+![[03 agent-10.png]]]
 
 **特点**：
 
@@ -879,8 +869,7 @@ CoT推理：
 ```
 
 #### 模式2：Plan-and-Execute - 先计划后执行
-
-![[闲鱼版ai笔记/assets/03 agent/03 agent-11.png]]
+![[03 agent-11.png]]]
 
 **特点**：
 
@@ -919,8 +908,7 @@ for task in plan:
 ```
 
 #### 模式3：Self-Ask - 自问自答
-
-![[闲鱼版ai笔记/assets/03 agent/03 agent-12.png]]
+![[03 agent-12.png]]]
 
 **示例**：
 
@@ -1557,14 +1545,12 @@ UI设计Agent：负责界面设计
 ```
 
 ### 6.2 多Agent系统架构
-
-![[闲鱼版ai笔记/assets/03 agent/03 agent-13.png]]
+![[03 agent-13.png]]]
 
 ### 6.3 多Agent协作模式
 
 #### 模式1：层级结构（Hierarchical）
-
-![[闲鱼版ai笔记/assets/03 agent/03 agent-14.png]]
+![[03 agent-14.png]]]
 
 **特点**：
 
@@ -1637,8 +1623,7 @@ result = manager.delegate("分析2024年AI Agent市场趋势并撰写报告")
 ```
 
 #### 模式2：平等协作（Collaborative）
-
-![[闲鱼版ai笔记/assets/03 agent/03 agent-15.png]]
+![[03 agent-15.png]]]
 
 **特点**：
 
@@ -1703,8 +1688,7 @@ result = collaborative_work("设计一个AI Agent产品的营销策略")
 ```
 
 #### 模式3：流水线（Pipeline）
-
-![[闲鱼版ai笔记/assets/03 agent/03 agent-16.png]]
+![[03 agent-16.png]]]
 
 **特点**：
 
@@ -3261,8 +3245,7 @@ DeepSeek-R1：强化学习推理
 ```
 
 # 补充
-
-![[闲鱼版ai笔记/assets/03 agent/03 agent-17.png]]
+![[03 agent-17.png]]]
 
 ## 🎯 第一章：什么是意图识别？一个生活化的例子
 
@@ -3280,8 +3263,7 @@ DeepSeek-R1：强化学习推理
 这就是**意图识别**！
 
 ### 1.2 AI Agent中的意图识别
-
-![[闲鱼版ai笔记/assets/03 agent/03 agent-18.png]]
+![[03 agent-18.png]]]
 
 在AI世界里，意图识别（Intent Recognition）就是让机器理解用户说话背后的真实目的。
 
@@ -3324,8 +3306,7 @@ DeepSeek-R1：强化学习推理
 ### 2.1 意图识别的三层结构
 
 意图识别不是一步到位的，而是分为三个层次：
-
-![[闲鱼版ai笔记/assets/03 agent/03 agent-19.png]]
+![[03 agent-19.png]]]
 
 #### 第一层：文本理解（Text Understanding）
 
@@ -3522,8 +3503,7 @@ for text in test_cases:
 #### 原理
 
 用大量标注数据训练分类模型，让AI自动学习意图识别规律。
-
-![[闲鱼版ai笔记/assets/03 agent/03 agent-20.png]]
+![[03 agent-20.png]]]
 
 #### 核心步骤
 
@@ -3665,8 +3645,7 @@ for text in test_cases:
 #### 原理
 
 使用预训练语言模型（如BERT），理解上下文语义。
-
-![[闲鱼版ai笔记/assets/03 agent/03 agent-21.png]]
+![[03 agent-21.png]]]
 
 #### BERT的优势
 
@@ -3795,8 +3774,7 @@ class BERTIntentRecognizer:
 ## 🛠️ 第四章：从零开始：手把手搭建意图识别系统
 
 ### 4.1 系统架构设计
-
-![[闲鱼版ai笔记/assets/03 agent/03 agent-22.png]]
+![[03 agent-22.png]]]
 
 我们将构建一个完整的意图识别系统，包含：
 
@@ -4115,8 +4093,7 @@ for text in test_inputs:
     
 - ✅ 多轮对话记忆
     
-
-![[闲鱼版ai笔记/assets/03 agent/03 agent-23.png]]
+![[03 agent-23.png]]]
 
 ### 5.2 完整代码实现
 
@@ -4427,8 +4404,7 @@ if __name__ == "__main__":
         
     - 意图2：订票（去上海）
         
-
-![[闲鱼版ai笔记/assets/03 agent/03 agent-24.png]]
+![[03 agent-24.png]]]
 
 ### 6.2 多意图识别实现
 

@@ -165,7 +165,7 @@
 ### 后续研究入口
 
 只有当目标用户群从泛求职者扩展到猎聘适配人群时，才按
-[README.md](README.md) 重新产出准入研究。重启后仍应先做只读 stub，
+[README.md](简历/job-search-toolkit/boss-agent-cli/docs/research/platforms/README.md) 重新产出准入研究。重启后仍应先做只读 stub，
 不把写操作列入首批实现。
 
 ## 结论与建议

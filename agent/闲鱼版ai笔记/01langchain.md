@@ -1,6 +1,5 @@
 ﻿
-
-![[闲鱼版ai笔记/assets/01langchain/01langchain-01.png]]
+![[01langchain-01.png]]]
 
 # LangChain 实战教程：从入门到实战
 
@@ -24,8 +23,7 @@
 暂时无法在飞书文档外展示此内容
 
   
-
-![[闲鱼版ai笔记/assets/01langchain/01langchain-02.png]]
+![[01langchain-02.png]]]
 
 ---
 
@@ -47,8 +45,7 @@
     
 
 ### 架构图
-
-![[闲鱼版ai笔记/assets/01langchain/01langchain-03.png]]
+![[01langchain-03.png]]]
 
 ### 核心能力
 
@@ -129,8 +126,7 @@ print(response.content)
 LangChain 的核心就四个东西，搞懂了就入门了：
 
 ### 概念地图
-
-![[闲鱼版ai笔记/assets/01langchain/01langchain-04.png]]
+![[01langchain-04.png]]]
 
 ### 四大核心
 
@@ -155,8 +151,7 @@ LangChain 的核心就四个东西，搞懂了就入门了：
 提示词模板就是把"问问题"这件事标准化。不用每次都手写完整的提示词。
 
 ### 工作流程
-
-![[闲鱼版ai笔记/assets/01langchain/01langchain-05.png]]
+![[01langchain-05.png]]]
 
 ### 4.1 最简单的模板
 
@@ -403,8 +398,7 @@ if response.tool_calls:
 Agent 是 LangChain 最酷的部分。它不是按固定流程执行，而是自己思考、自己决定该干啥。
 
 ### Agent 思考循环
-
-![[闲鱼版ai笔记/assets/01langchain/01langchain-06.png]]
+![[01langchain-06.png]]]
 
 ### 6.1 LangChain 1.0+ 新版 Agent
 
