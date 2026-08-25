@@ -10,5 +10,6 @@ int main() {
 
     int z{200};
     cout << "z的地址为：" << (long long)&z << endl; //简单的强制转换（类型）
+    cout<<"int x内存大小"<<sizeof(x)<<endl;
     return 0;
 }
