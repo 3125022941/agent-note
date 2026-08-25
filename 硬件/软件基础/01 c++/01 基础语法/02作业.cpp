@@ -1,6 +1,5 @@
 #include <iostream>
 using namespace std;
 
-int main() {
-  
-}
+//把值限制在0~255
+double cla

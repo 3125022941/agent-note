@@ -3,6 +3,12 @@
         "random": "cpp",
         "iostream": "cpp",
         "ostream": "cpp",
-        "numbers": "cpp"
+        "numbers": "cpp",
+        "cmath": "cpp",
+        "format": "cpp",
+        "limits": "cpp",
+        "functional": "cpp",
+        "tuple": "cpp",
+        "type_traits": "cpp"
     }
 }
