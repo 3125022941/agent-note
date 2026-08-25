@@ -10,6 +10,10 @@ int main() {
 
     int z{200};
     cout << "z的地址为：" << (long long)&z << endl; //简单的强制转换（类型）
-    cout<<"int x内存大小"<<sizeof(x)<<endl;
+    cout<<"int x内存大小"<<sizeof(x)<<endl; //sizeof()函数可以查看变量的内存大小，单位是字节
+    cout<<"int z内存大小"<<sizeof(z)<<endl; //sizeof()函数可以查看变量的内存大小，单位是字节
+    
+    long long bigint{0};
+    cout<<"long long bigint内存大小"<<sizeof(bigint)<<endl;//sizeof()函数可以查看变 量的内存大小，单位是字节
     return 0;
 }
