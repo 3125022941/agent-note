@@ -48,4 +48,16 @@ int main(){
     }
     string strif2="if2";
     if(strif==strif2){ //比较两个字符串内容
-        co
+        cout<<"strif==strif2"<<endl;
+    }else{
+        cout<<"strif!=strif2"<<endl;
+    }
+    
+    //字符串和数字的转换
+    //字符串转化为数字
+    auto i1 =stoi("1234");
+    cout<<"i1="<<i1<<endl;
+    cout<<stof("123.f")<<endl;
+    cout<<stod("123.456")<<endl;
+    cout<<stoll("-1231231233")<<endl;
+}
