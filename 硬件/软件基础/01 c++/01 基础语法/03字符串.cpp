@@ -16,6 +16,8 @@ int main(){
 
     //字符串长度获取
     string str4="123456789";
-    cout<<"str4.size()="<<str4.size()<<endl; //不包括0
-
+    cout<<"str4.size()="<<str4.size()<<endl; //不包括\0
+    
+    string str5="一二三四五";
+    cout<<"str5.size()="<<str5.size()<<endl;
 }
