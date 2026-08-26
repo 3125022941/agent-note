@@ -36,4 +36,16 @@ int main(){
     if (strif.size()==0){
         cout<<"strif.size() == 0"<<endl;
     }
-}
+    if(strif==""){
+        cout<<"strif == \"\""<<endl;
+    }
+    strif="test";
+    if(strif=="test"){
+        cout<<"test"<<endl;
+    }
+    if(strif!="test2"){
+        cout<<"!test2"<<endl;
+    }
+    string strif2="if2";
+    if(strif==strif2){ //比较两个字符串内容
+        co
