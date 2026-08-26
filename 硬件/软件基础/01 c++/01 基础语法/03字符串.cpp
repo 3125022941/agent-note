@@ -5,4 +5,11 @@ int main(){
     //字符串的初始化和赋值
     string str1={"test string 001"};
     cout<<"str1:"<<str1<<endl;
+    str1="test 2";
+    string str2{str1};
+    cout<<"str2="<<str2<<endl;
+    string str3;//默认空串
+    str3=str1;
+    cout<<"str3="<<str3<<endl;
+
 }
