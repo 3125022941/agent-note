@@ -60,4 +60,6 @@ int main(){
     cout<<stof("123.f")<<endl;
     cout<<stod("123.456")<<endl;
     cout<<stoll("-1231231233")<<endl;
+    //数字转化为字符
+    
 }
