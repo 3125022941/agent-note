@@ -11,5 +11,6 @@ int main(){
     string str3;//默认空串
     str3=str1;
     cout<<"str3="<<str3<<endl;
-
+    str1="test3";
+    cout<<str2<<"\n"<<str3<<"\n";
 }
