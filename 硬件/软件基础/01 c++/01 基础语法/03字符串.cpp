@@ -25,5 +25,7 @@ int main(){
     //substr返回的是一个string
     //off偏移位置 截断的起始位置 从0开始
     //1是
-    cout<<"str.substr(1)="<<str4.substr(1)<<endl;//
+    cout<<"str.substr(1)="<<str4.substr(1)<<endl;//从第二字符截取到结尾处
+    cout<<"str4.substr(1,5)="<<str4.substr(1,5)<<endl;//从第二字符截取5个字符
+    
 }
