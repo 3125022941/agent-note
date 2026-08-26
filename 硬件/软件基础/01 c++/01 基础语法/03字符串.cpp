@@ -28,4 +28,12 @@ int main(){
     cout<<"str.substr(1)="<<str4.substr(1)<<endl;//从第二字符截取到结尾处
     cout<<"str4.substr(1,5)="<<str4.substr(1,5)<<endl;//从第二字符截取5个字符
     
+    //字符串判断
+    string strif;
+    if(strif.empty()){
+        cout<<"strif is empty"<<endl;
+    }
+    if (strif.size()==0){
+        cout<<"strif.size() == 0"<<endl;
+    }
 }
