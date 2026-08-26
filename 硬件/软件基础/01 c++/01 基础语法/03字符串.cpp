@@ -22,6 +22,8 @@ int main(){
     cout<<"str5.size()="<<str5.size()<<endl;
 
     //截断字符串 
-    //substr
-    str4.substr()
+    //substr返回的是一个string
+    //off偏移位置 截断的起始位置 从0开始
+    //1是
+    cout<<"str.substr(1)="<<str4.substr(1)<<endl;//
 }
