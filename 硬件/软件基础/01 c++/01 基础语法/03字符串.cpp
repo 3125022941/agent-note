@@ -20,4 +20,8 @@ int main(){
     
     string str5="一二三四五";
     cout<<"str5.size()="<<str5.size()<<endl;
+
+    //截断字符串 
+    //substr
+    str4.substr()
 }
