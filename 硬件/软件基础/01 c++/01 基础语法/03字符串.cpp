@@ -13,4 +13,8 @@ int main(){
     cout<<"str3="<<str3<<endl;
     str1="test3";
     cout<<str2<<"\n"<<str3<<"\n";
+
+    //字符串长度获取
+    string str4="123456789";
+    
 }
