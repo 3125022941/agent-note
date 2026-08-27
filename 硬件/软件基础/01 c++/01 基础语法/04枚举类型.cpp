@@ -43,5 +43,9 @@ int main(){
     if (LogLevel::FATAL==level){
         cout<<"FATAL"<<endl;
     }
+    LogLevel confLevel{LogLevel::INFO};
+    if(level>=confLevel){
+        cout<<"log view"<<endl;
+    }
     return 0;   
 }
