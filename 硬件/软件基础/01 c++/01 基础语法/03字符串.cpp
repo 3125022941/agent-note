@@ -84,7 +84,7 @@ int main(){
     }
     string key{"[user]"};
     pos=strfind.find(key);
-    
+    cout<<strfind<<endl;
     if(pos!=string::npos){
         cout<<"find"<<key<<":"<<pos<<endl;
         cout<<strfind.substr(pos)<<endl;
