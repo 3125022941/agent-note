@@ -84,4 +84,7 @@ int main(){
     }
     string key{"[user]"};
     pos=strfind.find(key);
+    if(pos==string::npos){
+
+    }
 }
