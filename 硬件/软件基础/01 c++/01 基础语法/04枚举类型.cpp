@@ -9,5 +9,6 @@ enum 枚举类型名{
 int main(){
     枚举类型名 ev1{枚举值1};
     cout << ev1 << endl;
+    cout<<"枚举值2="<<枚举值2<<endl;
     return 0;
 }
