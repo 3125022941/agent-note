@@ -80,7 +80,7 @@ int main(){
     string strfind="test for find [user] login system";
     auto pos=strfind.find("[test]");//查找成功返回位置
     if(pos==string::npos){ //没找到
-        cout<<"[test]"
+        cout<<"[test] not found"<<endl
     }
     
 }
