@@ -18,6 +18,7 @@ enum class LogLevel{
     INFO,
     WARNING,
     ERROR,
+    FATAL,
 };
 
 int main(){
@@ -37,5 +38,10 @@ int main(){
     //c++11 之后
     LogLevel level{LogLevel::DEBUG};
     cout<<"level="<<(int)level<<endl;
+    cout<<(int)LogLevel::FATAL<<endl;
+    level=LogLevel::FATAL;
+    if (LogLevel::FATAL==level){
+        cout<<"FATAL"<<endl;
+    }
     return 0;   
 }
