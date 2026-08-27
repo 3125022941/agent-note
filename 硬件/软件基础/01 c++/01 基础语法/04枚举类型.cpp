@@ -22,5 +22,8 @@ int main(){
     if(status==STOP){
         cout<<"status="<<status<<endl;
     }
+    if (status==PLAY){
+        cout<<"Playing"<<endl;
+    }
     return 0;
 }
