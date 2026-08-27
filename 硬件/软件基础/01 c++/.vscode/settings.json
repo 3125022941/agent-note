@@ -21,6 +21,9 @@
         "string_view": "cpp",
         "ranges": "cpp",
         "span": "cpp",
-        "text_encoding": "cpp"
+        "text_encoding": "cpp",
+        "ios": "cpp",
+        "compare": "cpp",
+        "typeinfo": "cpp"
     }
 }
