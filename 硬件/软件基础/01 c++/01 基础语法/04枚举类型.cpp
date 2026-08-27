@@ -36,6 +36,6 @@ int main(){
 
     //c++11 之后
     LogLevel level{LogLevel::DEBUG};
-    
-    return 0;
+    cout<<"level="<<(int)level<<endl;
+    return 0;   
 }
