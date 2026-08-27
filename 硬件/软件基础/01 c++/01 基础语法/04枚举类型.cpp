@@ -12,6 +12,14 @@ enum Status{
     STOP,
     END,
 };
+//c++11 之后支持的枚举类型
+enum class LogLevel{
+    DEBUG,
+    INFO,
+    WARNING,
+    ERROR,
+};
+
 int main(){
     枚举类型名 ev1{枚举值1};
     cout << ev1 << endl;
@@ -25,5 +33,9 @@ int main(){
     if (status==PLAY){
         cout<<"Playing"<<endl;
     }
+
+    //c++11 之后
+    LogLevel level{LogLevel::DEBUG};
+    
     return 0;
 }
