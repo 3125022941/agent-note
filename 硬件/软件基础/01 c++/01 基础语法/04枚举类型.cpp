@@ -2,9 +2,12 @@
 using namespace std;
 //传统枚举类型
 enum 枚举类型名{
-    枚举值1，
-    
-}
+    枚举值1,//默认0
+    枚举值2,
+    枚举值3,
+};
 int main(){
-    
+    枚举类型名 ev1{枚举值1};
+    cout << ev1 << endl;
+    return 0;
 }
