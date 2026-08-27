@@ -89,5 +89,12 @@ int main(){
         cout<<"find"<<key<<":"<<pos<<endl;
         cout<<strfind.substr(pos)<<endl;
         cout<<strfind.substr(pos+key.size())<<endl;
+
+        //替换字符串 不改变原字符串
+        //1 被替换字符的替换位置
+        //2 要被替换掉的内容长度
+        //3 要替换为的字符串
+        auto rep=strfind.replace(pos,key.size(),"root");
+        cout<<"rep:"<<rep<<endl;
     }
 }
