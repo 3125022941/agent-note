@@ -43,7 +43,7 @@ int main(){
     if (LogLevel::FATAL==level){
         cout<<"FATAL"<<endl;
     }
-    LogLevel confLevel{LogLevel::INFO};
+    LogLevel confLevel{LogLevel::INFO}; //设置显示的最小日志级别
     if(level>=confLevel){
         cout<<"log view"<<endl;
     }
