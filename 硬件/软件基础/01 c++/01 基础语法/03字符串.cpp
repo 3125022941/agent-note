@@ -61,5 +61,24 @@ int main(){
     cout<<stod("123.456")<<endl;
     cout<<stoll("-1231231233")<<endl;
     //数字转化为字符
+    auto pi = to_string(1234);
+    cout<<"pi="<<pi<<endl;
+    cout<<to_string(1024)<<endl;
+
+    //字符串拼接
+    string log;
+    string txt="login system";
+    string user="xcj";
+    int threadid =1023;
+    log=user+":"+txt+":"+to_string(threadid);
+    cout<<"log="<<log<<endl;
+    log="[debug]"+log;
+    log+=";";
+    cout<<"log="<<log<<endl;
+
+    //查找和替换
+    string strfind="test for find [user] login system";
+    auto pos=strfind.find("[test]");//查找成功返回位置
+    
     
 }
