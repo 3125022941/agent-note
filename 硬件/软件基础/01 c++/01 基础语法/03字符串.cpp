@@ -79,7 +79,7 @@ int main(){
     //查找和替换
     string strfind="test for find [user] login system";
     auto pos=strfind.find("[test]");//查找成功返回位置
-    if(pos==string::npos){
+    if(pos==string::npos){ //没找到
         
     }
     
