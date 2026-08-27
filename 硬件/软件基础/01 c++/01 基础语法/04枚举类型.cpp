@@ -6,10 +6,21 @@ enum 枚举类型名{
     枚举值2,
     枚举值3=1000,
 };
+enum Status{
+    PLAY,
+    PAUSE,
+    STOP,
+    END,
+};
 int main(){
     枚举类型名 ev1{枚举值1};
     cout << ev1 << endl;
     cout<<"枚举值2="<<枚举值2<<endl;
     cout<<"枚举值3="<<枚举值3<<endl;
+
+    Status status{STOP};
+    if(status==STOP){
+        cout<<"status="<<status<<endl;
+    }
     return 0;
 }
