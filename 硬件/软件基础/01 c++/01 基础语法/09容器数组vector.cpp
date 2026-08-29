@@ -1,6 +1,7 @@
 #include <iostream>
 #include <vector>
 #include<string>
+#include <algorithm>
 using namespace std;
 int main(){
     //vector 基础使用
@@ -39,9 +40,9 @@ int main(){
     cout<<endl;
 
     // 查找
-    auto f=find(vi.begin(),vi.end(),200);
+    auto f= find(vi.begin(),vi.end(),200);
     if(f!=vi.end()){
-        cout<<"f="<<f<<endl;
-        
+        cout<<"f="<<*f<<" "<<endl;
     }
+    vi.erase(f);
 }
