@@ -56,11 +56,19 @@ int main(){
     for(auto c:vi)
         cout<<c<<" ";
     cout<<endl;
+    
+    //插入
     vi.insert(vi.begin(),101);
     vi.insert(vi.end(),102);
     for(auto c:vi)
         cout<<c<<" ";
     cout<<endl;
 
-    
+    //查找+插入
+    auto f1=find(vi.begin(),vi.end(),1);
+    if(f1!=vi.end())
+        vi.insert(f1,201);
+    for(auto c:vi)
+        cout<<c<<" ";
+    cout<<endl;
 }
