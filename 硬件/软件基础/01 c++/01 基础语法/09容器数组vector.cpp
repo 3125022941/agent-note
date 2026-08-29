@@ -28,5 +28,8 @@ int main(){
     for(int i=0;i<vi.size();i++)
         cout<<vi[i]<<endl;
     cout<<endl;
-
+    //2.c++11 for
+    for(auto c:vi)
+        cout<<c<<"";
+    cout<<endl;
 }
