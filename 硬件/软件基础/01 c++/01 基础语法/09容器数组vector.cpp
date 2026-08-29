@@ -30,6 +30,8 @@ int main(){
     cout<<endl;
     //2.c++11 for
     for(auto c:vi)
-        cout<<c<<"";
+        cout<<c<<" ";
     cout<<endl;
+    //3.迭代器访问
+
 }
