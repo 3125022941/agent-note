@@ -14,4 +14,19 @@ int main(){
     cout<<"vd.size()="<<vd.size()<<endl;
     cout<<"vb.size()="<<vb.size()<<endl;
 
+    //增加内容，内存不够时会扩充
+    vi.push_back(10);
+    vi.push_back(11);
+    vi.push_back(12);
+    
+    //修改
+    vi[0]=100;
+    vi[1]=200;
+
+    //遍历访问
+    //1. for循环
+    for(int i=0;i<vi.size();i++)
+        cout<<vi[i]<<endl;
+    cout<<endl;
+
 }
