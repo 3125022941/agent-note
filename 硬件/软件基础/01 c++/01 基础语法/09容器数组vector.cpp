@@ -45,11 +45,13 @@ int main(){
         cout<<"f="<<*f<<" "<<endl;
     }
     vi.erase(f);
-    for(auto c:vi)
-        cout<<c<<" ";
-    cout<<endl;
 
     vi.push_back(1);
     vi.push_back(2);
     vi.push_back(3);
+    for(auto c:vi)
+        cout<<c<<" ";
+    cout<<endl;
+
+    
 }
