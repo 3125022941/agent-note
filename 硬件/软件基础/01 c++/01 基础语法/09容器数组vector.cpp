@@ -40,9 +40,12 @@ int main(){
     cout<<endl;
 
     // 查找
+    //find规则：查找第一个符合条件的元素，返回迭代器
+    //如果未找到，返回vi.end()
+    //
     auto f= find(vi.begin(),vi.end(),200);
-    if(f!=vi.end()){
-        cout<<"f="<<*f<<" "<<endl;
+    if(f!=vi.end()){ //判断有没有找到，如果有找到
+        cout<<"f="<<*f<<" "<<endl; //*f 解引用取出那个元素的值（这里是 200 ），输出： f=200 。
         cout<<"1"<<endl;
     }
     vi.erase(f);
@@ -50,6 +53,11 @@ int main(){
     vi.push_back(1);
     vi.push_back(2);
     vi.push_back(3);
+    for(auto c:vi)
+        cout<<c<<" ";
+    cout<<endl;
+    vi.insert(vi.begin(),101);
+    vi.insert(vi.end(),102);
     for(auto c:vi)
         cout<<c<<" ";
     cout<<endl;
