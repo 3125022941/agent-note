@@ -37,4 +37,11 @@ int main(){
     for (auto itr=vi.begin();itr!=vi.end();itr++)
         cout<<*itr<<" ";
     cout<<endl;
+
+    // 查找
+    auto f=find(vi.begin(),vi.end(),200);
+    if(f!=vi.end()){
+        cout<<"f="<<f<<endl;
+        
+    }
 }
