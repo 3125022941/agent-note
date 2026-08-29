@@ -26,12 +26,15 @@ int main(){
     //遍历访问
     //1. for循环
     for(int i=0;i<vi.size();i++)
-        cout<<vi[i]<<endl;
+        cout<<vi[i]<<" ";
     cout<<endl;
     //2.c++11 for
     for(auto c:vi)
         cout<<c<<" ";
     cout<<endl;
     //3.迭代器访问
-
+    vector <int>::iterator itr=vi.begin();
+    for (auto itr=vi.begin();itr!=vi.end();itr++)
+        cout<<*itr<<" ";
+    cout<<endl;
 }
