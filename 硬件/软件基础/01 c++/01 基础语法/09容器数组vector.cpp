@@ -43,6 +43,7 @@ int main(){
     auto f= find(vi.begin(),vi.end(),200);
     if(f!=vi.end()){
         cout<<"f="<<*f<<" "<<endl;
+        cout<<"1"<<endl;
     }
     vi.erase(f);
 
