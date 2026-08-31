@@ -7,6 +7,6 @@ bool View(int index){
     return true;
 }
 int main(){
-    View(100);
-    return 0;
+    auto re= View(100); //实参
+    cout<<"re="<<re<<endl;
 }
