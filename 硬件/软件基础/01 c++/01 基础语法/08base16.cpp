@@ -16,7 +16,8 @@ int main(){
     for(unsigned char c:teststr){
         char h=c>>4; //移位丢弃低位0100 0001>>4 0000 0100
         char l=c&0b00001111; //c++14 c&0x0f 0100 0001=>0000
-        
+        base16str+=base16_enc_tab[h];
+        base16str+=base16_enc_tab[l];
     }
 
 }
