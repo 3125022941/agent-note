@@ -10,7 +10,7 @@ int main(){
     while(true){
         cout<<"请输入命令:";
         getline(cin,command);//从键盘读一整行，存到 command 里
-        cout<<"您输入的命令是:"<<endl<<command<<endl;
+        //cout<<"您输入的命令是:"<<endl<<command<<endl;
 
         stringstream ss (command); //一个词一个词读取的容器ss
         
@@ -27,6 +27,24 @@ int main(){
             keys.push_back(key);
             values.push_back(value);
             cout<<"插入成功"<<endl;
+        }
+        
+        else if(action=="get"){
+            for(int i=0;i<keys.size();i++){
+                if(keys[i]==key){
+                    cout<<values[i]<<endl;
+                }
+            }
+        }
+        else if (action=="delete"){
+            for(int i=0;i<keys.size();i++){
+                if(keys[i]==key){
+                    keys.erase(keys.begin()+i);
+                    values.erase(values.begin()+i);
+                    cout<<"删除成功"<<endl;
+                    break;
+                }
+            }
         }
       
     }
