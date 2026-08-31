@@ -38,6 +38,10 @@ int main(){
         char cl=base16str[i+1];
         //'A'=>10 '0'=>0 0~15 F:70
         //65=>10  48=>0
+        unsigned char h=base16_enc_tab[ch];
+        unsigned char l=base16_enc_tab[cl];
+        //h 0000 1100  <<4 1100 0000
+        //
     }
 
 }
