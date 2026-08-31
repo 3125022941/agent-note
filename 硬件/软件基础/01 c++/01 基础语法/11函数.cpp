@@ -7,6 +7,6 @@ bool View(int index){
     return true;
 }
 int main(){
-    View(10);
+    View(100);
     return 0;
 }
