@@ -20,7 +20,11 @@ int main(){
         base16str+=base16_enc_tab[l];//0~5=>'0'~'9' 'A'~'F'
     }
     cout<<base16str<<endl;
-    //base16解码
     
+    //base16解码
+    string ostr;
+    for(int i=0;i<base16str.size();i+=2){
+        char ch
+    }
 
 }
