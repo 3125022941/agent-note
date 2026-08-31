@@ -19,5 +19,8 @@ int main(){
         base16str+=base16_enc_tab[h];
         base16str+=base16_enc_tab[l];//0~5=>'0'~'9' 'A'~'F'
     }
+    cout<<base16str<<endl;
+    //base16解码
+    
 
 }
