@@ -1,5 +1,12 @@
 #include <iostream>
 using namespace std;
+//函数定义
+//返回值类型 函数名（形参类型 变量名， ...）{}
+bool View(int index){
+    cout<<"call View("<<index<<")"<<endl;
+    return true;
+}
 int main(){
-    
+    View(10);
+    return 0;
 }
