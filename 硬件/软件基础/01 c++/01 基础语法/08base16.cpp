@@ -1,6 +1,11 @@
 #include <iostream>
 #include <string>
 #include <vector>
+/*
+ * base16编码：一个字节八位拆成两个半字节，每个字节用一个十六进制字符表示
+
+
+ */
 using namespace std;
 //编码用的映射表
 const string base16_enc_tab="0123456789ABCDEF";
@@ -13,10 +18,10 @@ int main(){
     //8位一个字节
     //unsigned char 无符号字符在做算术运算不管符号
     //char第一位是符号位 二进制不能有正负号
-    for(unsigned char c:teststr){
+    for(unsigned char c:teststr){ //对teststr里的每个字符c编码
         char h=c>>4; //移位丢弃低位0100 0001>>4 0000 0100
-        char l=c&0b00001111; //c++14 c&0x0f 0100 0001=>0000
-        base16str+=base16_enc_tab[h];
+        char l=c&0b00001111; //按位与。取出低4位
+        base16str+=base16_enc_tab[h];//用表查字符
         base16str+=base16_enc_tab[l];//0~5=>'0'~'9' 'A'~'F'
     }
     cout<<base16str<<endl;
