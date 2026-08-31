@@ -20,9 +20,15 @@ int main(){
         
         ss >> action>>key>>value; //空格分隔
         
-        cout<<"操作:"<<action<<endl;
-        cout<<"键:"<<key<<endl;
-        cout<<"值:"<<value<<endl;
+        // cout<<"操作:"<<action<<endl;
+        // cout<<"键:"<<key<<endl;
+        // cout<<"值:"<<value<<endl;
+        if(action=="insert"){
+            keys.push_back(key);
+            values.push_back(value);
+            cout<<"插入成功"<<endl;
+        }
+      
     }
     return 0;
 }
