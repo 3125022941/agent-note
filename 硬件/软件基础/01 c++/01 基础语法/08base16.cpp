@@ -15,6 +15,8 @@ int main(){
     //char第一位是符号位 二进制不能有正负号
     for(unsigned char c:teststr){
         char h=c>>4; //移位丢弃低位0100 0001>>4 0000 0100
+        char l=c&0b00001111; //c++14 c&0x0f 0100 0001=>0000
+        
     }
 
 }
