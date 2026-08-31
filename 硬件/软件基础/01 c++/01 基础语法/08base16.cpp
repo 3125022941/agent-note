@@ -24,7 +24,9 @@ int main(){
     //base16解码
     string ostr;
     for(int i=0;i<base16str.size();i+=2){
-        char ch
+        char ch=base16str[i];
+        char cl=base16str[i+1];
+        //'A'=>
     }
 
 }
