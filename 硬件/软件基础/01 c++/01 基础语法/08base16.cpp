@@ -42,7 +42,8 @@ int main(){
         unsigned char l=base16_enc_tab[cl];
         //h 0000 1100  <<4 1100 0000
         //               1 0000 0011 h|1 =>1100 0011
-        
+        ostr+=(h<<4|l);
     }
+    cout<<ostr<<endl;
 
 }
