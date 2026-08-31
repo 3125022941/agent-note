@@ -30,20 +30,31 @@ int main(){
         }
         
         else if(action=="get"){
+            bool found =false;
             for(int i=0;i<keys.size();i++){
                 if(keys[i]==key){
                     cout<<values[i]<<endl;
+                    found=true;
+                    break;
                 }
+            }
+            if(found==false){
+                cout<<"未找到"<<endl;
             }
         }
         else if (action=="delete"){
+            bool found =false;
             for(int i=0;i<keys.size();i++){
                 if(keys[i]==key){
                     keys.erase(keys.begin()+i);
                     values.erase(values.begin()+i);
                     cout<<"删除成功"<<endl;
+                    found=true;
                     break;
                 }
+            }
+            if(found==false){
+                cout<<"删除失败，key不存在"<<endl;
             }
         }
       
