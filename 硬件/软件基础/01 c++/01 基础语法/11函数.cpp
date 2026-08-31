@@ -12,8 +12,9 @@ bool View(int index){
 void Testvoid(){
     cout<<"call Testvoid()"<<endl;
 }
-//形参w和h
+//形参w和h 实参复制给形参
 void Setsize(int w,int h){
+    w+=1;
     cout<<":"<<h<<endl;
     cout<<(long long)&w<<":"<<(long long)&h<<endl;
 
