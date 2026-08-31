@@ -12,12 +12,16 @@ bool View(int index){
 void Testvoid(){
     cout<<"call Testvoid()"<<endl;
 }
+//形参w和h
 void Setsize(int w,int h){
     cout<<":"<<h<<endl;
+    cout<<(long long)&w<<":"<<(long long)&h<<endl;
+
 }
 int main(){
     int w{1920};
     int h{1080};
+    cout<<(long long)&w<<":"<<(long long)&h<<endl;
     Setsize(w,h);
     auto re= View(100); //实参
     cout<<"re="<<re<<endl;
