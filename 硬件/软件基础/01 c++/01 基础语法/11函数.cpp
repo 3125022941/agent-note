@@ -6,7 +6,15 @@ bool View(int index){
     cout<<"call View("<<index<<")"<<endl;
     return true;
 }
+//函数参数  形参  实参
+//参数可以是0到多个  逗号隔开
+//void无参数 void 可以省略
+void Testvoid(){
+    cout<<"call Testvoid()"<<endl;
+}
 int main(){
     auto re= View(100); //实参
     cout<<"re="<<re<<endl;
+    Testvoid();
+    
 }
