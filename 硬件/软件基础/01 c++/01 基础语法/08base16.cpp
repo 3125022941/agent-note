@@ -9,4 +9,10 @@ int main(){
     
     //base16编码
     string base16str;
+    //unsigned char和char的区别
+    //8位一个字节
+    //unsigned char 无符号字符在做算术运算不管符号
+    //char第一位是符号位 二进制不能有正负号
+    
+
 }
