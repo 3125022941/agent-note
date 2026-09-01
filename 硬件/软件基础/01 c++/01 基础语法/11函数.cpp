@@ -32,15 +32,16 @@ auto GetPosX(){
     return 100;
 }
 
-//全局变量
+//全局变量 进入main函数前申请空间
 int gcount =0;
 //生命周期是全局 作用域仅限于本文件
-//静态全局变量
+//静态全局变量 进入main函数前申请空间
 static int scount=0;
 
 int TestVer(int x,int y){ //局部变量 x，y
   //局部静态变量  生命周期是全局 作用域仅限于本函数
-    static int count=0;
+    static int count=0; //第一次运行时申请空间
+    
     gcount++; //可以访问全局变量
     scount++; //本文件可以访问静态全局变量
     count++; //本函数可以访问局部静态变量
