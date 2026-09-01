@@ -55,6 +55,7 @@
         "climits": "cpp",
         "locale": "cpp",
         "queue": "cpp",
-        "cstdbool": "cpp"
+        "cstdbool": "cpp",
+        "sstream": "cpp"
     }
 }

@@ -34,10 +34,15 @@ auto GetPosX(){
 
 //全局变量
 int gcount =0;
+//生命周期是全局 作用域仅限于本文件
+static int scount=0;
+
 int TestVer(int x,int y){
     
     gcount++; //可以访问全局变量
+    scount++; //本文件可以访问静态全局变量
     cout<<"gcount="<<gcount<<endl;
+    cout<<"scount="<<scount<<endl;
     int re=x+y;
     return re; 
     
