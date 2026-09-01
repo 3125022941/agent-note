@@ -39,13 +39,13 @@ int gcount =0;
 static int scount=0;
 
 int TestVer(int x,int y){ //局部变量 x，y
-    
+  //局部静态变量  生命周期是全局 作用域仅限于本函数
+    static int count=0;
     gcount++; //可以访问全局变量
     scount++; //本文件可以访问静态全局变量
+    count++; //本函数可以访问局部静态变量
     
-    //局部静态变量  生命周期是全局 作用域仅限于本函数
-    static int count=0;
-
+    cout<<""
     cout<<"gcount="<<gcount<<endl;
     cout<<"scount="<<scount<<endl;
     int re=x+y;
@@ -65,4 +65,6 @@ int main(){
     cout<<"re="<<re<<endl;
     Testvoid();
     TestVer(1,2);
+    TestVer(3,4);
+    TestVer(5,6);
 }
