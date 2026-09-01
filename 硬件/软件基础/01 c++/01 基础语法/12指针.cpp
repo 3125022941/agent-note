@@ -16,6 +16,11 @@ int main(){
     cout<<"x="<<x<<endl;
     cout<<"*p="<<*p<<endl; //还是x的地址
 
-    //引用
-    
+    //引用 别名 引用本身不占用内存
+    int& ref{x}; //必须初始化
+    cout<<"==========ref========="<<endl;
+    cout<<ref<<endl;
+    cout<<&ref<<endl; //引用变量ref自己也在栈区分配  打印ref自己这个变量所在新地址
+    ref++;
+    cout<<"ref++x="<<x<<endl;
 }
