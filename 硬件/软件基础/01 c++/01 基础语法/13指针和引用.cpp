@@ -20,11 +20,26 @@ void TestParaRef(int &x,int &y){
     cout<<"addr:"<<&x<<":"<<&y<<endl;
 }
 //2 使用引用和指针，实现返回多参数
+void GetPosPtr(int*x,int*y){
+    *x=800;
+    *y=600;
+}
+
+void GetPosRef(int&x,int&y){
+    x=800;
+    y=600;
+}
+
 int main(){
     int x=1920;
     int y=1080;
     cout<<"addr:"<<&x<<":"<<&y<<endl;
-    TestPara(x,y);
+    
     TestParaPtr(&x,&y); //
+    TestPara(x,y);
     TestParaRef(x,y);
+    GetPosPtr(&x,&y);
+
+    
+    cout<<"main:"<<x<<":"<<y<<endl;
 }
