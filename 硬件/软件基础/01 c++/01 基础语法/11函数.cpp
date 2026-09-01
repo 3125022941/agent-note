@@ -45,7 +45,7 @@ int TestVer(int x,int y){ //局部变量 x，y
     scount++; //本文件可以访问静态全局变量
     count++; //本函数可以访问局部静态变量
     
-    cout<<""
+    cout<<"cout="<<count<<endl;
     cout<<"gcount="<<gcount<<endl;
     cout<<"scount="<<scount<<endl;
     int re=x+y;
