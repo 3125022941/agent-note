@@ -23,13 +23,20 @@ void Setsize(int w,int h){
 }
 //返回值 只能有0~1个
 int GetWidth(){
-    int w=1024;
-    return 1024;
+    int w=1024; //栈区变量
+    return w;   //类似break 复制w的变量的值给返回值变量
+    w++;//不会运行
 }
+//c++11 自动推导返回值
+auto GetPosX(){
+    return 100;
+}
+
+
 int main(){
     auto width=GetWidth();
     cout<<"width="<<width<<endl;
-    
+
     int w{1920};
     int h{1080};
     cout<<(long long)&w<<":"<<(long long)&h<<endl;
