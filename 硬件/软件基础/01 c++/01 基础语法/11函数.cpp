@@ -32,6 +32,16 @@ auto GetPosX(){
     return 100;
 }
 
+//全局变量
+int gcount =0;
+int TestVer(int x,int y){
+    
+    gcount++; //可以访问全局变量
+    cout<<"gcount="<<gcount<<endl;
+    int re=x+y;
+    return re; 
+    
+}
 
 int main(){
     auto width=GetWidth();
