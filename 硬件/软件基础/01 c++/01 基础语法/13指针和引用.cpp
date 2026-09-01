@@ -34,12 +34,17 @@ int main(){
     int x=1920;
     int y=1080;
     cout<<"addr:"<<&x<<":"<<&y<<endl;
+    cout<<"main:"<<x<<":"<<y<<endl;
     
     TestParaPtr(&x,&y); //
     TestPara(x,y);
     TestParaRef(x,y);
     GetPosPtr(&x,&y);
+    cout<<"GetPosPtr:"<<x<<":"<<y<<endl;
+    GetPosRef(x,y);
+    cout<<"GetPosRef:"<<x<<":"<<y<<endl;
 
-    
-    cout<<"main:"<<x<<":"<<y<<endl;
+
+
+  
 }
