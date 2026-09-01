@@ -44,7 +44,7 @@ int TestVer(int x,int y){ //局部变量 x，y
     scount++; //本文件可以访问静态全局变量
     
     //局部静态变量  生命周期是全局 作用域仅限于本函数
-    static int lcount=0;
+    static int count=0;
 
     cout<<"gcount="<<gcount<<endl;
     cout<<"scount="<<scount<<endl;
