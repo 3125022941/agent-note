@@ -3,6 +3,12 @@
 #include <sstream>
 using namespace std;
 int main(){
+    {
+        //stringstream格式输出
+        
+    }
+
+
     //stringstream基础用法
     {
         stringstream ss;
