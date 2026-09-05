@@ -25,6 +25,6 @@ int main()
     
     //cerr标准错误输出 无缓冲 stderr 2
     cerr<<"test cerr 001\n";
-    cerr<<::
+
 
 }
