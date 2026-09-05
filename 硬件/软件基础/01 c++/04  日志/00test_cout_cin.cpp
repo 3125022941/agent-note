@@ -16,7 +16,7 @@ int main()
         if(cin.fail()){
             cin.clear();//恢复状态为正常
             getline(cin,line);
-            cout<<"cin fail"<<line<<endl;
+            cout<<"cin fail:"<<line<<endl;
             
             continue;
         }
