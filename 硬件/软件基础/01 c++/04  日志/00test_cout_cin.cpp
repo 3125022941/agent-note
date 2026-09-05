@@ -10,4 +10,8 @@ int main()
     cout<<100<<endl;
     cout<<hex<<100<<endl; //十六进制输出
     cout<<dec<<100<<endl; //默认十进制输出
+    
+    cout<<true<<":"<<false<<endl;
+    cout<<boolalpha<<true<<":"<<false<<endl;
+ 
 }
