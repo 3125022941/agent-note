@@ -6,7 +6,11 @@ int main(){
     {
         //stringstream单行读取
         string data="test1 test2 test3\ntest4 test5 test6\ntest7 test8 test9";
+        string line;
         stringstream ss(data); //词与词空格分隔
+
+        cout
+
     }
     
     {
