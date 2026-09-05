@@ -13,6 +13,10 @@ int main(){
         ss<<hex;
         ss<<"\n"<<false<<100<<endl;
         cout<<ss.str()<<endl;
+        ss<<noboolalpha;
+        ss<<dec;
+        ss<<"\n"<<100<<endl;
+        cout<<ss.str()<<endl;
        
     }
 }
