@@ -43,5 +43,8 @@ int main() {
 		data.push_back('\0');
 		auto base16str=Base16Encode(data);
 		cout << "base16:" << base16str << endl;
+
+		auto resdata = Base16Decode(base16str);
+		cout << "½âÂëÖ®ºó£º" << resdata.data() << endl;
 	}
 }

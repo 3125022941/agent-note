@@ -1,14 +1,51 @@
 #include "base16.h"
+#include<iostream>
+
 using namespace std;
-//base16±àÂë
-///@return ·µ»Øbase16±àÂëµÄ×Ö·û´®  data²ÎÊýÐèÒª±àÂëµÄ¶þ½øÖÆÊý¾Ý
+//ï¿½ï¿½Ì¬È«ï¿½Ö±ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½cppï¿½Ä¼ï¿½
+static const string enc_tab{ "0123456789ABCDEF" };
+static const vector<char>dec_tab{
+	-1,-1,-1,-1,-1,-1,-1,-1,-1,-1, //0~9
+		-1,-1,-1,-1,-1,-1,-1,-1,-1,-1, //10~19
+		-1,-1,-1,-1,-1,-1,-1,-1,-1,-1, //20~29
+		-1,-1,-1,-1,-1,-1,-1,-1,-1,-1, //30~39
+		-1,-1,-1,-1,-1,-1,-1,-1, //40~47
+		0,1,2,3,4,5,6,7,8,9, //48~57ï¿½ï¿½ï¿½Ö·ï¿½'0'~'9ï¿½ï¿½Ó¦ï¿½ï¿½ASCIIï¿½ï¿½
+		-1,-1,-1,-1,-1,-1,-1, //58~64
+		10,11,12,13,14,15,   // 65~70ï¿½ï¿½ï¿½Ö·ï¿½'A'~'Fï¿½ï¿½Ó¦ï¿½ï¿½ASCIIï¿½ï¿½
+};
+
+//base16ï¿½ï¿½ï¿½ï¿½
+///@return ï¿½ï¿½ï¿½ï¿½base16ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ö·ï¿½ï¿½ï¿½  dataï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Òªï¿½ï¿½ï¿½ï¿½Ä¶ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
 std::string Base16Encode(const std::vector<unsigned char>& data) {
-	return "";
+	std::string res;
+	for(unsigned char c:data){
+		char h = c >> 4;
+		char l = c & 0b00001111;
+		res += enc_tab[h];
+		res += enc_tab[l];
+	}
+	return res;
 }
 
-//base16 ½âÂë
-//²ÎÊý data:ÐèÒª½âÂëµÄbase16±àÂë×Ö·û´®£¬±ØÐë¶þµÄ±¶Êý
-//·µ»ØÔ­Ê¼µÄ¶þ½øÖÆÊý¾Ý
-std::vector<unsigned char>Base16Decode(const std::string data){
-return {};
+//base16 ï¿½ï¿½ï¿½ï¿½
+//ï¿½ï¿½ï¿½ï¿½ data:ï¿½ï¿½Òªï¿½ï¿½ï¿½ï¿½ï¿½base16ï¿½ï¿½ï¿½ï¿½ï¿½Ö·ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ä±ï¿½ï¿½ï¿½
+//ï¿½ï¿½ï¿½ï¿½Ô­Ê¼ï¿½Ä¶ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
+std::vector<unsigned char>Base16Decode(const std::string &str){
+	if (str.size() % 2 != 0)
+	{
+		cerr << "base16 string is error" << endl;
+		return {};
+	}
+	std::vector<unsigned char> res;
+	for (int i = 0; i < str.size(); i += 2) {
+		char ch = str[i];
+		char cl = str[i + 1];
+		unsigned char h = dec_tab[ch];
+		unsigned char l = dec_tab[cl];
+		res.push_back (h << 4 | l);
+
+	}
+	
+return res;
 }
