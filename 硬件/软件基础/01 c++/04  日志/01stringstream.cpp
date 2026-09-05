@@ -17,6 +17,9 @@ int main(){
         ss<<dec;
         ss<<"\n"<<100<<endl;
         cout<<ss.str()<<endl;
+        ss.str("");//清空
+        cout<<ss.str()<<endl;
+
        
     }
 }
