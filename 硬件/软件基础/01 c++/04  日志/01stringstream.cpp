@@ -4,8 +4,15 @@
 using namespace std;
 int main(){
     {
-        //stringstream格式输出
-        
+        //stringstream格式输入
+        string data="test1 test2 test3";
+        stringstream ss(data);
+        string tmp;
+        ss>>tmp;cout<<tmp<<",";
+        ss>>tmp;cout<<tmp<<",";
+        ss>>tmp;cout<<tmp<<",";
+        cout<<endl;
+
     }
 
 
