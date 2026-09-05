@@ -23,5 +23,8 @@ int main()
     cout.write(str.c_str(),str.size()); //输出teststring
     cout<<flush;//刷新缓冲区
     
+    //cerr标准错误输出 无缓冲 stderr 2
+    cerr<<"test cerr 001\n";
+    cerr<<::
 
 }
