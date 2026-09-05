@@ -15,7 +15,9 @@ int main()
         //
         if(cin.fail()){
             cin.clear();//恢复状态为正常
-            cout<<"cin fail"<<endl;
+            getline(cin,line);
+            cout<<"cin fail"<<line<<endl;
+            
             continue;
         }
         cout<<"x:"<<x<<endl;
