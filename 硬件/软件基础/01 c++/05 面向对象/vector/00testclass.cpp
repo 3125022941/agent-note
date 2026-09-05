@@ -4,7 +4,7 @@
 using namespace std;
 //三个npc 
 class Npc{
-    pulic:
+    public:
     string name_;
     int health_=100;
     void Attack(int atk){
