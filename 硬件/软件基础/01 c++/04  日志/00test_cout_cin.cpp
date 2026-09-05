@@ -21,6 +21,7 @@ int main()
     cout.write("123",3); //输出123
     string str="teststring";
     cout.write(str.c_str(),str.size()); //输出teststring
-    cout<<
+    cout<<flush;//刷新缓冲区
+    
 
 }
