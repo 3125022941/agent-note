@@ -10,6 +10,7 @@ int main()
         cout<<"请输入数字:"<<flush;
         int x{0};
         cin>>x;
+        cout<<"x:"<<x<<endl;
     }
     //单个字符输入get
     string cmd;
