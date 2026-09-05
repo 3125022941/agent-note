@@ -66,6 +66,6 @@ int main()
     //test_cout_cin.exe>log.txt2>&1
     cerr<<"test cerr 001\n";
 
-
+ 
 
 }
