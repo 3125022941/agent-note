@@ -18,6 +18,7 @@ int main()
     cout.put('A').put('B');
     cout.put('C');
     cout.put(68);
-    cout.write("123",3);
+    cout.write("123",3); //输出123
     
+
 }
