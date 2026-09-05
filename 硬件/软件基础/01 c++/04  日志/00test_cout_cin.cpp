@@ -6,6 +6,11 @@
 using namespace std;
 int main()
 {
+    for(;;){
+        cout<<"请输入数字:"<<flush;
+        int x{0};
+        cin>>x;
+    }
     //单个字符输入get
     string cmd;
     for(;;){
