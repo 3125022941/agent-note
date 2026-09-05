@@ -13,5 +13,9 @@ int main()
     
     cout<<true<<":"<<false<<endl;
     cout<<boolalpha<<true<<":"<<false<<endl;
- 
+    
+    //cout无格式输入
+    cout.put('A').put('B');
+    cout.put('C');
+
 }
