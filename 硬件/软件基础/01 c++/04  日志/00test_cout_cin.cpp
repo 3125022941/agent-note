@@ -8,11 +8,13 @@ int main()
 {
     for(;;){
         cout<<"请输入数字:"<<flush;
+        string line;
         int x{0};
         cin>>x;  //从键盘输入里读一个整数，存进int变量x
         //if(cin.rdsstate()==std::ios_base::failbit)
         //
         if(cin.fail()){
+            cin.clear();//恢复状态为正常
             cout<<"cin fail"<<endl;
             continue;
         }
