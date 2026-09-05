@@ -10,7 +10,7 @@ int main()
     string cmd;
     for(;;){
         char c=cin.get();
-        if(c=='\n'){
+        if(c=='\n'||c==';'){
             cout<<"cmd:"<<cmd<<endl;
             cmd="";
             continue;
