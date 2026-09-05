@@ -3,6 +3,10 @@
 using namespace std;
 int main()
 {
+    //单行输入getline
+    char buf[1024]{};
+    cin.getline(buf,sizeof(buf)-1);
+    cout<<buf<<endl;
    //cout标准输出ostream
     cout<<"test cout" <<endl;
     cout<<100<<endl;  //默认十进制输出
@@ -27,6 +31,7 @@ int main()
     //test_cout_cin.exe>1.txt
     //test_cout_cin.exe>log.txt2>&1
     cerr<<"test cerr 001\n";
+
 
 
 }
