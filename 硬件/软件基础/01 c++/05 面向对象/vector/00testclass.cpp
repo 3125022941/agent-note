@@ -12,7 +12,7 @@ class Npc{
         cout<<name_<<"被攻击了"<<endl<<"-"<<atk<<endl;
     }
 
-}
+};
 int main(){
     Npc npc1;
     npc1.name_="class npc1";
