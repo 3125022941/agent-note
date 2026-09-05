@@ -12,6 +12,7 @@ int main(){
         ss<<boolalpha;
         ss<<hex;
         ss<<"\n"<<false<<100<<endl;
+        cout<<ss.str()<<endl;
        
     }
 }
