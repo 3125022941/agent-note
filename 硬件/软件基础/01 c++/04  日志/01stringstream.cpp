@@ -9,7 +9,9 @@ int main(){
         ss<<"test stringstream:"<<100;
         ss<<true;
         cout<<ss.str()<<endl;
-        ss<<boolalpha<<false;
-        cout<<ss.str()<<endl;
+        ss<<boolalpha;
+        ss<<hex;
+        ss<<"\n"<<false<<100<<endl;
+       
     }
 }
