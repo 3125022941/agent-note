@@ -18,9 +18,9 @@ class Npc{
 class MyClass{
     public:
     //成员变量
-    int x{0}; 
-    int y{0};
-    chat name[16]{"myclass name"};
+    int x{0}; //4字节
+    int y{0}; //4字节
+    char name[16]{"myclass name"}; //4+4+16=24字节
 };
 
 
