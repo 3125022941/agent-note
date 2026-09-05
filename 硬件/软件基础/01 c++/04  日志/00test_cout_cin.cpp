@@ -9,9 +9,11 @@ int main()
     for(;;){
     //单行输入getline
     string line;
-    getline(cin,line);
+    getline(cin,line); //读取整行输入，存进string变量line
     cout<<"line:"<<line<<endl;
-    
+
+    cout<<"line:"<<line<<endl;
+
     char buf[1024]{};
     cout<<">>";
     cin.getline(buf,sizeof(buf)-1);
