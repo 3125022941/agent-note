@@ -7,10 +7,19 @@ using namespace std;
 int main()
 {
     //单个字符输入get
+    string cmd;
     for(;;){
         char c=cin.get();
-        cout<<c<<flush;
+        if(c=='\n'){
+            cout<<"cmd:"<<cmd<<endl;
+            cmd="";
+            continue;
+        }
+        cmd+=c;
+        //cout<<c<<flush;
     }
+
+
     for(;;){
     //单行输入getline
     string line;
