@@ -14,5 +14,11 @@ class Npc{
 
 }
 int main(){
-
+    Npc npc1;
+    npc1.name_="class npc1";
+    
+    Npc npc2;
+    npc2.name_="class npc2";
+    npc1.Attack(10);
+    npc2.Attack(10);
 }
