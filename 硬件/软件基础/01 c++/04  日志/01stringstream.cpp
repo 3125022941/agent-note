@@ -4,6 +4,12 @@
 using namespace std;
 int main(){
     {
+        //stringstream单行读取
+        string data="test1 test2 test3\ntest4 test5 test6\ntest7 test8 test9";
+        stringstream ss(data); //词与词空格分隔
+    }
+    
+    {
         //stringstream格式输入
         string data="test1 test2 test3";
         stringstream ss(data); //词与词空格分隔
