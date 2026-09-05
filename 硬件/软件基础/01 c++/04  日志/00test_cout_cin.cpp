@@ -8,6 +8,10 @@ int main()
 {
     for(;;){
     //单行输入getline
+    string line;
+    getline(cin,line);
+    cout<<"line:"<<line<<endl;
+    
     char buf[1024]{};
     cout<<">>";
     cin.getline(buf,sizeof(buf)-1);
