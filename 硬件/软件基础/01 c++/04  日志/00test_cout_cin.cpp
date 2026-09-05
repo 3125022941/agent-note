@@ -6,6 +6,11 @@
 using namespace std;
 int main()
 {
+    //单个字符输入get
+    for(;;){
+        char c=cin.get();
+        cout<<c<<flush;
+    }
     for(;;){
     //单行输入getline
     string line;
