@@ -18,5 +18,13 @@
     <ClCompile Include="test_base16_func.cpp">
       <Filter>源文件</Filter>
     </ClCompile>
+    <ClCompile Include="base16.cpp">
+      <Filter>源文件</Filter>
+    </ClCompile>
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="base16.h">
+      <Filter>头文件</Filter>
+    </ClInclude>
   </ItemGroup>
 </Project>
