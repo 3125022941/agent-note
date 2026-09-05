@@ -10,6 +10,10 @@ int main()
     cin.getline(buf,sizeof(buf)-1);
     cout<<"recv:"<<buf<<endl;
     cout<<buf<<endl;
+    if(strstr(buf,"exit"))
+    {
+        break;
+    }
     }
 
 
