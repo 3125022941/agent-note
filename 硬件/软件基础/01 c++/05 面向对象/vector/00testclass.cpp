@@ -35,4 +35,7 @@ int main(){
 
     MyClass mc1;
     cout<<sizeof(mc1)<<"|"<<sizeof(MyClass)<<endl;
+    cout<<"mc1.name="<<mc1.name<<endl;
+    cout<<"mc1.x="<<mc1.x<<endl;
+    cout<<"mc1.y="<<mc1.y<<endl;
 }
