@@ -3,10 +3,17 @@
 using namespace std;
 int main()
 {
+    for(;;){
     //单行输入getline
     char buf[1024]{};
+    cout<<">>";
     cin.getline(buf,sizeof(buf)-1);
+    cout<<"recv:"<<buf<<endl;
     cout<<buf<<endl;
+    }
+
+
+
    //cout标准输出ostream
     cout<<"test cout" <<endl;
     cout<<100<<endl;  //默认十进制输出
