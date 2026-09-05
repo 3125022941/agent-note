@@ -16,8 +16,14 @@ class Npc{
 //类型名称 首字母大写 每个单词首字母大写
 //
 class MyClass{
-
+    public:
+    //成员变量
+    int x{0}; 
+    int y{0};
+    chat name[16]{"myclass name"};
 };
+
+
 int main(){
     Npc npc1;
     npc1.name_="class npc1";
