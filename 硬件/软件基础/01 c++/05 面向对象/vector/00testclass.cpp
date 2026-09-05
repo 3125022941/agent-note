@@ -32,4 +32,7 @@ int main(){
     npc2.name_="class npc2";
     npc1.Attack(10);
     npc2.Attack(10);
+
+    MyClass mc1;
+    cout<<sizeof(mc1)<<"|"<<sizeof(MyClass)<<endl;
 }
