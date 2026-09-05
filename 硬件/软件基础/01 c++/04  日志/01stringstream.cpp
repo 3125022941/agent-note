@@ -11,6 +11,7 @@ int main(){
         for(;;){
               getline(ss,line);
               cout<<"line:"<<line<<endl;
+              if(ss.eof())break;
         }
         
 
