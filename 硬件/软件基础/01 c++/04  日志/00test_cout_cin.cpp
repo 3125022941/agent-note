@@ -17,5 +17,7 @@ int main()
     //cout无格式输入
     cout.put('A').put('B');
     cout.put('C');
-
+    cout.put(68);
+    cout.write("123",3);
+    
 }
