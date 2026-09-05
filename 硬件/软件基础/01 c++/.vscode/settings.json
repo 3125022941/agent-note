@@ -56,7 +56,8 @@
         "locale": "cpp",
         "queue": "cpp",
         "cstdbool": "cpp",
-        "sstream": "cpp"
+        "sstream": "cpp",
+        "cstring": "cpp"
     },
     "C_Cpp.errorSquiggles": "disabled"
 }
