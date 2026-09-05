@@ -24,6 +24,8 @@ int main()
     cout<<flush;//刷新缓冲区
     
     //cerr标准错误输出 无缓冲 stderr 2
+    //test_cout_cin.exe>1.txt
+    //test_cout_cin.exe>log.txt2>&1
     cerr<<"test cerr 001\n";
 
 
