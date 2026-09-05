@@ -6,9 +6,9 @@ int main(){
     {
         //stringstream格式输入
         string data="test1 test2 test3";
-        stringstream ss(data);
+        stringstream ss(data); //词与词空格分隔
         string tmp;
-        ss>>tmp;cout<<tmp<<",";
+        ss>>tmp;cout<<tmp<<","; 
         ss>>tmp;cout<<tmp<<",";
         ss>>tmp;cout<<tmp<<",";
         cout<<endl;
