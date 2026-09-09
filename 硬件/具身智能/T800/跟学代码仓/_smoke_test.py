@@ -6,45 +6,35 @@ RESOURCE_DIR = r"f:\obsidian_agent\agent\硬件\具身智能\T800\跟学代码�
 os.chdir(RESOURCE_DIR)
 model = mujoco.MjModel.from_xml_path("t800.xml")
 data = mujoco.MjData(model)
+base_ref = np.array([0, 0, 1.03, 1, 0, 0, 0])
+J = mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_JOINT, "J17_ELBOW_YAW_L")
+names = [mujoco.mj_id2name(model, mujoco.mjtObj.mjOBJ_JOINT, j) for j in range(model.njnt)]
 
-def trace(mode, z0=1.03, kp=0.0, kd=0.0, dur=3.0, gravity=True):
+def run(kp, kd, integrator="implicitfast", dur=4.0):
     mujoco.mj_resetData(model, data)
-    if not gravity:
-        model.opt.gravity[:] = 0.0
-    data.qpos[2] = z0
-    base_ref = data.qpos[:7].copy()
-    J = mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_JOINT, "J17_ELBOW_YAW_L")
-    qp_i = model.jnt_qposadr[J]; qv_i = model.jnt_dofadr[J]
+    model.opt.integrator = mujoco.mjtIntegrator.__members__["mjINT_" + integrator.upper()]
+    model.opt.gravity[:] = [0, 0, -9.81]
+    data.qpos[2] = 1.03
+    data.qpos[:7] = base_ref
+    data.qvel[:6] = 0.0
     t = 0.0
     while t < dur:
         data.qpos[:7] = base_ref
         data.qvel[:6] = 0.0
-        if kp:
-            for a in range(model.nu):
-                jid = int(model.actuator(a).trnid[0])
-                lo, hi = model.actuator(a).ctrlrange
-                e = 0.0 - data.qpos[model.jnt_qposadr[jid]]
-                data.ctrl[a] = np.clip(kp * e - kd * data.qvel[model.jnt_dofadr[jid]], lo, hi)
-        else:
-            data.ctrl[:] = 0.0
+        for a in range(model.nu):
+            jid = int(model.actuator(a).trnid[0])
+            lo, hi = model.actuator(a).ctrlrange
+            e = 0.0 - data.qpos[model.jnt_qposadr[jid]]
+            data.ctrl[a] = np.clip(kp * e - kd * data.qvel[model.jnt_dofadr[jid]], lo, hi)
         mujoco.mj_step(model, data)
         t += model.opt.timestep
-    print(f"{mode:<34s} err_J17={np.degrees(0-data.qpos[qp_i]):8.3f}°  "
-          f"vel_J17={data.qvel[qv_i]:8.4f}  ncon={data.ncon}  "
-          f"max|qvel_all|={np.abs(data.qvel).max():8.4f}")
+    errs = [abs(0.0 - data.qpos[model.jnt_qposadr[j]]) for j in range(model.njnt) if model.jnt_type[j] == 3]
+    i = int(np.argmax(errs))
+    top = max(range(model.njnt), key=lambda j: abs(0.0-data.qpos[model.jnt_qposadr[j]]) if model.jnt_type[j]==3 else 0)
+    print(f"int={integrator:<12} kp={kp:<5} kd={kd:<3} "
+          f"J17v={data.qvel[model.jnt_dofadr[J]]:8.3f}  max|qvel|={np.abs(data.qvel).max():8.3f}  "
+          f"max|err|={np.degrees(max(errs)):7.2f}°@{names[top]}")
 
-trace("ctrl=0, gravity on, pinned")
-trace("ctrl=0, gravity off, pinned")
-trace("PD kp2000 kd20, gravity on, pinned")
-# not pinned: pure free fall of whole robot
-mujoco.mj_resetData(model, data)
-model.opt.gravity[:] = [0, 0, -9.81]
-data.qpos[2] = 1.03
-t = 0.0
-while t < 3.0:
-    data.ctrl[:] = 0.0
-    mujoco.mj_step(model, data)
-    t += model.opt.timestep
-J = mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_JOINT, "J17_ELBOW_YAW_L")
-print(f"{'ctrl=0, gravity on, FREE (no pin)':<34s} err_J17={np.degrees(0-data.qpos[model.jnt_qposadr[J]]):8.3f}°  "
-      f"vel_J17={data.qvel[model.jnt_dofadr[J]]:8.4f}  ncon={data.ncon}")
+for intg in ("implicitfast", "implicit", "euler"):
+    for kp, kd in ((500, 20), (1000, 20), (1000, 5), (300, 10)):
+        run(kp, kd, intg)
