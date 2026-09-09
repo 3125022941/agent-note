@@ -32,8 +32,8 @@ RESOURCE_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "resourc
 # MuJoCo 在 Windows 上无法直接打开含中文的绝对路径, 因此先切到模型目录, 用相对文件名加载
 os.chdir(RESOURCE_DIR)
 
-KP = 500.0   # 位置增益 (N·m/rad)
-KD = 20.0    # 速度增益 (N·m·s/rad)
+KP = 1000.0  # 位置增益 (N·m/rad)
+KD = 5.0     # 速度增益 (N·m·s/rad)
 
 model = mujoco.MjModel.from_xml_path("t800.xml")
 data = mujoco.MjData(model)
@@ -41,9 +41,8 @@ data = mujoco.MjData(model)
 # 1) 复位到初始状态
 mujoco.mj_resetData(model, data)
 
-# 让基座略降, 使双脚贴近地面(默认起止高度悬空几厘米, 纯视觉调整)
-data.qpos[2] = 0.98
-base_ref = data.qpos[:7].copy()  # 浮动基座的初始位姿(将被锁住)
+# 浮动基座的初始位姿(将被锁住); 该高度双脚离地仅约 2cm, 不触地, 专注观察关节
+base_ref = data.qpos[:7].copy()
 
 # 2) 收集所有被电机驱动的关节, 记录各自初始关节角
 joint_ids = []
