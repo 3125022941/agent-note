@@ -6,23 +6,45 @@ RESOURCE_DIR = r"f:\obsidian_agent\agent\硬件\具身智能\T800\跟学代码�
 os.chdir(RESOURCE_DIR)
 model = mujoco.MjModel.from_xml_path("t800.xml")
 data = mujoco.MjData(model)
+
+def trace(mode, z0=1.03, kp=0.0, kd=0.0, dur=3.0, gravity=True):
+    mujoco.mj_resetData(model, data)
+    if not gravity:
+        model.opt.gravity[:] = 0.0
+    data.qpos[2] = z0
+    base_ref = data.qpos[:7].copy()
+    J = mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_JOINT, "J17_ELBOW_YAW_L")
+    qp_i = model.jnt_qposadr[J]; qv_i = model.jnt_dofadr[J]
+    t = 0.0
+    while t < dur:
+        data.qpos[:7] = base_ref
+        data.qvel[:6] = 0.0
+        if kp:
+            for a in range(model.nu):
+                jid = int(model.actuator(a).trnid[0])
+                lo, hi = model.actuator(a).ctrlrange
+                e = 0.0 - data.qpos[model.jnt_qposadr[jid]]
+                data.ctrl[a] = np.clip(kp * e - kd * data.qvel[model.jnt_dofadr[jid]], lo, hi)
+        else:
+            data.ctrl[:] = 0.0
+        mujoco.mj_step(model, data)
+        t += model.opt.timestep
+    print(f"{mode:<34s} err_J17={np.degrees(0-data.qpos[qp_i]):8.3f}°  "
+          f"vel_J17={data.qvel[qv_i]:8.4f}  ncon={data.ncon}  "
+          f"max|qvel_all|={np.abs(data.qvel).max():8.4f}")
+
+trace("ctrl=0, gravity on, pinned")
+trace("ctrl=0, gravity off, pinned")
+trace("PD kp2000 kd20, gravity on, pinned")
+# not pinned: pure free fall of whole robot
 mujoco.mj_resetData(model, data)
+model.opt.gravity[:] = [0, 0, -9.81]
 data.qpos[2] = 1.03
-
-# qfrc_bias = torque needed at each dof to keep the current pose (zero vel/acc)
-mujoco.mj_forward(model, data)
-names = {}
-for j in range(model.njnt):
-    nm = mujoco.mj_id2name(model, mujoco.mjtObj.mjOBJ_JOINT, j)
-    if nm:
-        names[nm] = model.jnt_dofadr[j]
-
-for nm in ["J17_ELBOW_YAW_L", "J22_ELBOW_YAW_R", "J16_ELBOW_PITCH_L",
-           "J13_SHOULDER_PITCH_L", "J24_HEAD_YAW", "J03_KNEE_PITCH_L",
-           "J00_HIP_PITCH_L", "J23_HEAD_PITCH"]:
-    d = names[nm]
-    print(f"{nm:<22s} bias_torque={data.qfrc_bias[d]:9.3f} N·m")
-
-# also total system mass / coarse sanity
-print("total mass:", sum(model.body_mass))
-print("dof(hinge) qpos:", [ (j, int(model.jnt_type[j])) for j in range(model.njnt) if model.jnt_type[j]==3][:4])
+t = 0.0
+while t < 3.0:
+    data.ctrl[:] = 0.0
+    mujoco.mj_step(model, data)
+    t += model.opt.timestep
+J = mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_JOINT, "J17_ELBOW_YAW_L")
+print(f"{'ctrl=0, gravity on, FREE (no pin)':<34s} err_J17={np.degrees(0-data.qpos[model.jnt_qposadr[J]]):8.3f}°  "
+      f"vel_J17={data.qvel[model.jnt_dofadr[J]]:8.4f}  ncon={data.ncon}")
