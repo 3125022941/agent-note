@@ -1,6 +1,8 @@
 from pathlib import Path
 
 import numpy as np
+import shutil
+import tempfile
 
 
 ROOT = Path(__file__).resolve().parent
@@ -22,7 +24,14 @@ class MnnBridge:
             raise FileNotFoundError(POLICY_FILE)
 
         self.MNN = MNN
-        self.net = MNN.Interpreter(str(POLICY_FILE))
+        model_path = str(POLICY_FILE)
+        if not model_path.isascii():
+            # MNN 的 C++ 文件接口在 Windows 上无法打开含中文的路径, 先复制到英文临时目录
+            cache_dir = Path(tempfile.gettempdir()) / "t800_mnn_cache"
+            cache_dir.mkdir(exist_ok=True)
+            model_path = str(cache_dir / POLICY_FILE.name)
+            shutil.copy2(POLICY_FILE, model_path)
+        self.net = MNN.Interpreter(model_path)
         self.session = self.net.createSession()
         self.input_tensor = self.net.getSessionInput(self.session)
         self.output_tensor = self.net.getSessionOutput(self.session)
