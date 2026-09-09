@@ -1,25 +1,19 @@
 """
-Demo 09: MNN 神经网络闭环控制 T800 向前走(最小教学版)
-====================================================
-参考 8_t800_mnn.py 的 MNN 推理写法, 把它接进 MuJoCo 仿真形成闭环:
+Demo 09(修正版): MNN 策略闭环控制 T800 稳定向前走
+==================================================
+对照老师代码 20/21_t800_mnn_walk_forward_stable(_base_z) 修正:
+之前 Demo 09/10 用的是"占位 obs", 策略拿不到训练时的状态布局, 机器人才会乱跳。
+本文件按老师的真实实现接入, 关键要素:
 
-    仿真状态 -> build_obs() 拼成 1083 维 obs
-             -> MNN 推理(策略网络) -> 22 维 action
-             -> 22 个关节做 PD 位置跟踪 -> 写入电机 ctrl
-             -> mj_step 步进 -> 回到开头
+  1) 22 个被控关节: 腿 J00-J11 + 手臂 J13-J22 (去掉躯干 J12 与 2 个头部)
+  2) 单帧 obs(72) = [关节角误差 q-DEFAULT_Q(22), 关节速*0.05(22),
+                     上次action(22), 基座角速度(3), 投影重力(3)]
+  3) 记忆库: 最近 15 帧, obs=1080+3命令 = 1083; 命令带缩放 COMMAND_SCALE
+  4) action 不做 tanh, 直接 q_des = DEFAULT_Q + action*ACTION_SCALE(逐关节)
+  5) 力矩: tau = KP*(q_des - q) - KD*qd, 夹取到 ctrlrange; 每 10ms 更新一次
+  6) 前 0.5s 用 HOMING_Q 平滑起步, 避免启动猛跳
 
-说明(教学占位):
-  - 策略是在真实训练环境里学出来的, obs 的编码方式和 action->关节
-    的映射必须与训练时完全一致才可能走出标准步态。这里因为拿不到
-    训练环境定义, obs 布局是"先放含义清晰的状态段 + 补零到 1083"的
-    占位实现, 保证闭环管线可跑; 对齐真实定义后替换 build_obs() 与
-    ACTION_JOINTS 即可。
-  - 22 个被控关节 = 25 个电机减去 2 个头 + 1 个躯干偏航(占位约定)。
-  - action 被当作"相对默认姿态的关节角度偏移"(弧度)来用。
-
-运行:
-  python 9_t800_mnn_walk.py          # 打开 viewer 观察
-  HEADLESS=1 python 9_t800_mnn_walk.py   # 无窗口跑 10 秒打印位移
+运行:  python 9_t800_mnn_walk.py    (打开 viewer, 机器人向前走)
 """
 
 import os
@@ -34,134 +28,146 @@ import numpy as np
 
 ROOT = Path(__file__).resolve().parent
 POLICY_FILE = ROOT / "policy" / "t800_260318_150533_60000.mnn"
-OBS_SIZE = 1083
-ACTION_SIZE = 22
 
-# ---------- MNN 推理桥(与 8 相同, 含中文路径修复) ----------
-
-class MnnBridge:
-    def __init__(self):
-        import MNN  # type: ignore
-        self.MNN = MNN
-        model_path = str(POLICY_FILE)
-        if not model_path.isascii():  # Windows 上 MNN 打不开中文路径, 复制到临时目录
-            cache = Path(tempfile.gettempdir()) / "t800_mnn_cache"
-            cache.mkdir(exist_ok=True)
-            model_path = str(cache / POLICY_FILE.name)
-            shutil.copy2(POLICY_FILE, model_path)
-        self.net = MNN.Interpreter(model_path)
-        self.session = self.net.createSession()
-        self.inp = self.net.getSessionInput(self.session)
-        self.out = self.net.getSessionOutput(self.session)
-
-    def infer(self, obs):
-        MNN = self.MNN
-        obs = np.asarray(obs, dtype=np.float32).reshape(1, -1)
-        host_in = MNN.Tensor(self.inp.getShape(), MNN.Halide_Type_Float, obs,
-                             MNN.Tensor_DimensionType_Caffe)
-        self.inp.copyFrom(host_in)
-        self.net.runSession(self.session)
-        shape = self.out.getShape()
-        host_out = MNN.Tensor(shape, MNN.Halide_Type_Float,
-                              np.zeros(shape, np.float32),
-                              MNN.Tensor_DimensionType_Caffe)
-        self.out.copyToHostTensor(host_out)
-        return np.asarray(host_out.getData(), dtype=np.float32).reshape(-1)
-
-
-# ---------- MuJoCo 模型与控制器 ----------
-
-# 加载模型(先切到模型目录解决中文路径问题)
-SCRIPT_DIR = Path(__file__).resolve().parent
-RESOURCE_DIR = SCRIPT_DIR.parent / "resource"
-os.chdir(RESOURCE_DIR)
-
-model = mujoco.MjModel.from_xml_path("t800.xml")
-data = mujoco.MjData(model)
-
-# 被控制的 22 个关节: 25 个电机去掉头/躯干偏航(占位约定, 可按训练定义改)
-SKIP = {"J12_TORSO_YAW", "J23_HEAD_PITCH", "J24_HEAD_YAW"}
-joint_name, act_id, def_angle = [], [], []
-for a in range(model.nu):
-    jid = model.actuator(a).trnid[0]
-    nm = mujoco.mj_id2name(model, mujoco.mjtObj.mjOBJ_JOINT, jid)
-    if nm in SKIP:
-        continue
-    joint_name.append(nm)
-    act_id.append(a)
-    def_angle.append(float(data.qpos[model.jnt_qposadr[jid]]))
-act_id = np.array(act_id)
-qpos_i = np.array([model.jnt_qposadr[mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_JOINT, n)] for n in joint_name])
-qvel_i = np.array([model.jnt_dofadr[mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_JOINT, n)] for n in joint_name])
-def_angle = np.array(def_angle)
-KP, KD = 400.0, 10.0   # 关节 PD 增益(位置跟踪用)
+# ---- 老师代码里的常量(20/21) ----
+ACTIVE_JOINT_NAMES = [
+    "J00_HIP_PITCH_L", "J01_HIP_ROLL_L", "J02_HIP_YAW_L", "J03_KNEE_PITCH_L",
+    "J04_ANKLE_PITCH_L", "J05_ANKLE_ROLL_L", "J06_HIP_PITCH_R", "J07_HIP_ROLL_R",
+    "J08_HIP_YAW_R", "J09_KNEE_PITCH_R", "J10_ANKLE_PITCH_R", "J11_ANKLE_ROLL_R",
+    "J13_SHOULDER_PITCH_L", "J14_SHOULDER_ROLL_L", "J15_SHOULDER_YAW_L",
+    "J16_ELBOW_PITCH_L", "J17_ELBOW_YAW_L", "J18_SHOULDER_PITCH_R",
+    "J19_SHOULDER_ROLL_R", "J20_SHOULDER_YAW_R", "J21_ELBOW_PITCH_R", "J22_ELBOW_YAW_R",
+]
+DEFAULT_Q = np.array([
+    -0.06, 0.0, 0.0, 0.12, -0.06, 0.0,          # 左腿
+    -0.06, 0.0, 0.0, 0.12, -0.06, 0.0,          # 右腿
+    0.0, 0.15, 0.0, -0.25, 0.0,                 # 左臂
+    0.0, -0.15, 0.0, -0.25, 0.0,                # 右臂
+], dtype=np.float32)
+HOMING_Q = np.array([
+    0.0, 0.0, -0.12, 0.24, -0.12, 0.0,
+    0.0, 0.0, -0.12, 0.24, -0.12, 0.0,
+    0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0,
+], dtype=np.float32)
+ACTION_SCALE = np.array([
+    0.5, 0.2, 0.2, 0.5, 0.5, 0.2,
+    0.5, 0.2, 0.2, 0.5, 0.5, 0.2,
+    0.2, 0.2, 0.05, 0.2, 0.05, 0.2, 0.2, 0.05, 0.2, 0.05,
+], dtype=np.float32)
+KP = np.array([
+    180, 100, 100, 180, 40, 40,
+    180, 100, 100, 180, 40, 40,
+    60, 50, 50, 60, 50, 60, 50, 50, 60, 50,
+], dtype=np.float32)
+KD = np.array([
+    5.0, 3.0, 3.0, 5.0, 0.3, 0.3,
+    5.0, 3.0, 3.0, 5.0, 0.3, 0.3,
+    0.3, 0.3, 0.3, 0.3, 0.3, 0.3, 0.3, 0.3, 0.3, 0.3,
+], dtype=np.float32)
+COMMAND_SCALE = np.array([2.0, 2.0, 1.0], dtype=np.float32)
+BASE_Z = 1.02            # 初始基座高度
+SIM_DURATION = 60.0
 
 
-def build_obs(data, cmd, last_action):
-    """把仿真状态拼成 1083 维 obs(占位布局, 对齐真实训练后可替换)。
-
-    结构: 指令3 + 基座状态 + 关节状态 + 上次动作 + 其余补零
-    """
-    q = data.qpos
-    # 基座: 线速度(qvel 前3) + 角速度(qvel 3:6) + 世界位置
-    base_state = np.concatenate([q[0:3], q[3:7], data.qvel[0:3], data.qvel[3:6]])
-    joint_pos = data.qpos[7:].copy()   # 25 个关节角(与 XML 顺序一致)
-    joint_vel = data.qvel[6:].copy()   # 25 个关节速度
-    core = np.concatenate([cmd, base_state, joint_pos, joint_vel, last_action])
-    obs = np.zeros(OBS_SIZE, dtype=np.float32)
-    obs[: core.size] = core            # 前段放有意义状态, 后面补零(占位)
-    return obs
+def quat_to_rot_wxyz(quat):
+    w, x, y, z = quat / max(np.linalg.norm(quat), 1e-9)
+    return np.array([
+        [1 - 2 * (y*y + z*z), 2 * (x*y - z*w), 2 * (x*z + y*w)],
+        [2 * (x*y + z*w), 1 - 2 * (x*x + z*z), 2 * (y*z - x*w)],
+        [2 * (x*z - y*w), 2 * (y*z + x*w), 1 - 2 * (x*x + y*y)],
+    ], dtype=np.float32)
 
 
-def set_action(action):
-    """22 维 action(弧度偏移) -> 关节 PD -> 写入电机 ctrl"""
-    target = def_angle + np.asarray(action, dtype=np.float32)
-    err = target - data.qpos[qpos_i]
-    # PD 位置控制; 夹取无需手写, mj_step 会按各电机 ctrlrange 自动 clamp(见 Demo 06)
-    data.ctrl[act_id] = KP * err - KD * data.qvel[qvel_i]
+def smoothstep(x):
+    x = max(0.0, min(1.0, x))
+    return x * x * (3.0 - 2.0 * x)
 
-
-# ---------- 闭环主循环 ----------
 
 def main():
-    bridge = MnnBridge()
-    mujoco.mj_resetData(model, data)
-    cmd = np.array([0.5, 0.0, 0.0], dtype=np.float32)  # 前向速度指令 vx=0.5 m/s
-    last_action = np.zeros(ACTION_SIZE, dtype=np.float32)
-    x0 = data.qpos[0]
+    # 加载模型(切目录解决中文路径问题)
+    RESOURCE_DIR = ROOT.parent / "resource"
+    os.chdir(RESOURCE_DIR)
+    model = mujoco.MjModel.from_xml_path("t800.xml")
+    data = mujoco.MjData(model)
+    data.qpos[0] = 0.0
+    data.qpos[1] = 0.0
+    data.qpos[2] = BASE_Z
+    mujoco.mj_forward(model, data)
 
-    print(f"策略: {POLICY_FILE.name}")
-    print(f"被控关节 {len(act_id)} 个, 前向指令 vx={cmd[0]:.2f} m/s")
-    print("obs=1083 -> MNN -> action=22 -> 关节PD -> 步进")
+    # 关节/执行器下标
+    qa = np.array([model.jnt_qposadr[mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_JOINT, n)]
+                   for n in ACTIVE_JOINT_NAMES], dtype=np.int32)
+    va = np.array([model.jnt_dofadr[mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_JOINT, n)]
+                   for n in ACTIVE_JOINT_NAMES], dtype=np.int32)
+    aa = np.array([mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_ACTUATOR, "motor_" + n)
+                   for n in ACTIVE_JOINT_NAMES], dtype=np.int32)
 
-    headless = os.environ.get("HEADLESS") == "1"
-    if headless:
-        _loop(bridge, cmd, last_action, x0, None)
-        return
+    # MNN 加载(中文路径复制到临时目录)
+    mp = str(POLICY_FILE)
+    if not mp.isascii():
+        cache = Path(tempfile.gettempdir()) / "t800_mnn_cache"
+        cache.mkdir(exist_ok=True)
+        mp = str(cache / POLICY_FILE.name)
+        shutil.copy2(POLICY_FILE, mp)
+    import MNN  # type: ignore
+    net = MNN.Interpreter(mp)
+    session = net.createSession()
+    tin = net.getSessionInput(session)
+    tout = net.getSessionOutput(session)
 
+    def build_obs(last_action):
+        q = data.qpos[qa].astype(np.float32)
+        qd = data.qvel[va].astype(np.float32)
+        ang = data.qvel[3:6].astype(np.float32)
+        g = -quat_to_rot_wxyz(data.qpos[3:7]).T @ np.array([0.0, 0.0, 1.0], np.float32)
+        return np.concatenate([q - DEFAULT_Q, qd * 0.05, last_action, ang, g]).astype(np.float32)
+
+    def infer(obs):
+        host_in = MNN.Tensor(tin.getShape(), MNN.Halide_Type_Float,
+                             obs.reshape(1, -1).astype(np.float32),
+                             MNN.Tensor_DimensionType_Caffe)
+        tin.copyFrom(host_in)
+        net.runSession(session)
+        shp = tout.getShape()
+        host_out = MNN.Tensor(shp, MNN.Halide_Type_Float, np.zeros(shp, np.float32),
+                              MNN.Tensor_DimensionType_Caffe)
+        tout.copyToHostTensor(host_out)
+        return np.asarray(host_out.getData(), np.float32).reshape(-1)
+
+    history = np.zeros((15, 72), np.float32)
+    last_action = np.zeros(22, np.float32)
+    history[:] = build_obs(last_action)
+    command = np.array([0.4, 0.0, 0.0], np.float32)   # 前向指令
+
+    lo = model.actuator_ctrlrange[aa, 0]
+    hi = model.actuator_ctrlrange[aa, 1]
+    x0 = float(data.qpos[0])
+
+    print(f"策略: {POLICY_FILE.name}  -> 向前走, 指令 vx={command[0]:.2f}")
     with mujoco.viewer.launch_passive(model, data) as viewer:
-        print("关闭 viewer 窗口即可退出")
-        _loop(bridge, cmd, last_action, x0, viewer)
+        next_ctrl = 0.0
+        while viewer.is_running() and data.time < SIM_DURATION:
+            if data.time >= next_ctrl - 1e-9:          # 每 10ms 更新一次控制
+                history[:-1] = history[1:]
+                history[-1] = build_obs(last_action)
+                obs = np.concatenate([history.reshape(-1), command * COMMAND_SCALE]).astype(np.float32)
 
+                action = infer(obs)
+                q_des = DEFAULT_Q + action * ACTION_SCALE
+                if data.time < 0.5:                    # 0.5s 内平滑起步
+                    w = smoothstep(data.time / 0.5)
+                    q_des = HOMING_Q * (1 - w) + q_des * w
 
-def _loop(bridge, cmd, last_action, x0, viewer):
-    t = last_report = 0.0
-    while viewer is None or viewer.is_running():
-        obs = build_obs(data, cmd, last_action)
-        action = bridge.infer(obs)          # 神经网络推理
-        set_action(action)                  # action -> 电机力矩
-        last_action = action.copy()
+                tau = KP * (q_des - data.qpos[qa]) - KD * data.qvel[va]
+                data.ctrl[aa] = np.clip(tau, lo, hi)
+                last_action = action.copy()
+                next_ctrl += 0.01
 
-        mujoco.mj_step(model, data)
-        t += model.opt.timestep
-
-        if t - last_report >= 1.0:
-            last_report = t
-            print(f"t={t:5.1f}s  x位移={data.qpos[0]-x0:+6.2f}m  "
-                  f"vx={data.qvel[0]:+5.2f}m/s  |action|max={np.abs(action).max():.2f}")
-        if viewer is not None:
+            mujoco.mj_step(model, data)
             viewer.sync()
             time.sleep(model.opt.timestep)
+
+    print(f"结束: x位移 = {data.qpos[0] - x0:+.2f} m")
 
 
 if __name__ == "__main__":
