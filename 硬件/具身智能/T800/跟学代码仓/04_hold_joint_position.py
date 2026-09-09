@@ -27,15 +27,15 @@ import mujoco
 import mujoco.viewer
 import numpy as np
 
-RESOURCE_DIR = os.path.join(os.path.dirname(__file__), "resource")
-XML_PATH = os.path.join(RESOURCE_DIR, "t800.xml")
+RESOURCE_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "resource")
 
-os.environ["MUJOCO_MJCF"] = RESOURCE_DIR
+# MuJoCo 在 Windows 上无法直接打开含中文的绝对路径, 因此先切到模型目录, 用相对文件名加载
+os.chdir(RESOURCE_DIR)
 
 KP = 500.0   # 位置增益 (N·m/rad)
 KD = 20.0    # 速度增益 (N·m·s/rad)
 
-model = mujoco.MjModel.from_xml_path(XML_PATH)
+model = mujoco.MjModel.from_xml_path("t800.xml")
 data = mujoco.MjData(model)
 
 # 1) 复位到初始状态

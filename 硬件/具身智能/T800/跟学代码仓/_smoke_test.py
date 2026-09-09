@@ -2,12 +2,9 @@ import os
 import numpy as np
 import mujoco
 
-os.chdir(r"f:\obsidian_agent\agent\硬件\具身智能\T800\跟学代码仓")
-RESOURCE_DIR = os.path.join(os.getcwd(), "resource")
-XML_PATH = os.path.join(RESOURCE_DIR, "t800.xml")
-os.environ["MUJOCO_MJCF"] = RESOURCE_DIR
-
-model = mujoco.MjModel.from_xml_path(XML_PATH)
+RESOURCE_DIR = r"f:\obsidian_agent\agent\硬件\具身智能\T800\跟学代码仓\resource"
+os.chdir(RESOURCE_DIR)
+model = mujoco.MjModel.from_xml_path("t800.xml")
 data = mujoco.MjData(model)
 mujoco.mj_resetData(model, data)
 data.qpos[2] = 0.98
@@ -36,7 +33,8 @@ events = [(2.0, ["J13_SHOULDER_PITCH_L", "J16_ELBOW_PITCH_L",
           (4.0, ["J24_HEAD_YAW"], 8.0)]
 fired = {t: False for t, _, _ in events}
 t = 0.0
-peak_err = 0.0
+peak = 0.0
+print("joints:", len(jids))
 while t < 6.0:
     err = target - data.qpos[qp]
     data.ctrl[ctrl_ids] = np.clip(KP * err - KD * data.qvel[qv], low, high)
@@ -48,9 +46,10 @@ while t < 6.0:
     mujoco.mj_step(model, data)
     data.qpos[:7] = base_ref
     data.qvel[:6] = 0.0
-    peak_err = max(peak_err, np.abs(err).max())
+    peak = max(peak, float(np.abs(err).max()))
     t += model.opt.timestep
-    if int(t / model.opt.timestep) % 1000 == 0:
-        print(f"t={t:5.1f}s  err_deg_max={np.degrees(np.abs(err)).max():.3f} "
-              f"ctrl_max={np.abs(data.ctrl[ctrl_ids]).max():.1f}")
-print("smoke OK, joints:", len(jids), "peak_err_deg:", round(np.degrees(peak_err), 3))
+    if round(t, 2) in (1.0, 2.0, 3.0, 4.0, 5.0, 6.0):
+        print(f"t={t:4.1f}s err_deg_max={np.degrees(np.abs(err)).max():6.3f} "
+              f"ctrl_max={np.abs(data.ctrl[ctrl_ids]).max():7.1f}")
+print("peak_err_deg:", round(np.degrees(peak), 3))
+print("SMOKE OK")
