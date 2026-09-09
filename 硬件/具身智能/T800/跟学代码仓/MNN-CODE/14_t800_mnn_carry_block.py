@@ -45,7 +45,7 @@ POLICY_FILE = ROOT / "policy" / "t800_260318_150533_60000.mnn"
 # ---- 手提木块参数 ----
 BLOCK_HALF = 0.05            # 0.1m 边长的一半
 WRIST_BODY = "LINK_WRIST_END_L"   # 木块挂载的左手末端刚体
-WRIST_OFFSET = (0.0, 0.0, -0.06)  # 木块相对手腕的位置偏移(略偏下方, 呈"提"状)
+WRIST_OFFSET = (0.02, -0.01, -0.10)  # 木块相对手腕的位置偏移(置于掌心稍下方, 呈"提"状)
 
 # ---- 老师代码常量(同 10/12/13) ----
 ACTIVE_JOINT_NAMES = [
@@ -89,13 +89,57 @@ CMD_STEP = 0.05
 CMD_MAX = 0.6
 
 
-def load_model_with_carried_block():
-    """读 t800.xml 原文, 把红色木块作为 LINK_WRIST_END_L 的固定子 body 注入后编译.
+def _inline_xml(path, seen):
+    """把一个带 <include> 的 xml 递归展开成单个 xml 字符串.
 
-    注意: 必须已 os.chdir(RESOURCE_DIR), from_xml_string 里的
-    <include> 相对路径(robot/... ground.xml)才能解析到。
+    关键点: 每个 <include file="rel"> 相对"当前文件所在目录"展开;
+    其余 mesh/texture 等 file="rel" 资源路径也相对当前文件目录,
+    统一改写成绝对路径, 使整串经 from_xml_string 编译时仍能定位到 .obj/.png。
+    path: 绝对路径文本文件; seen: 防止循环包含。
     """
-    src = Path("t800.xml").read_text(encoding="utf-8")
+    path = os.path.abspath(path)
+    if path in seen:
+        raise RuntimeError(f"xml 循环 include: {path}")
+    seen = seen | {path}
+    base = os.path.dirname(path)
+    xml = Path(path).read_text(encoding="utf-8")
+
+    # 被 include 的文件通常带 <mujoco> 根节点, MuJoCo 在 <include> 时会剔除它;
+    # 手工内联也要一并剔除, 否则拼接出的字符串会出现嵌套根元素而报错。
+    def strip_root(s):
+        mo = re.match(r"\s*<mujoco\b[^>]*>", s)
+        if mo and re.search(r"</mujoco>\s*$", s):
+            s = re.sub(r"</mujoco>\s*$", "", s)
+            return s[mo.end():]
+        return s
+
+    # 1) 先把 <include file="X"/> 换成临时标记, 规避后面资源路径改写(net资源属于本文件)
+    xml = re.sub(r"<include\s+file=\"([^\"]+)\"\s*/>",
+                 lambda m: f"@@INC::{m.group(1)}::@@", xml)
+    # 2) 改写本文件自己的 mesh/texture 等 file="..." 资源为相对 cwd(resource) 的路径,
+    #    与 MuJoCo 原生 <include> 从各文件自身目录解析 .obj/.png 的行为保持一致。
+    def sub_asset(m):
+        rel = os.path.relpath(os.path.join(base, m.group(1)))
+        return f'file="{rel}"'
+    xml = re.sub(r'file=\"([^\"]+)\"', sub_asset, xml)
+    # 3) 再展开 include: 被包含文件用其自身目录作为 base 递归内联
+    def sub_inc(m):
+        child = os.path.join(base, m.group(1))
+        return strip_root(_inline_xml(child, seen))
+    xml = re.sub(r"@@INC::([^:]+)::@@", sub_inc, xml)
+    return xml
+
+
+def load_model_with_carried_block():
+    """读 t800.xml, 把红色木块作为 LINK_WRIST_END_L 的固定子 body 注入后编译.
+
+    思路: t800.xml 通过 <include> 层层引入 serial_links.xml 等,
+    手腕刚体不在 t800.xml 的直线文本里, 因此先把全部 include 内联成单个
+    xml 字符串(资源路径改绝对, 保证 .obj/.png 可加载), 再用正则把木块
+    body 塞进左手末端刚体内, 最后 from_xml_string 编译。全程不修改 xml 文件。
+    """
+    entry = str(RESOURCE_DIR / "t800.xml")
+    src = _inline_xml(entry, frozenset())
     block = f"""
     <body name="red_block" pos="{WRIST_OFFSET[0]} {WRIST_OFFSET[1]} {WRIST_OFFSET[2]}">
       <geom name="red_block_geom" type="box"
