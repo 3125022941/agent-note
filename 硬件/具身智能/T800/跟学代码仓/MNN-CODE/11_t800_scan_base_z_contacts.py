@@ -46,7 +46,7 @@ print(f"模型: {model.ngeom} 个 geom; 扫描 z ∈ [{Z_START},{Z_END}]m, 步�
 print(f"{'z(m)':>6}  {'机器人-地面接触数':>12}  {'总接触 ncon':>8}")
 print("-" * 36)
 
-first_touch = None
+max_contact_z = None
 for z in zs:
     mujoco.mj_resetData(model, data)     # 清空, 关节归零(直腿)
     data.qpos[2] = float(z)              # 基座高度
@@ -54,10 +54,12 @@ for z in zs:
     mujoco.mj_forward(model, data)
 
     cnt = count_world_contacts()
-    if cnt > 0 and first_touch is None:
-        first_touch = float(z)
+    if cnt > 0:
+        max_contact_z = float(z)         # 有接触的最高 z = 临界高度
     print(f"{float(z):6.2f}  {cnt:12d}  {int(data.ncon):8d}")
 
 print("-" * 36)
-print(f"结论: 该初始位姿下脚底最先接地的临界高度 z ≈ {first_touch:.2f}m")
-print(f"      (高于它=悬空会下坠; 明显低于它=穿地。BASE_Z 取 {first_touch:.2f} 附近最稳)")
+print(f"接地临界(从高处下降刚接触地面)的基座高度 z ≈ {max_contact_z:.2f}m")
+print(f"  z > {max_contact_z:.2f}m : 悬空(会下坠砸地)")
+print(f"  明显低于 {max_contact_z:.2f}m : 脚部穿地")
+print(f"  → 初始 BASE_Z 取 {max_contact_z:.2f} m 附近最合适(接近但不穿透)")
