@@ -15,4 +15,5 @@ class MyClass{
 int main(){
     MyClass mc; //创建对象的时候调用
     MyClass mc2;
-}
+    getchar();
+}//
