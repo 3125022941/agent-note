@@ -14,7 +14,7 @@ class Npc{
 
 };
 //类型名称 首字母大写 每个单词首字母大写
-//
+//类型是名词
 class MyClass{
     public:
     //成员变量
