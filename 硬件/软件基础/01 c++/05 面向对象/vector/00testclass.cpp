@@ -54,9 +54,14 @@ class MyClass{
         cout<<"instance"<<endl;
         return mc;
     }
-    //
+    //静态成员函数应用场景2
+    //成员函数封装成普通函数
+    static void RunStatic(MyClass&obj){
+
+    }
 private: //私有只有成员函数可以访问
     static int count;
+    void Run(){cout<<"MyClass Run"<<endl;}
 };
 
 //静态成员变量定义
