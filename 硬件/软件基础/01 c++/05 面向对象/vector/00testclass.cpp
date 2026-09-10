@@ -36,10 +36,17 @@ int main(){
     npc1.Attack(10);
     npc2.Attack(10);
 
-    MyClass mc1;
+    MyClass mc1; //栈区对象
+    //24
     cout<<sizeof(mc1)<<"|"<<sizeof(MyClass)<<endl;
     cout<<"mc1.name="<<mc1.name<<endl;
     cout<<"mc1.x="<<mc1.x<<endl;
+    MyClass*mc2=new MyClass;//栈区对象
+    mc2->x=100;
+    cout<<"mc2->x="<<mc2->x<<endl;
+    cout<<(*mc2).x<<endl;
+    delete mc2;
+
     cout<<"mc1.y="<<mc1.y<<endl;
     
     //指针
