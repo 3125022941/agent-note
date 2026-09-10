@@ -52,8 +52,8 @@ int main(){
 
     cout<<"mc1.y="<<mc1.y<<endl;
     
-    //指针
-    MyClass*mc2=new MyClass();
-    mc2->x=100;
-    cout<<"mc2->x="<<mc2->x<<endl;
+    // //指针
+    // MyClass*mc2=new MyClass();
+    // mc2->x=100;
+    // cout<<"mc2->x="<<mc2->x<<endl;
 }
