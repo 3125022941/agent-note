@@ -52,6 +52,9 @@ private: //私有只有成员函数可以访问
 
 //静态成员变量定义
 int MyClass::size=0;
+//静态成员变量的定义（分配内存+初始化）
+int MyClass::count=0;
+
 //成员函数定义
 void MyClass::Test(int v){ 
     x+=v;
