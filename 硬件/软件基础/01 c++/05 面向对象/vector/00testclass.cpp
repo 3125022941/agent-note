@@ -48,7 +48,10 @@ class MyClass{
         cout<<"Test Static"<<endl;
     }
     //单件模式 类的对象只存在一份
-    
+    static MyClass&instance(){
+        static MyClass mc;
+        return mc;
+    }
 private: //私有只有成员函数可以访问
     static int count;
 };
@@ -70,6 +73,7 @@ void MyClass::Test(int v){
 
 int main(){
     {
+        MyClass::instance().Test(100);
         MyClass::size++;
         cout<<"MyClass::size="<<MyClass::size<<endl;
         MyClass mc;
