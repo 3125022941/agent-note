@@ -47,6 +47,7 @@ class MyClass{
         count++;
         cout<<"Test Static"<<endl;
     }
+    //静态成员函数应用场景1
     //单件模式 类的对象只存在一份
     static MyClass& instance(){ // 类型+函数名
         static MyClass mc; //静态对象 只创建一次
