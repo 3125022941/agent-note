@@ -40,6 +40,9 @@ class MyClass{
     //静态成员变量声明
     static int size;
 };
+
+//静态成员变量定义
+int MyClass::size=0;
 //成员函数定义
 void MyClass::Test(int v){ 
     x+=v;
@@ -52,7 +55,7 @@ void MyClass::Test(int v){
 
 int main(){
     {
-        MyClss::size++;
+        MyClass::size++;
         cout<<"MyClass::size="<<MyClass::size<<endl;
         MyClass mc;
 
