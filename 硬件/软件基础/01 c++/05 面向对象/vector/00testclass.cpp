@@ -86,6 +86,7 @@ int main(){
         MyClass::size++;
         cout<<"MyClass::size="<<MyClass::size<<endl;
         MyClass mc;
+        MyClass::RunStatic(mc);
         MyClass::TestStatic();
       return 0;
 
