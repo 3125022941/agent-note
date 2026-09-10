@@ -39,9 +39,12 @@ int main(){
     MyClass mc1; //栈区对象
     //24
     cout<<sizeof(mc1)<<"|"<<sizeof(MyClass)<<endl;
+    //访问成员变量，对象+.
     cout<<"mc1.name="<<mc1.name<<endl;
     cout<<"mc1.x="<<mc1.x<<endl;
+    
     MyClass*mc2=new MyClass;//栈区对象
+    
     mc2->x=100;
     cout<<"mc2->x="<<mc2->x<<endl;
     cout<<(*mc2).x<<endl;
