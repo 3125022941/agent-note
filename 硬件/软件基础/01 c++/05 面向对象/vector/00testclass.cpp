@@ -56,8 +56,9 @@ class MyClass{
     }
     //静态成员函数应用场景2
     //成员函数封装成普通函数
+    //静态成员函数可以访问私有成员
     static void RunStatic(MyClass&obj){
-
+       obj.Run(); 
     }
 private: //私有只有成员函数可以访问
     static int count;
