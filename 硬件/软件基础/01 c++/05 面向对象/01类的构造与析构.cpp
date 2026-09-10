@@ -12,6 +12,7 @@ class MyClass{
     }
 };
 //MyClass::MyClass(){}
+MyClass mcg;//全局对象 构造在main之前调用
 int main(){
     cout<<"begin main"<<endl;
     static MyClass mcs;
