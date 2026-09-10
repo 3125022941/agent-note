@@ -42,10 +42,10 @@ void MyClass::Test(int v){
 }
 
 int main(){
-   MyClass mcf;
-   mcf.Testln(10); //调用内联函数
-   mcf.Test(10); //调用非内联函数
-
+    MyClass mcf;
+    mcf.Testln(10); //调用内联函数
+    mcf.Test(10); //调用非内联函数
+    cout<<"mcf addr="<<(long long)&mcf<<endl;
 
 
     Npc npc1;
