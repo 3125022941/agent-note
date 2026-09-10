@@ -39,13 +39,15 @@ void MyClass::Test(int v){
     y+=v;
     cout<<x<<":"<<y<<endl;
     cout<<name<<endl;
+    //cout<<this->name<<endl;
 }
 
 int main(){
     MyClass mcf;
     mcf.Testln(10); //调用内联函数
     mcf.Test(10); //调用非内联函数
-    cout<<"mcf addr="<<(long long)&mcf<<endl;
+    cout<<"mcf addr="<<(long long)&mcf<<endl; //this指针等同于对象地址
+
 
 
     Npc npc1;
