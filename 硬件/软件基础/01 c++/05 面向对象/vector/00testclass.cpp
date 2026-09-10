@@ -52,6 +52,8 @@ int main(){
     MyClass *mc3=&mc1; //对象转指针
 
     //自定义类型赋值
+    MyClass mc4;
+    mc4=mc1;//复制mc1的所有成员变量到mc4
     
     
     
