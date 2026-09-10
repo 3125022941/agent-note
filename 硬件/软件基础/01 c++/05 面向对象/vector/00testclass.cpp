@@ -24,7 +24,8 @@ class MyClass{
 
     //成员函数
     void Testln(int v){ //内联函数
-        
+        //普通成员函数可以访问 私有的静态成员变量
+        cout++;
         //this指针存放当前类对象的地址
         cout<<"this addr="<<(long long)this<<endl;
         x+=v;
