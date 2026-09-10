@@ -48,7 +48,8 @@ int main(){
     mc2->x=100;  
     cout<<"mc2->x="<<mc2->x<<endl;
     cout<<(*mc2).x<<endl;
-    delete mc2;
+    delete mc2;//用完就释放啊，不然会内存泄漏
+    
     cout<<"mc1.y="<<mc1.y<<endl;
     
     // //指针
