@@ -36,6 +36,9 @@ class MyClass{
         //(*this).Test(40); this指针变对象
     }
     void Test(int v); //成员函数声明
+
+    //静态成员变量声明
+    static int size;
 };
 //成员函数定义
 void MyClass::Test(int v){ 
