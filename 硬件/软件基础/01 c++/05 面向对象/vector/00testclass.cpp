@@ -33,7 +33,8 @@ class MyClass{
 
 
 int main(){
-   
+   MyClass mcf;
+   mcf.Test(10);
 
 
     Npc npc1;
