@@ -16,4 +16,4 @@ int main(){
     MyClass mc; //创建对象的时候调用
     MyClass mc2;
     getchar();
-}//
+}//出了作用域 调用栈区对象的析构
