@@ -14,6 +14,7 @@ data.qpos[2] = m.BASE_Z
 # place block at given y and forward-ish; keep z same
 import sys
 BLOCK_Y = float(sys.argv[1]) if len(sys.argv) > 1 else 0.0
+CMD_VX = float(sys.argv[2]) if len(sys.argv) > 2 else 0.5
 mujoco.mj_forward(model, data)
 bid = mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_BODY, "red_block")
 gid = mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_GEOM, "red_block_geom")
@@ -49,7 +50,7 @@ def infer(o):
 
 history = np.zeros((15,72),np.float32); la = np.zeros(22,np.float32)
 history[:] = build_obs(la)
-command = np.array([0.5,0,0],np.float32)   # 自主向前
+command = np.array([CMD_VX,0,0],np.float32)   # 自主向前
 lo = model.actuator_ctrlrange[aa,0]; hi = model.actuator_ctrlrange[aa,1]
 next_ctrl=0.0
 start=data.time
