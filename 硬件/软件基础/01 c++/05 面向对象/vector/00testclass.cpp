@@ -23,7 +23,7 @@ class MyClass{
     char name[16]{"myclass name"}; //4+4+16=24字节
 
     //成员函数
-    void Test(int v){
+    void Test(int v){ //内联函数
         x+=v;
         y+=v;
         cout<<x<<":"<<y<<endl;
