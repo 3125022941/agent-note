@@ -21,6 +21,14 @@ class MyClass{
     int x{0}; //4字节
     int y{0}; //4字节
     char name[16]{"myclass name"}; //4+4+16=24字节
+
+    //成员函数
+    void Test(int v){
+        x+=v;
+        y+=v;
+        cout<<x<<":"<<y<<endl;
+        cout<<name<<endl;
+    }
 };
 
 
