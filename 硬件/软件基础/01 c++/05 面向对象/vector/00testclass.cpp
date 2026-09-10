@@ -24,6 +24,8 @@ class MyClass{
 
     //成员函数
     void Testln(int v){ //内联函数
+        //this指针存放当前类对象的地址
+        cout<<"this addr="<<(long long)this<<endl;
         x+=v;
         y+=v;
         cout<<"inline="<<x<<":"<<y<<endl;
