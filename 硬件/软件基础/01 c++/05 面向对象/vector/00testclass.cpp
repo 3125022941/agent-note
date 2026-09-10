@@ -50,6 +50,7 @@ class MyClass{
     //单件模式 类的对象只存在一份
     static MyClass& instance(){ // 类型+函数名
         static MyClass mc; //静态对象 只创建一次
+        cout<<"instance"<<endl;
         return mc;
     }
 private: //私有只有成员函数可以访问
