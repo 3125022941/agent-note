@@ -47,6 +47,7 @@ class MyClass{
         count++;
         cout<<"Test Static"<<endl;
     }
+    
 private: //私有只有成员函数可以访问
     static int count;
 };
