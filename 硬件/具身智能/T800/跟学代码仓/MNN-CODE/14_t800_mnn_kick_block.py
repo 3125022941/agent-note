@@ -123,6 +123,14 @@ def clamp_cmd(x):
     return max(-CMD_MAX, min(CMD_MAX, x))
 
 
+def drive(signed_dist):
+    """根据到目标的带符号距离(signed_dist)给出朝向该方向的速度命令:
+    距离越远冲得越猛, 接近时减速; 目标在反方向(负距离)则反向走。"""
+    d = max(abs(signed_dist), 0.0)
+    return np.sign(signed_dist) * (CHASE_MAX_VX if d > CHASE_DIST
+                                   else CHASE_MAX_VX * d / CHASE_DIST)
+
+
 def handle_keys(command, bias, block_x):
     """轮询键盘; command[1] 横向、bias[0] 前向按键增量; 返回 True 表示要退出"""
     if msvcrt is None:
@@ -214,7 +222,7 @@ def main():
     hi = model.actuator_ctrlrange[aa, 1]
 
     print("keys: W 加速踢 | S 减速 | A/D 左右 | SPACE 停 | X/ESC 退出")
-    print("策略已就绪: 机器人会自动追着木块方向踢着走(木块越远冲越猛, 越近越缓)")
+    print("策略已就绪: 机器人会朝木块所在方向追着踢(前/后/左/右都能跟)")
 
     next_ctrl = 0.0
     with mujoco.viewer.launch_passive(model, data) as viewer:
@@ -223,10 +231,17 @@ def main():
             if handle_keys(command, bias, block_x):
                 break
 
-            # 追木块: 木块在前方较远则全速冲, 接近木块后减速, 始终贴在后侧踢
-            rel = block_x - data.qpos[0]
-            auto = CHASE_MAX_VX if rel > CHASE_DIST else CHASE_MAX_VX * max(rel, 0.0) / CHASE_DIST
-            command[0] = clamp_cmd(auto + bias[0])
+            # 二维追击: 把木块位置换算到机器人自身坐标系,
+            # 前方距离驱动 vx(向前/向后), 侧向距离驱动 vy(左/右侧移)。
+            rot = quat_to_rot_wxyz(data.qpos[3:7])          # 机器人姿态旋转矩阵
+            dx = block_x - data.qpos[0]
+            dy = data.qpos[qb + 1] - data.qpos[1]
+            fwd = rot[:, 0]                                 # 机器人前方轴(世界系)
+            right = rot[:, 1]                               # 机器人右方轴(世界系)
+            rel_fwd = dx * fwd[0] + dy * fwd[1]             # 木块在前的带符号距离
+            rel_rt = dx * right[0] + dy * right[1]          # 木块在右(正)/左(负)距离
+            command[0] = clamp_cmd(drive(rel_fwd) + bias[0])
+            command[1] = clamp_cmd(drive(rel_rt))
 
             if data.time >= next_ctrl - 1e-9:
                 history[:-1] = history[1:]
