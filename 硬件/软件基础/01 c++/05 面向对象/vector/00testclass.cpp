@@ -49,8 +49,8 @@ int main(){
     cout<<"mc2->x="<<mc2->x<<endl;
     cout<<(*mc2).x<<endl;
     delete mc2;//用完就释放啊，不然会内存泄漏
-
-    cout<<"mc1.y="<<mc1.y<<endl;
+    MyClass *mc3=&mc1; //对象转指针
+    
     
     // //指针
     // MyClass*mc2=new MyClass();
