@@ -162,6 +162,7 @@ def main():
 
     bid = mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_BODY, "red_block")
     gid = mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_GEOM, "red_block_geom")
+    qb = model.jnt_qposadr[model.body_jntadr[bid]]   # 木块 freejoint 的 qpos 地址
     print(f"红色木块已置于地面: body_id={bid} geom_id={gid} "
           f"位置=({BLOCK_X}, {BLOCK_Y})m 尺寸={BLOCK_HALF*2*100:.0f}cm 见方")
 
