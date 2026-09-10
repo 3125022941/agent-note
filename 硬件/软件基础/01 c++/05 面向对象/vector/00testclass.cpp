@@ -30,6 +30,9 @@ class MyClass{
         y+=v;
         cout<<"inline="<<x<<":"<<y<<endl;
         cout<<name<<endl;
+        //this->Test(20);
+        //Test(30);
+        //(*this).Test(40); this指针变对象
     }
     void Test(int v); //成员函数声明
 };
