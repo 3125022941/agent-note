@@ -50,6 +50,9 @@ int main(){
     cout<<(*mc2).x<<endl;
     delete mc2;//用完就释放啊，不然会内存泄漏
     MyClass *mc3=&mc1; //对象转指针
+
+    //自定义类型赋值
+    
     
     
     // //指针
