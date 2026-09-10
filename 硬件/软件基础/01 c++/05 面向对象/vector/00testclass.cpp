@@ -45,11 +45,10 @@ int main(){
     
     //创建MyClass对象，让指针mc2指向它
     MyClass*mc2=new MyClass;//栈区对象
-    mc2->x=100;
+    mc2->x=100;  
     cout<<"mc2->x="<<mc2->x<<endl;
     cout<<(*mc2).x<<endl;
     delete mc2;
-
     cout<<"mc1.y="<<mc1.y<<endl;
     
     // //指针
