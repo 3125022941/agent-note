@@ -25,7 +25,7 @@ class MyClass{
     //成员函数
     void Testln(int v){ //内联函数
         //普通成员函数可以访问 私有的静态成员变量
-        cout++;
+        count++;
         //this指针存放当前类对象的地址
         cout<<"this addr="<<(long long)this<<endl;
         x+=v;
@@ -44,7 +44,7 @@ class MyClass{
     //静态成员函数
     static void TestStatic(){
         //没有this指针 不能访问非静态成员变量
-        cout++;
+        count++;
     }
 private: //私有只有成员函数可以访问
     static int count;
@@ -67,7 +67,7 @@ int main(){
         MyClass::size++;
         cout<<"MyClass::size="<<MyClass::size<<endl;
         MyClass mc;
-        return 0;
+        // return 0;
 
     }
     MyClass mcf;
