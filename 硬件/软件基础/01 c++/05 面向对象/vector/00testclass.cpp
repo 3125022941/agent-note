@@ -40,6 +40,7 @@ void MyClass::Test(int v){
     cout<<x<<":"<<y<<endl;
     cout<<name<<endl;
     //cout<<this->name<<endl;
+   
 }
 
 int main(){
