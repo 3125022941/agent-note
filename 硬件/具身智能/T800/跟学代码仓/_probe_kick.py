@@ -11,11 +11,15 @@ os.chdir(m.RESOURCE_DIR)
 model = m.load_model_with_block()
 data = mujoco.MjData(model)
 data.qpos[2] = m.BASE_Z
+# place block at given y and forward-ish; keep z same
+import sys
+BLOCK_Y = float(sys.argv[1]) if len(sys.argv) > 1 else 0.0
 mujoco.mj_forward(model, data)
-
 bid = mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_BODY, "red_block")
 gid = mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_GEOM, "red_block_geom")
 qb = model.jnt_qposadr[model.body_jntadr[bid]]
+data.qpos[qb] = 0.35; data.qpos[qb+1] = BLOCK_Y; data.qpos[qb+2] = m.BLOCK_HALF
+mujoco.mj_forward(model, data)
 qa = np.array([model.jnt_qposadr[mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_JOINT, n)]
                for n in m.ACTIVE_JOINT_NAMES], dtype=np.int32)
 va = np.array([model.jnt_dofadr[mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_JOINT, n)]

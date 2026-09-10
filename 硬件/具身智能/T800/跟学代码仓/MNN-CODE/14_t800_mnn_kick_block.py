@@ -35,7 +35,9 @@ POLICY_FILE = ROOT / "policy" / "t800_260318_150533_60000.mnn"
 
 # ---- 地面木块参数 ----
 BLOCK_HALF = 0.05          # 0.1m 边长的一半
-BLOCK_X, BLOCK_Y = 0.8, 0.0   # 木块放在机器人正前方地面上
+BLOCK_X, BLOCK_Y = 0.35, 0.0   # 木块紧贴机器人正前方地面(太远会被脚跨过去够不到)
+BLOCK_FRICTION = 0.3       # 木块与地面的摩擦系数(调小, 被推后易前滑, 机器人能一直追着踢)
+INITIAL_CMD = np.array([0.35, 0.0, 0.0], dtype=np.float32)  # 初始即向前, 自动踢着走(可用 W/S 改)
 
 # ---- 老师代码常量(同 10/12/13) ----
 ACTIVE_JOINT_NAMES = [
@@ -92,7 +94,7 @@ def load_model_with_block():
     <body name="red_block" pos="{BLOCK_X} {BLOCK_Y} {BLOCK_HALF}">
       <geom name="red_block_geom" type="box"
             size="{BLOCK_HALF} {BLOCK_HALF} {BLOCK_HALF}"
-            mass="0.2" rgba="0.85 0.1 0.08 1"/>
+            mass="0.2" friction="{BLOCK_FRICTION}" rgba="0.85 0.1 0.08 1"/>
       <freejoint/>
     </body>
   </worldbody>"""
@@ -201,13 +203,13 @@ def main():
     history = np.zeros((15, 72), np.float32)
     last_action = np.zeros(22, np.float32)
     history[:] = build_obs(last_action)
-    command = np.array([0.0, 0.0, 0.0], dtype=np.float32)   # 初始静止
+    command = INITIAL_CMD.copy()   # 初始即向前, 自动追着木块踢; 按键可继续修改
 
     lo = model.actuator_ctrlrange[aa, 0]
     hi = model.actuator_ctrlrange[aa, 1]
 
     print("keys: W/S 前后 | A/D 左右 | SPACE 停止 | X/ESC 退出")
-    print("策略已就绪, 打开 viewer 后按 W 向前走, 把木块踢着顶向前")
+    print("策略已就绪, 会自动向前追着木块踢着走; 按 W 可加速")
 
     next_ctrl = 0.0
     with mujoco.viewer.launch_passive(model, data) as viewer:
