@@ -47,6 +47,7 @@ class MyClass{
         count++;
         cout<<"Test Static"<<endl;
     }
+    //单件模式 类的对象只存在一份
     
 private: //私有只有成员函数可以访问
     static int count;
