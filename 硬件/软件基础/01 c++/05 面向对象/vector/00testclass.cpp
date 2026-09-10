@@ -39,6 +39,8 @@ class MyClass{
 
     //静态成员变量声明
     static int size;
+private: //私有只有成员函数可以访问
+    static int count;
 };
 
 //静态成员变量定义
