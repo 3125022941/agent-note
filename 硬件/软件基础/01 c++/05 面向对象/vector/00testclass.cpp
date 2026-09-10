@@ -29,9 +29,10 @@ class MyClass{
         cout<<"inline="<<x<<":"<<y<<endl;
         cout<<name<<endl;
     }
-    void Test(int v); //声明
+    void Test(int v); //成员函数声明
 };
-void MyClass::Test(int v){
+//成员函数定义
+void MyClass::Test(int v){ 
     x+=v;
     y+=v;
     cout<<x<<":"<<y<<endl;
