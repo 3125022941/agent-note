@@ -1,15 +1,17 @@
 """
-Demo 14: WASD 遥控 + 机器人踢着红色木块前进
+Demo 14: 机器人跟着木块方向, 踢着红色木块前进
 =============================================
-木块是放在地面上、带 freejoint 的独立刚体(与 Demo 13 相同), 位于机器人正前方;
-机器人用 W 持续向前走时, 脚步/机身会撞到木块, 把它一路**踢着/顶着往前带**,
-而不是用手去提。
+木块是放在地面上、带 freejoint 的独立刚体, 紧贴机器人正前方;
+机器人不手动走, 而是自动"追木块": 木块在前方较远就全速向前冲,
+接近后减速, 贴着木块后侧把它一路**踢着/顶着往前带**。
 
-木块参数: 0.1m×0.1m×0.1m 红色正方体, 质量 0.2kg, 中心高 z=0.05(半边长, 底面贴地)。
+木块参数: 0.1m×0.1m×0.1m 红色正方体, 质量 0.2kg, 与地面摩擦很低(易被推着前滑)。
 
 不改 t800.xml: 读原文, 把木块 <worldbody> 注入场景字符串后 from_xml_string 编译。
 
-控制键与 Demo 12/13/14 相同(W/S 前后 | A/D 左右 | SPACE 停 | X/ESC 退出)。
+控制键:
+  W/S : 加速/减速踢(在前向自动追的速度上叠加)    A/D : 左右
+  SPACE: 停       X/ESC: 退出
 
 运行:  python 14_t800_mnn_kick_block.py
 """
@@ -37,7 +39,8 @@ POLICY_FILE = ROOT / "policy" / "t800_260318_150533_60000.mnn"
 BLOCK_HALF = 0.05          # 0.1m 边长的一半
 BLOCK_X, BLOCK_Y = 0.35, 0.0   # 木块紧贴机器人正前方地面(太远会被脚跨过去够不到)
 BLOCK_FRICTION = 0.02      # 木块与地面摩擦很小, 被推后顺滑前滑, 机器人能贴着它一路踢走
-INITIAL_CMD = np.array([0.35, 0.0, 0.0], dtype=np.float32)  # 初始即向前, 自动踢着走(可用 W/S 改)
+CHASE_MAX_VX = 0.5         # 追木块的最大前向速度(命令绝对值上限)
+CHASE_DIST = 0.25          # 木块相对机器人此距离以内开始减速(避免跑过头把木块甩下)
 
 # ---- 老师代码常量(同 10/12/13) ----
 ACTIVE_JOINT_NAMES = [
@@ -120,8 +123,8 @@ def clamp_cmd(x):
     return max(-CMD_MAX, min(CMD_MAX, x))
 
 
-def handle_keys(command):
-    """轮询键盘, 就地修改 command; 返回 True 表示要退出"""
+def handle_keys(command, bias, block_x):
+    """轮询键盘; command[1] 横向、bias[0] 前向按键增量; 返回 True 表示要退出"""
     if msvcrt is None:
         return False
     changed = False
@@ -130,10 +133,10 @@ def handle_keys(command):
         if key in ("\x1b", "x"):
             return True
         if key == "w":
-            command[0] = clamp_cmd(command[0] + CMD_STEP)
+            bias[0] = clamp_cmd(bias[0] + CMD_STEP)
             changed = True
         elif key == "s":
-            command[0] = clamp_cmd(command[0] - CMD_STEP)
+            bias[0] = clamp_cmd(bias[0] - CMD_STEP)
             changed = True
         elif key == "a":
             command[1] = clamp_cmd(command[1] + CMD_STEP)
@@ -142,11 +145,11 @@ def handle_keys(command):
             command[1] = clamp_cmd(command[1] - CMD_STEP)
             changed = True
         elif key == " ":
-            command[:] = 0.0
-            changed = True
+            bias[0] = -CMD_MAX      # 暂停前向(追速被压到 0 附近)
+            command[1] = 0.0
     if changed:
-        print("command:", command.round(3).tolist(),
-              "scaled:", (command * COMMAND_SCALE).round(3).tolist())
+        print("追着踢 forward_push=", round(bias[0], 3),
+              "lateral=", round(command[1], 3), "block_x=", round(block_x, 3))
     return False
 
 
@@ -203,19 +206,26 @@ def main():
     history = np.zeros((15, 72), np.float32)
     last_action = np.zeros(22, np.float32)
     history[:] = build_obs(last_action)
-    command = INITIAL_CMD.copy()   # 初始即向前, 自动追着木块踢; 按键可继续修改
+    command = np.array([0.0, 0.0, 0.0], dtype=np.float32)
+    bias = np.array([0.0], dtype=np.float32)   # 前向按键增量(W/S)
 
     lo = model.actuator_ctrlrange[aa, 0]
     hi = model.actuator_ctrlrange[aa, 1]
 
-    print("keys: W/S 前后 | A/D 左右 | SPACE 停止 | X/ESC 退出")
-    print("策略已就绪, 会自动向前追着木块踢着走; 按 W 可加速")
+    print("keys: W 加速踢 | S 减速 | A/D 左右 | SPACE 停 | X/ESC 退出")
+    print("策略已就绪: 机器人会自动追着木块方向踢着走(木块越远冲越猛, 越近越缓)")
 
     next_ctrl = 0.0
     with mujoco.viewer.launch_passive(model, data) as viewer:
         while viewer.is_running():
-            if handle_keys(command):
+            block_x = data.qpos[qb]                 # 木块前向位置
+            if handle_keys(command, bias, block_x):
                 break
+
+            # 追木块: 木块在前方较远则全速冲, 接近木块后减速, 始终贴在后侧踢
+            rel = block_x - data.qpos[0]
+            auto = CHASE_MAX_VX if rel > CHASE_DIST else CHASE_MAX_VX * max(rel, 0.0) / CHASE_DIST
+            command[0] = clamp_cmd(auto + bias[0])
 
             if data.time >= next_ctrl - 1e-9:
                 history[:-1] = history[1:]
