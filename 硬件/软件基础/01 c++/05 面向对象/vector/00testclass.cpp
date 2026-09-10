@@ -45,6 +45,7 @@ class MyClass{
     static void TestStatic(){
         //没有this指针 不能访问非静态成员变量
         count++;
+        cout<<"Test Static"<<endl;
     }
 private: //私有只有成员函数可以访问
     static int count;
@@ -70,7 +71,8 @@ int main(){
         MyClass::size++;
         cout<<"MyClass::size="<<MyClass::size<<endl;
         MyClass mc;
-        // return 0;
+        MyClass::TestStatic();
+      return 0;
 
     }
     MyClass mcf;
