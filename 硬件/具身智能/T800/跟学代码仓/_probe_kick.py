@@ -56,6 +56,10 @@ next_ctrl=0.0
 start=data.time
 print("t robot_x block_x contacts_with_block robot_z")
 while data.time < 5.0:
+    # chase: 木块越远越冲, 越近越缓, 让机器人始终贴在木块后侧踢
+    rel = data.qpos[qb] - data.qpos[0]   # 木块相对机器人的前向距离
+    cmd_vx = 0.5 if rel > 0.25 else 0.5 * max(rel, 0.0) / 0.25
+    command[0] = cmd_vx
     if data.time >= next_ctrl-1e-9:
         history[:-1]=history[1:]; history[-1]=build_obs(la)
         obs=np.concatenate([history.reshape(-1), command*m.COMMAND_SCALE]).astype(np.float32)
