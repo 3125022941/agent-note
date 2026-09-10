@@ -53,8 +53,9 @@ int main(){
 
     //自定义类型赋值
     MyClass mc4;
+    mc1.x=99;
     mc4=mc1;//复制mc1的所有成员变量到mc4
-    
+    cout<<"mc4.x="<<mc4.x<<endl;
     
     
     // //指针
