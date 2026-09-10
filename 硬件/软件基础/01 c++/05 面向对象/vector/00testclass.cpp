@@ -40,6 +40,12 @@ class MyClass{
 
     //静态成员变量声明
     static int size;
+    
+    //静态成员函数
+    static void TestStatic(){
+        //没有this指针 不能访问非静态成员变量
+        cout++;
+    }
 private: //私有只有成员函数可以访问
     static int count;
 };
