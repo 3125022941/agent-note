@@ -17,7 +17,8 @@ int main(){
     cout<<"begin main"<<endl;
     //堆区 动态内存构造析构测试
     {
-        MyClass *mcp1=
+        MyClass *mcp1=new MyClass();
+        
     }
     //栈区构造析构测试
     static MyClass mcs; //静态局部 构造在第一次执行到此行代码
