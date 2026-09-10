@@ -58,6 +58,7 @@ int main(){
         MyClass::size++;
         cout<<"MyClass::size="<<MyClass::size<<endl;
         MyClass mc;
+        return 0;
 
     }
     MyClass mcf;
