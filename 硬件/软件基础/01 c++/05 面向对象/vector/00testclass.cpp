@@ -40,7 +40,9 @@ void MyClass::Test(int v){
 
 int main(){
    MyClass mcf;
-   mcf.Test(10); //调用内联函数
+   mcf.Testln(10); //调用内联函数
+   mcf.Test(10); //调用非内联函数
+
 
 
     Npc npc1;
