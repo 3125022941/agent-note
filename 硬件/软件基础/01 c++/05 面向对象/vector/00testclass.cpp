@@ -51,6 +51,12 @@ void MyClass::Test(int v){
 }
 
 int main(){
+    {
+        MyClss::size++;
+        cout<<"MyClass::size="<<MyClass::size<<endl;
+        MyClass mc;
+
+    }
     MyClass mcf;
     mcf.Testln(10); //调用内联函数
     mcf.Test(10); //调用非内联函数
