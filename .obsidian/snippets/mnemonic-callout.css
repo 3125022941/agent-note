@@ -1,0 +1,32 @@
+/* ============================================================
+   口诀 callout —— 用于"必须背下来"的核心记法
+   用法： > [!mnemonic] 口诀
+   ============================================================ */
+
+.callout[data-callout="mnemonic"] {
+  --callout-color: 255, 193, 7;          /* 琥珀金 */
+  --callout-icon: lucide-brain;
+  border-left: 5px solid rgb(255, 193, 7);
+  background-color: rgba(255, 193, 7, 0.10);
+  border-radius: 6px;
+}
+
+.callout[data-callout="mnemonic"] .callout-title {
+  color: rgb(230, 160, 0);
+  font-weight: 700;
+  letter-spacing: 0.5px;
+}
+
+.callout[data-callout="mnemonic"] .callout-content {
+  font-weight: 600;
+  font-size: 1.02em;
+  line-height: 1.7;
+}
+
+/* 口诀正文里再用 ==高亮== 会更醒目 */
+.callout[data-callout="mnemonic"] mark {
+  background: rgba(255, 193, 7, 0.35);
+  color: inherit;
+  padding: 0 3px;
+  border-radius: 3px;
+}
