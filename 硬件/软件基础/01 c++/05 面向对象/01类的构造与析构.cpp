@@ -10,14 +10,22 @@ class MyClass{
     ~MyClass(){
         cout<<"destroy MyClass"<<endl; 
     }
+    int index(){return index_;}
+private: //不要开放任何成员变量到public
+    //1默认成员初始化器
+    int index_{0};
 };
 //MyClass::MyClass(){}
 MyClass mcg;//全局对象 构造在main之前调用
 int main(){
     cout<<"begin main"<<endl;
     //堆区 动态内存构造析构测试
+    cout<<"堆区 动态内存xi";
     {
+        //创建动态对象
         MyClass *mcp1=new MyClass();
+        delete mcp1 ; //调用析构函数
+        mcp1=nullptr;
         
     }
     //栈区构造析构测试
