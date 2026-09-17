@@ -103,6 +103,8 @@ void test01(){
 void test02(){
 	const Person p; //在对象前加const，变为常对象
 	p.m_A=100;
+	p.m_B=100; //m_B是特殊值，在常对象下也可以修改
+	//常对象只能调用常函数
 	
 }
 ```
