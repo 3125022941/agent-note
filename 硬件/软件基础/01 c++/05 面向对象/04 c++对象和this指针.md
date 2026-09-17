@@ -80,5 +80,12 @@ void test01(){
 
 # 4.const修饰成员函数
 ```cpp
-
+//常函数
+class Person{
+public:
+	void showPerson(){
+		
+	}
+	int m_A;
+}
 ```
