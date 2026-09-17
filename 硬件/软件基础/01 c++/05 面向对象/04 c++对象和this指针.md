@@ -78,4 +78,7 @@ void test01(){
 	p->showPersonAge(); //属性m_Age默认为this->m_Age
 ```
 
-# 4.
+# 4.const修饰成员函数
+```cpp
+
+```
