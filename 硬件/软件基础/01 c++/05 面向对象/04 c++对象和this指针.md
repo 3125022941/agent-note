@@ -1,7 +1,7 @@
 # 1.成员变量和成员函数是分开存储的
 ```cpp
 class Person{
-	int m_A;//非静态成员变量
+	int m_A;//非静态成员变量 属于类的对象上
 };
 void test01(){
 	Person p;
@@ -12,6 +12,6 @@ void test01(){
 }
 void test02(){
 	Person p;
-	cout<<"size of p="<<sizeof(p)<<endl;
+	cout<<"size of p="<<sizeof(p)<<endl;//非空对象字节4
 }
 ```
