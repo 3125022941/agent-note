@@ -66,7 +66,7 @@ public:
 	void showPersonAge(){
 		//报错的原因是传入的指针为NULL：this->m_Age
 		if(this==NULL){
-			r
+			return;
 		}
 		cout<<"age ="<<m_Age<<endl;
 	}
@@ -77,3 +77,5 @@ void test01(){
 	p->showClassName();
 	p->showPersonAge(); //属性m_Age默认为this->m_Age
 ```
+
+# 4.
