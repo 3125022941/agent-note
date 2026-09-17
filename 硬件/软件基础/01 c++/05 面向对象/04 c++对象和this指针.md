@@ -84,8 +84,12 @@ void test01(){
 class Person{
 public:
 	//this指针本质 是指针常量 指针的指向不可修改
-	void showPerson(){
+	//Person *const this;
+	void showPerson()const{
 		this->m_A=100;
-		//this=NULL; //this指针不可以修改zhi'z
+		//this=NULL; //this指针不可以修改指针的指向
+		
 	}
-	int m
+	int m_A;
+}
+```
