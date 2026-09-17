@@ -30,9 +30,10 @@ public:
 	{
 		this->age=age;//指向被调用的成员函数所属对象
 	}
-	void PersonAddAge(Person &p){
+	//引用方式返回不会创建新的对象
+	 Person &PersonAddAge(Person &p){ 
 		this->age+=p.age;
-		//this指向p2的指针，而*
+		//this指向p2的指针，而*this指向的就是p2这个对象的本体
 		return *this
 	}
 	int age;
@@ -46,8 +47,10 @@ void test01(){
 void test02(){
 	Person p1(10);
 	Person p2(10);
-	p2.PersonAddAge(p1);
+	//链式编程思想
+	p2.PersonAddAge(p1).PersonAddAge(p1);
 	
 	cout<<"p2的年龄为:"<<p2.age<<endl;
 	
 }
+```
