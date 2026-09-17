@@ -87,11 +87,15 @@ public:
 	//Person *const this;
 	//在成员函数后面加const，修饰this指向，让指针指向的值也不可以修改
 	void showPerson()const{
+		this->m_B=100;
 		//this->m_A=100;
 		//this=NULL; //this指针不可以修改指针的指向
 		
 	}
 	int m_A;
 	mutable int m_B; //特殊变量，即使在常函数中，也可以修改这个值,
+}
+void test01(){
+	Person p
 }
 ```
