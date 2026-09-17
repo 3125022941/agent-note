@@ -83,9 +83,9 @@ void test01(){
 //常函数
 class Person{
 public:
+	//this指针本质 是指针常量 指针的指向不可修改
 	void showPerson(){
-		
+		this->m_A=100;
+		//this=NULL; //this指针不可以修改zhi'z
 	}
-	int m_A;
-}
-```
+	int m
