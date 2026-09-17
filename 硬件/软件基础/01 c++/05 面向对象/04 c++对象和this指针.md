@@ -102,6 +102,7 @@ void test01(){
 //常对象
 void test02(){
 	const Person p; //在对象前加const，变为常对象
+	p.m_A=100;
 	
 }
 ```
