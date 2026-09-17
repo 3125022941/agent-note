@@ -24,12 +24,16 @@ void test02(){
 
 # 2.this指针
 ```cpp
-//2.返回对象本身用*this
 class Person{
 public:
 	Person(int age)
 	{
 		this->age=age;//指向被调用的成员函数所属对象
+	}
+	void PersonAddAge(Person &p){
+		this->age+=p.age;
+		//this指向p2的指针，而*
+		return *this
 	}
 	int age;
 };
@@ -38,4 +42,12 @@ void test01(){
 	Person p1(18);
 	cout<<"p1的年龄为："<<p1.age<<endl;
 }
-```
+//2.返回对象本身用*this
+void test02(){
+	Person p1(10);
+	Person p2(10);
+	p2.PersonAddAge(p1);
+	
+	cout<<"p2的年龄为:"<<p2.age<<endl;
+	
+}
