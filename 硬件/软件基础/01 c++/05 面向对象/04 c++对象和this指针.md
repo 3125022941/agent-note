@@ -54,3 +54,11 @@ void test02(){
 	
 }
 ```
+
+# 3.空指针访问成员函数
+
+```cpp
+class Person{
+public
+}
+```
