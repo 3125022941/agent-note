@@ -59,6 +59,21 @@ void test02(){
 
 ```cpp
 class Person{
-public
-}
+public:
+	void showClassName(){
+		cout<<"this is Person class"<<endl;
+	}
+	void showPersonAge(){
+		//报错的原因是传入的指针为NULL：this->m_Age
+		if(this==NULL){
+			r
+		}
+		cout<<"age ="<<m_Age<<endl;
+	}
+	int m_Age;
+};
+void test01(){
+	Person *p=NULL;
+	p->showClassName();
+	p->showPersonAge(); //属性m_Age默认为this->m_Age
 ```
