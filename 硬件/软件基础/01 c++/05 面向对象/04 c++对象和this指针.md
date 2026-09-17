@@ -29,12 +29,13 @@ class Person{
 public:
 	Person(int age)
 	{
-		age=age;
+		this->age=age;//指向被调用的成员函数所属对象
 	}
 	int age;
 };
 //1.解决名称冲突
 void test01(){
-	
+	Person p1(18);
+	cout<<"p1的年龄为："<<p1.age<<endl;
 }
 ```
