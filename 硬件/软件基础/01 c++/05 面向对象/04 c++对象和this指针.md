@@ -96,6 +96,12 @@ public:
 	mutable int m_B; //特殊变量，即使在常函数中，也可以修改这个值,
 }
 void test01(){
-	Person p
+	Person p;
+	p.showPerson();
+}
+//常对象
+void test02(){
+	const Person p; //在对象前加const，变为常对象
+	
 }
 ```
