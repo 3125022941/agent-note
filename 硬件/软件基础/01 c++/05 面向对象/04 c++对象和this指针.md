@@ -6,6 +6,7 @@ class Person{
 	void func(){ //非静态成员函数  不属于类的对象上
 		
 	}
+	static void func2(){} //静态成员函数 不属于类的对象上
 };
 int Person::m_B=0;
 void test01(){
@@ -18,5 +19,22 @@ void test01(){
 void test02(){
 	Person p;
 	cout<<"size of p="<<sizeof(p)<<endl;//非空对象字节4
+}
+```
+
+# 2.this指针
+```cpp
+//2.返回对象本身用*this
+class Person{
+public:
+	Person(int age)
+	{
+		age=age;
+	}
+	int age;
+};
+//1.解决名称冲突
+void test01(){
+	
 }
 ```
