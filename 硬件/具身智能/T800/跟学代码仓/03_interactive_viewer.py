@@ -26,11 +26,13 @@ import os
 import time
 
 RESOURCE_DIR = os.path.join(os.path.dirname(__file__), "resource")
-XML_PATH = os.path.join(RESOURCE_DIR, "t800.xml")
 
+# 路径含中文时, MuJoCo 的 C 层按绝对路径打开非 ASCII 文件名会失败,
+# 因此先切到 resource 目录, 再用相对文件名加载(与 15 号做法一致)。
+os.chdir(RESOURCE_DIR)
 os.environ["MUJOCO_MJCF"] = RESOURCE_DIR
 
-model = mujoco.MjModel.from_xml_path(XML_PATH)
+model = mujoco.MjModel.from_xml_path("t800.xml")
 data = mujoco.MjData(model)
 
 print("T800 交互式查看器已启动")
