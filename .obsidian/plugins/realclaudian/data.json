@@ -2,7 +2,7 @@
   "tabManagerState": {
     "openTabs": [
       {
-        "draftModel": "ark-code-latest",
+        "draftModel": "opencode",
         "tabId": "tab-1789712647684-didyww1",
         "conversationId": null
       },
@@ -10,8 +10,12 @@
         "draftModel": "opencode",
         "tabId": "tab-1789733003443-rhv0gun",
         "conversationId": null
+      },
+      {
+        "tabId": "tab-1789733044338-8xwy1mr",
+        "conversationId": "conv-1789733083506-nlkszs2ly"
       }
     ],
-    "activeTabId": "tab-1789733003443-rhv0gun"
+    "activeTabId": "tab-1789733044338-8xwy1mr"
   }
 }
