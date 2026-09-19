@@ -15,11 +15,13 @@ public:
 //对比两个数据是否相等函数
 template<class T>
 bool myCompare(T a,T b){
-    if(a==b){
+    if(a==b){   
         return true;
     }
     return false;
 }
+//利用具体化Person的版本实现代码，具体化优先调用
+
 void test01(){
     int a=10;
     int b=10;
@@ -42,5 +44,6 @@ void test02(){
 }
 int main(){
     test01();
+    test02();
     return 0;
 }
