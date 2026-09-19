@@ -9,7 +9,7 @@ class Tuo:public Animal{};
 class sheepTuo:public Sheep,public Tuo{};
 
 void test01(){
-    SheepTuo st;
+    SheepTuo st; 
     st.m_Age = 100;
 }
 int main(){
