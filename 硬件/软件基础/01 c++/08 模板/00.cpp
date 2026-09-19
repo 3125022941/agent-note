@@ -12,6 +12,8 @@ void swapFloat(float &a,float &b){
     a=b;
     b=temp;
 }
+//函数模板
+
 void test01(){
     int a=10;
     int b=20;
