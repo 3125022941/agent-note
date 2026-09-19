@@ -38,7 +38,15 @@ void test01(){
     // cout<<"b="<<b<<endl;
 
 }
-//2.
+//2.模板必须要确定出T的数据类型，才可以使用
+template<class T>
+void func(){
+    cout<<"func调用"<<endl;
+}
+void test02(){
+    func();
+
+}
 int main(){
     test01();
     return 0;
