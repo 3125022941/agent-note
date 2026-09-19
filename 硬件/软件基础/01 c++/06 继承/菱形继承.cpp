@@ -5,7 +5,8 @@ public:
     int m_Age;
 };
 //利用虚继承解决菱形继承问题
-
+//继承之前加关键字 virtual
+//Animal叫虚基类
 class Sheep:virtual Animal{};
 class Tuo:virtual Animal{};
 class SheepTuo:public Sheep,public Tuo{};
