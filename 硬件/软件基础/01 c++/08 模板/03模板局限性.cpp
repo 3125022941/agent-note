@@ -12,5 +12,15 @@ bool myCompare(T a,T b){
 }
 void test01(){
     int a=10;
-    
+    int b=10;
+    bool ret=myCompare(a,b);
+    if(ret){
+        cout<<"a和b相等"<<endl;
+    }else{
+        cout<<"a和b不相等"<<endl;
+    }
+}
+int main(){
+    test01();
+    return 0;
 }
