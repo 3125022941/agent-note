@@ -12,7 +12,11 @@ void myPrint(T a,T b){
     cout<<"调用的函数模板"<<endl;
 }
 void test01(){
-    
-
+    int a=10;
+    int b=20;
+    myPrint(a,b);
 }
-int main(){}
+int main(){
+    test01();
+    return 0;
+}
