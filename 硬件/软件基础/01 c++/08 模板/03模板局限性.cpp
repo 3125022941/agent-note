@@ -31,7 +31,14 @@ void test01(){
     }
 }
 void test02(){
-    Person p1("")
+    Person p1("Tom",10);
+    Person p2("Tom",10);
+    bool ret=myCompare(p1,p2);
+    if(ret){
+        cout<<"p1和p2相等"<<endl;
+    }else{
+        cout<<"p1和p2不相等"<<endl;
+    }
 }
 int main(){
     test01();
