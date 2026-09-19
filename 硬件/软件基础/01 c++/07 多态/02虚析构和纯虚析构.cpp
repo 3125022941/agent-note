@@ -1,4 +1,5 @@
 #include <iostream>
+#include <string>
 using namespace std;
 class Animal{
 public:
@@ -13,12 +14,12 @@ public:
         m_Name = new string(name);
     }
     virtual void speak(){
-        cout<<"小猫在说话"<<endl;
+        cout<<*m_Name<<"小猫在说话"<<endl;
     }
     string *m_Name;
 };
 void test01(){
-    Animal *animal=new Cat;
+    Animal *animal=new Cat("小白");
     animal->speak();
     delete animal;
 }
