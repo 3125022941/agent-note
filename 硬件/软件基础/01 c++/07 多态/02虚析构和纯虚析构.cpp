@@ -12,10 +12,13 @@ public:
     virtual void speak(){
         cout<<"小猫在说话"<<endl;
     }
-}
+};
 void test01(){
-    
+    Animal *animal=new Cat;
+    animal->speak();
+    delete animal;
 }
 int main(){
-    
+    test01();
+    return 0;
 }
