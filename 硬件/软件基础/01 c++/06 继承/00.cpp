@@ -7,6 +7,9 @@ public:
     static void func(){
         cout<<"Base下的func"<<endl;
     }
+     static void func(int a){
+        cout<<"Base下的func"<<endl;
+    }
 };
 int Base::m_A = 100;
 
@@ -40,6 +43,7 @@ void test02(){
     //2.通过类名访问
     Son::func();
     Son::Base::func();
+    Son::Base::func(100);
 
 }
 int main(){
