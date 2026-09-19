@@ -23,4 +23,15 @@ public:
     }
     int m_C;
     int m_D;
+};
+void test01(){
+    Son s;
+    cout<<"size of Son = "<<sizeof(s)<<endl;
+    cout<<"Son下的m_B = "<<s.m_B<<endl;
+    cout<<"Son下的m_C = "<<s.m_C<<endl;
+    cout<<"Son下的m_D = "<<s.m_D<<endl;
+}
+int main(){
+    test01();
+    return 0;
 }
