@@ -5,7 +5,7 @@ using namespace std;
 //3.函数模板 用显示指定类型，可以发生隐式类型转换
 
 //普通函数
-void myAdd(int a,int b){
+int myAdd(int a,int b){
     return a+b;
 }
 void test01(){
