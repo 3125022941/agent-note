@@ -22,8 +22,8 @@ void test01(){
     //new Base
     Son s;//子类必须重写父类中的纯虚函数 否则无法实例化
     Base *base=new Son; //让父类指针指向子类对象
-    base->func(); //(*base).func() func是纯虚函数，运行时
-    (*base).func();
+    base->func(); //(*base).func() 
+    (*base).func();//func纯虚函数所以是&Son::func执行的是Son重写后的func
 }
 int main(){
     test01();
