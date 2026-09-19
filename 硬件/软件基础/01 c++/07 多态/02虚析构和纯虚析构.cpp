@@ -8,6 +8,7 @@ public:
     }
     //纯虚函数
     virtual void speak()=0;
+    //没加虚析构，
     virtual ~Animal(){ //虚析构函数 父类指针释放子类对象时不干净的问题
         cout<<"animal析构"<<endl;
     }
@@ -25,7 +26,7 @@ public:
      ~Cat(){ 
         if(m_Name!=NULL){
             cout<<"cat析构"<<endl;
-            delete m_Name;
+            delete m_Name; //
             m_Name = NULL;
         }
     }
@@ -36,7 +37,8 @@ void test01(){
     animal->speak();
     //父类指针在析构的时候 不会调用子类中析构函数
     //导致子类如果有堆区属性，出现内存泄露
-    delete animal;
+    delete animal; //没加析构编译器早绑定写死Animal::`~Animal
+    //virtual 就变成运行时查表
 }
 int main(){
     test01();
