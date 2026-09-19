@@ -30,6 +30,9 @@ void test01(){
         cout<<"a和b不相等"<<endl;
     }
 }
+void test02(){
+    Person p1("")
+}
 int main(){
     test01();
     return 0;
