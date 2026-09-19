@@ -73,6 +73,18 @@ repos_cache/
 # Local git worktrees
 .worktrees/
 
+# Large course archives that exceed GitHub's 100 MB file limit
+硬件/黑马/**/*.zip
+硬件/黑马/**/*.rar
+硬件/黑马/**/*.7z
+硬件/黑马/**/*.tar
+硬件/黑马/**/*.tar.gz
+硬件/黑马/**/*.gz
+
+# IDE cache files can become very large and are reproducible locally
+**/.vs/
+**/*.ipch
+
 # Plugin settings may contain API credentials; keep local only
 .obsidian/plugins/codeblock-language-detector/data.json
 
