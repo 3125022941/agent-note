@@ -11,7 +11,8 @@ int myAdd(int a,int b){
 void test01(){
     int a=10;
     int b=20;
-    cout<<myAdd(a,b)<<endl;
+    char c='c';
+    cout<<myAdd(a,c)<<endl;
 }
 int main(){
     test01();
