@@ -22,8 +22,12 @@ bool myCompare(T a,T b){
 }
 //利用具体化Person的版本实现代码，具体化优先调用
 template<>bool myCompare(Person &p1,Person &p2){
-    if(p1.)
-
+    if(p1.m_Name==p2.m_Name && p1.m_Age==p2.m_Age)
+     {
+        return true;
+     }else{
+        return false;
+     }
 }
 void test01(){
     int a=10;
@@ -42,11 +46,4 @@ void test02(){
     if(ret){
         cout<<"p1和p2相等"<<endl;
     }else{
-        cout<<"p1和p2不相等"<<endl;
-    }
-}
-int main(){
-    test01();
-    test02();
-    return 0;
-}
+        cout<<"p1和p2
