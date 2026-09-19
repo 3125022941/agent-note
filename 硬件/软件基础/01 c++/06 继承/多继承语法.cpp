@@ -28,7 +28,9 @@ void test01(){
     Son s;
     cout<<"size of Son = "<<sizeof(s)<<endl;
     //cout<<"Son下的m_A = "<<s.m_A<<endl; 当父类中出现同名成员 需要加作用域区分
-    
+    cout<<"Base1::m_A="<<s.Base1::m_A<<endl;
+    cout<<"Base2::m_A="<<s.Base2::m_A<<endl;
+
     cout<<"Son下的m_C = "<<s.m_C<<endl;
     cout<<"Son下的m_D = "<<s.m_D<<endl;
 }
