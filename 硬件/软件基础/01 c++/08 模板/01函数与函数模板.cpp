@@ -21,7 +21,9 @@ void test01(){
     cout<<myAdd(a,c)<<endl;
     //自动类型推导
     cout<<myAdd2(a,b)<<endl;
-    //cout<<myAdd2(c,b)<<endl;
+    //cout<<myAdd2(c,b)<<endl; //错误
+    //显示指定类型
+    cout<<myAdd2<int>(a,c)<<endl;
 }
 int main(){
     test01();
