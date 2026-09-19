@@ -23,7 +23,11 @@ void mySwap(T &a,T &b){
 void test01(){
     int a=10;
     int b=20;
-    swapInt(a,b);
+    //swapInt(a,b);
+    //1.自动类型推导
+    mySwap(a,b);
+    //2.显示类型推导
+    mySwap<int>(a,b);
     cout<<"a="<<a<<endl;
     cout<<"b="<<b<<endl;
 
