@@ -9,7 +9,10 @@ void myPrint(int a,int b){
 }
 template<class T>
 void myPrint(T a,T b){
-
+    cout<<"调用的函数模板"<<endl;
+}
+void test01(){
     
+
 }
 int main(){}
