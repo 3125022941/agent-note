@@ -13,7 +13,6 @@ public:
     //     cout<<"animal析构"<<endl;
     // }
     virtual ~Animal()=0; //纯虚析构
-    virtual void speak()=0; //纯虚函数
 };
 Animal::~Animal(){
     cout<<"Animalchun析构函数调用"<<endl;
