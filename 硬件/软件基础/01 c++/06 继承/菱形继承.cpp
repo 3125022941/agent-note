@@ -10,7 +10,10 @@ class sheepTuo:public Sheep,public Tuo{};
 
 void test01(){
     SheepTuo st; 
-    st.m_Age = 100;
+    st.Sheep::m_Age=18;
+    st.Tuo::m_Age=28;
+    cout<<"st.Sheep::m_Age="<<st.Sheep::m_Age<<endl;
+    cout<<"st.Tuo::m_Age="<<st.Tuo::m_Age<<endl;
 }
 int main(){
     test01();
