@@ -12,8 +12,12 @@ void test01(){
     SheepTuo st; 
     st.Sheep::m_Age=18;
     st.Tuo::m_Age=28;
+    //当菱形继承中 子类的成员变量与父类的成员变量同名时
+    //需要使用作用域解析符来区分
     cout<<"st.Sheep::m_Age="<<st.Sheep::m_Age<<endl;
     cout<<"st.Tuo::m_Age="<<st.Tuo::m_Age<<endl;
+    //
+    
 }
 int main(){
     test01();
