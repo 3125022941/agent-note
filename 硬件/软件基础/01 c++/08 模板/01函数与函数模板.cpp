@@ -8,11 +8,20 @@ using namespace std;
 int myAdd(int a,int b){
     return a+b;
 }
+//函数模板
+template<class T>
+T myAdd2(T a,T b){
+    return a+b;
+}
+
 void test01(){
     int a=10;
     int b=20;
-    char c='c';
+    char c='c'; //a：97 c：99
     cout<<myAdd(a,c)<<endl;
+    //自动类型推导
+    cout<<myAdd2(a,b)<<endl;
+    //cout<<myAdd2(c,b)<<endl;
 }
 int main(){
     test01();
