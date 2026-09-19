@@ -12,9 +12,13 @@ public:
     // virtual ~Animal(){ //虚析构函数 父类指针释放子类对象时不干净的问题
     //     cout<<"animal析构"<<endl;
     // }
-    virtual ~Animal()=0; //纯虚析构函数 抽象类
+    virtual ~Animal()=0; //纯虚析构
     virtual void speak()=0; //纯虚函数
 };
+Animal::~Animal(){
+    cout<<"Animalchun析构函数调用"<<endl;
+}
+
 class Cat:public Animal{
 public:
     Cat(string name){
