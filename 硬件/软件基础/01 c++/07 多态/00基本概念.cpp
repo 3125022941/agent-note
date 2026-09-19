@@ -24,7 +24,7 @@ public:
 //执行说话的函数
 //地址早绑定 在编译阶段确定了函数地址
 //如果想执行让猫说话 需要运行阶段绑定 ，地址晚绑定
-void doSpeak(Animal& a){ //父类的引用指向传入的对象 Animal  &animal=cat
+void doSpeak(Animal& a){ //父类的引用或者指针指向传入的对象 Animal  &animal=cat
     a.speak();
 }
 void test01(){
