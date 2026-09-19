@@ -44,10 +44,11 @@ void func(){
     cout<<"func调用"<<endl;
 }
 void test02(){
-    func();
+    func<int>();
 
 }
 int main(){
     test01();
+    test02();
     return 0;
 }
