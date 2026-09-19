@@ -21,7 +21,10 @@ bool myCompare(T a,T b){
     return false;
 }
 //利用具体化Person的版本实现代码，具体化优先调用
-template<>bool myCompare(T &a,T &b)
+template<>bool myCompare(Person &p1,Person &p2){
+    if(p1.)
+
+}
 void test01(){
     int a=10;
     int b=10;
