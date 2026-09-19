@@ -1,6 +1,9 @@
 #include <iostream>
 using namespace std;
-
+//动态多态满足条件
+//1.继承关系
+//2.子类要重写父类的虚函数
+//
 class Animal{
 public:
     //虚函数
@@ -10,7 +13,9 @@ public:
 };
 class Cat :public Animal{
 public:
-    void speak(){
+    //重写父类的虚函数
+    //重写 函数返回值类型 函数名 参数列表 完全一致
+    virtual void speak(){
         cout<<"猫在说话"<<endl;
     }
 };
