@@ -6,7 +6,7 @@ public:
 };
 class Sheep:public Animal{};
 class Tuo:public Animal{};
-class sheepTuo:public Sheep,public Tuo{};
+class SheepTuo:public Sheep,public Tuo{};
 
 void test01(){
     SheepTuo st; 
