@@ -13,7 +13,8 @@ void swapFloat(float &a,float &b){
     b=temp;
 }
 //函数模板
-template <typename T>//声明一个模板，告诉编译器后面不要报错，T是一个通用数据类型
+// template <typename T>//声明一个模板，告诉编译器后面不要报错，T是一个通用数据类型
+template<class T>//typename可以替换成class
 void mySwap(T &a,T &b){
     T temp=a;
     a=b;
@@ -24,13 +25,13 @@ void test01(){
     int a=10;
     int b=20;
     //swapInt(a,b);
-    //1.自动类型推导
-    mySwap(a,b);
-    //2.显示类型推导
-    mySwap<int>(a,b);
-    cout<<"a="<<a<<endl;
-    cout<<"b="<<b<<endl;
-
+    // //1.自动类型推导
+    // mySwap(a,b);
+    // //2.显示类型推导
+    // mySwap<int>(a,b);
+    // cout<<"a="<<a<<endl;
+    // cout<<"b="<<b<<endl;
+    
 }
 int main(){
     test01();
