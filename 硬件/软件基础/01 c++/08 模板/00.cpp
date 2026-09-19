@@ -20,3 +20,7 @@ void test01(){
     cout<<"b="<<b<<endl;
 
 }
+int main(){
+    test01();
+    return 0;
+}
