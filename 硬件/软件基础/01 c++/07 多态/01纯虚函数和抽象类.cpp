@@ -15,11 +15,15 @@ void test01(){
     //Base b; //错误 无法实例化抽象类对象
     //new Base
     Son s;//子类必须重写父类中的纯虚函数 否则无法实例化
+    Base *base=new Son;
+    base->func();
+
 }
 class Son:public Base{
 public:
     virtual void func(){
+        cout<<"func“<<endl;
 
 
-    };
+    }
 };
