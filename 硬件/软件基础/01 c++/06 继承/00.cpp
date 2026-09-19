@@ -3,4 +3,6 @@ using namespace std;
 //继承中同名静态函数处理方式
 class Base {
 public:
-    int m_
+    static int m_A;
+};
+int Base::m_A = 100;
