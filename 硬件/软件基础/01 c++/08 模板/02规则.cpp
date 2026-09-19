@@ -22,7 +22,11 @@ void test01(){
     //myPrint(a,b);
     //通过，强制调用，强制调用函数模板
     //myPrint<>(a,b,1000);
-    //如果函数模板产生
+    
+    //如果函数模板产生更好的匹配，优先调用函数模板
+    char c1='a';
+    char c2='b';
+    myPrint(c1,c2);
 }
 int main(){
     test01();
