@@ -6,3 +6,17 @@ void swapInt(int &a,int &b){
     a=b;
     b=temp;
 }
+//交换两个浮点型函数
+void swapFloat(float &a,float &b){
+    float temp=a;
+    a=b;
+    b=temp;
+}
+void test01(){
+    int a=10;
+    int b=20;
+    swapInt(a,b);
+    cout<<"a="<<a<<endl;
+    cout<<"b="<<b<<endl;
+
+}
