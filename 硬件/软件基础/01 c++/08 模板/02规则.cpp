@@ -4,4 +4,12 @@ using namespace std;
 //2.可以通过空模板参数列表 强制调用 函数模板
 //3.函数模板也可以发生函数重载
 //4.如果函数模板可以产生更好的匹配，优先调用函数模板
+void myPrint(int a,int b){
+    cout<<"调用的普通函数"<<endl;
+}
+template<class T>
+void myPrint(T a,T b){
+
+    
+}
 int main(){}
