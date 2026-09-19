@@ -34,6 +34,8 @@ public:
 void test01(){
     Animal *animal=new Cat("小白");
     animal->speak();
+    //父类指针在析构的时候 不会调用子类中析构函数
+    //导致子类如果有堆区属性，出现内存泄露
     delete animal;
 }
 int main(){
