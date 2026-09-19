@@ -21,3 +21,7 @@ void test01(){
     Cat cat;
     doSpeak(cat);
 }
+int main(){
+    test01();
+    return 0;
+}
