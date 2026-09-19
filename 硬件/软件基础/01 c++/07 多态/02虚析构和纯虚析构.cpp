@@ -7,7 +7,15 @@ public:
 
 
 };
-
+class Cat:public Animal{
+public:
+    virtual void speak(){
+        cout<<"小猫在说话"<<endl;
+    }
+}
+void test01(){
+    
+}
 int main(){
     
 }
