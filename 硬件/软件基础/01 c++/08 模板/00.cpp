@@ -22,18 +22,23 @@ void mySwap(T &a,T &b){
     b=temp;
 }
 //1.自动类型推导,必须推导出一致的数据类型T才可以使用
+
+
 void test01(){
     int a=10;
     int b=20;
     //swapInt(a,b);
     // //1.自动类型推导
     // mySwap(a,b);
+    //char c='c'; mySwap(a,c); 错误，char和int类型不一致，不能交换
+    
     // //2.显示类型推导
     // mySwap<int>(a,b);
     // cout<<"a="<<a<<endl;
     // cout<<"b="<<b<<endl;
 
 }
+//2.
 int main(){
     test01();
     return 0;
