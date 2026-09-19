@@ -10,9 +10,9 @@ public:
 class Base2 {
 public:
     Base2(){
-        m_B = 200;
+        m_A = 200;
     }
-    int m_B;
+    int m_A;
 };
 //子类 需要继承base1和base2
 class Son:public Base1, public Base2{
@@ -27,7 +27,8 @@ public:
 void test01(){
     Son s;
     cout<<"size of Son = "<<sizeof(s)<<endl;
-    cout<<"Son下的m_B = "<<s.m_B<<endl;
+    //cout<<"Son下的m_A = "<<s.m_A<<endl; 当父类中出现同名成员 需要加作用域区分
+    
     cout<<"Son下的m_C = "<<s.m_C<<endl;
     cout<<"Son下的m_D = "<<s.m_D<<endl;
 }
