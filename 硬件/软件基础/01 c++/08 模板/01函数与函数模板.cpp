@@ -6,5 +6,15 @@ using namespace std;
 
 //普通函数
 void myAdd(int a,int b){
-    cout<<"a+b="<<a+b<<endl;
+    return a+b;
+}
+void test01(){
+    int a=10;
+    int b=20;
+    cout<<myAdd(a,b)<<endl;
+}
+int main(){
+    test01();
+    return 0;
+
 }
