@@ -14,6 +14,7 @@ public:
     // }
     virtual ~Animal()=0; //纯虚析构
 };
+//类内声明类外实现：静态成员变量+纯虚析构
 Animal::~Animal(){
     cout<<"Animalchun析构函数调用"<<endl;
 }
