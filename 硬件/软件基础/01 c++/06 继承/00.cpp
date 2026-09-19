@@ -7,7 +7,7 @@ public:
 };
 int Base::m_A = 100;
 
-class Son::public Base{
+class Son : public Base {
 public:
     static int m_B;
 };
