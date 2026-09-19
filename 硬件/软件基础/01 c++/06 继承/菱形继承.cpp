@@ -4,8 +4,10 @@ class Animal{
 public:
     int m_Age;
 };
-class Sheep:public Animal{};
-class Tuo:public Animal{};
+//利用虚继承解决菱形继承问题
+
+class Sheep:virtual Animal{};
+class Tuo:virtual Animal{};
 class SheepTuo:public Sheep,public Tuo{};
 
 void test01(){
