@@ -14,3 +14,13 @@ public:
     }
     int m_B;
 };
+//子类 需要继承base1和base2
+class Son:public Base1, public Base2{
+public:
+    Son(){
+        m_C = 300;
+        m_D=400;
+    }
+    int m_C;
+    int m_D;
+}
