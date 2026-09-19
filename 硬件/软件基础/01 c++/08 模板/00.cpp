@@ -13,6 +13,12 @@ void swapFloat(float &a,float &b){
     b=temp;
 }
 //函数模板
+template <typename T>//声明一个模板，告诉编译器后面不要报错，T是一个通用数据类型
+void mySwap(T &a,T &b){
+    T temp=a;
+    a=b;
+    b=temp;
+}
 
 void test01(){
     int a=10;
