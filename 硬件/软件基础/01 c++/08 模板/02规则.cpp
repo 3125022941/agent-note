@@ -14,14 +14,15 @@ void myPrint(T a,T b){
 }
 template<class T>
 void myPrint(T a,T b,T c){
-    cout<<"调用的函数模板"<<endl;
+    cout<<"调用重载的函数模板"<<endl;
 }
 void test01(){
     int a=10;
     int b=20;
     //myPrint(a,b);
-    //通过空模板参数列表，强制调用函数模板
-    myPrint<>(a,b);
+    //通过，强制调用，强制调用函数模板
+    //myPrint<>(a,b,1000);
+    //如果函数模板产生
 }
 int main(){
     test01();
