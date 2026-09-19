@@ -7,8 +7,8 @@ public:
 //利用虚继承解决菱形继承问题
 //继承之前加关键字 virtual
 //Animal叫虚基类
-class Sheep:virtual Animal{};
-class Tuo:virtual Animal{};
+class Sheep:virtual public Animal{};
+class Tuo:virtual public Animal{};
 class SheepTuo:public Sheep,public Tuo{};
 //vbptr 虚基指针
 //每个虚基类都有一个vbptr 指向虚基类的指针
