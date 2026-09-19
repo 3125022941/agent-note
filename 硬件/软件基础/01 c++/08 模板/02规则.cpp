@@ -12,10 +12,14 @@ template<class T>
 void myPrint(T a,T b){
     cout<<"调用的函数模板"<<endl;
 }
+template<class T>
+void myPrint(T a,T b,T c){
+    cout<<"调用的函数模板"<<endl;
+}
 void test01(){
     int a=10;
     int b=20;
-    myPrint(a,b);
+    //myPrint(a,b);
     //通过空模板参数列表，强制调用函数模板
     myPrint<>(a,b);
 }
