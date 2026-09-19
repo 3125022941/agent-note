@@ -8,7 +8,7 @@ public:
     }
     //纯虚函数
     virtual void speak()=0;
-    ~Animal(){
+    virtual ~Animal(){ //虚析构函数
         cout<<"animal析构"<<endl;
     }
 
@@ -22,7 +22,7 @@ public:
     virtual void speak(){
         cout<<*m_Name<<"小猫在说话"<<endl;
     }
-    ~Cat(){
+     ~Cat(){ 
         if(m_Name!=NULL){
             cout<<"cat析构"<<endl;
             delete m_Name;
