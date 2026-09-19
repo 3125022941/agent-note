@@ -43,7 +43,8 @@ void test02(){
     //2.通过类名访问
     Son::func();
     Son::Base::func();
-    Son::Base::func(100);
+    //Son::func(100); //子类的func同名会隐藏父类的同名
+    Son::Base::func(100); //加作用域可以访问父类的同名函数
 
 }
 int main(){
