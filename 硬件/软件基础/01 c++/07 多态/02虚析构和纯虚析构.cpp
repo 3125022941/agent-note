@@ -10,7 +10,7 @@ public:
 class Cat:public Animal{
 public:
     Cat(string name){
-        
+        new string(name);
     }
     virtual void speak(){
         cout<<"小猫在说话"<<endl;
