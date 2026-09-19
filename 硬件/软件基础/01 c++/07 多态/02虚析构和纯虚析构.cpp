@@ -9,10 +9,11 @@ public:
     //纯虚函数
     virtual void speak()=0;
     //没加虚析构，
-    virtual ~Animal(){ //虚析构函数 父类指针释放子类对象时不干净的问题
-        cout<<"animal析构"<<endl;
-    }
+    // virtual ~Animal(){ //虚析构函数 父类指针释放子类对象时不干净的问题
+    //     cout<<"animal析构"<<endl;
+    // }
     virtual ~Animal()=0; //纯虚析构函数 抽象类
+    virtual void speak()=0; //纯虚函数
 };
 class Cat:public Animal{
 public:
