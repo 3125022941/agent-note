@@ -6,15 +6,18 @@ public:
     Animal(){
         cout<<"animal构造"<<endl;
     }
-    //纯虚函数
+    //纯虚函数 
     virtual void speak()=0;
+    
     //没加虚析构，
     // virtual ~Animal(){ //虚析构函数 父类指针释放子类对象时不干净的问题
     //     cout<<"animal析构"<<endl;
     // }
-    virtual ~Animal()=0; //纯虚析构
+    
+    //有了纯虚析构之后，这个类也属于抽象类，无法
+    virtual ~Animal()=0; //纯虚析构 需要声明 需要实现
 };
-//类内声明类外实现：静态成员变量+纯虚析构
+//必须类内声明类外实现：静态成员变量+纯虚析构
 Animal::~Animal(){
     cout<<"Animalchun析构函数调用"<<endl;
 }
