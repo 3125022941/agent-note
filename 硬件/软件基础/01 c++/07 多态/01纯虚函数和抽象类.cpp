@@ -10,6 +10,12 @@ public:
     //2.抽象类的子类 必须要重写父类中的纯虚函数 否则也属于抽象类
     virtual void func()=0;
 };
+class Son:public Base{
+public:
+    virtual void func(){
+        cout<<"func"<<endl;
+    }
+};
 void test01(){
 
     //Base b; //错误 无法实例化抽象类对象
@@ -19,11 +25,7 @@ void test01(){
     base->func();
 
 }
-class Son:public Base{
-public:
-    virtual void func(){
-        cout<<"func“<<endl;
-
-
-    }
-};
+int main(){
+    test01();
+    return 0;
+}
