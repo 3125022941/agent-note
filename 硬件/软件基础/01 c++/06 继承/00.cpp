@@ -6,3 +6,5 @@ public:
     static int m_A;
 };
 int Base::m_A = 100;
+
+class Son::public Base
