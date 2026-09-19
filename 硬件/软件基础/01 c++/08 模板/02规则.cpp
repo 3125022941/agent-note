@@ -16,7 +16,8 @@ void test01(){
     int a=10;
     int b=20;
     myPrint(a,b);
-    //通过空模板参数
+    //通过空模板参数列表，强制调用函数模板
+    myPrint<>(a,b);
 }
 int main(){
     test01();
