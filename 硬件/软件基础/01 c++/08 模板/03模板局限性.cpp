@@ -12,7 +12,7 @@ public:
     int m_Age;
 
 };
-//对比两个数据是否相等函数
+//对比两个数据是否相等函数，报错
 template<class T>
 bool myCompare(T a,T b){
     if(a==b){   
@@ -21,7 +21,7 @@ bool myCompare(T a,T b){
     return false;
 }
 //利用具体化Person的版本实现代码，具体化优先调用
-template<>bool myCompare(Person &p1,Person &p2){
+template<>bool myCompare(Person p1,Person p2){
     if(p1.m_Name==p2.m_Name && p1.m_Age==p2.m_Age)
      {
         return true;
