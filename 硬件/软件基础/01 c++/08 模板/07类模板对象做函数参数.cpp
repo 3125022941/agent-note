@@ -23,7 +23,8 @@ void test01(){
     p1.showPerson();
 }
 //2.参数模板化
-void printPerson2(Person<T1nt>& p1){
+template<class T1,class T2>
+void printPerson2(Person<T1,T2>& p1){
     p1.showPerson();
 }
 void test02(){
@@ -33,5 +34,6 @@ void test02(){
 //3.整个类模板化
 int main(){
     test01();
+    test02();
     return 0;
 }
