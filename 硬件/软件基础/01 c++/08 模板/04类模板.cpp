@@ -2,20 +2,12 @@
 using namespace std;
 class Person
 {
-private:
-    /* data */
 public:
-    Person(/* args */);
-    ~Person();
+    string m_Name;
+    int m_Age;
 };
 
-Person::Person(/* args */)
-{
-}
 
-Person::~Person()
-{
-}
 
 
 
