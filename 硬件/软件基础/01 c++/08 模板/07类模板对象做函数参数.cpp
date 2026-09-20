@@ -8,12 +8,19 @@ public:
         this->m_Name=name;
         this->m_Age=age;
     }
+    void showPerson(){
+        cout<<"name:"<<this->m_Name<<"age:"<<this->m_Age<<endl;
+    }
     T1 m_Name;
     T2 m_Age;
+};
+void test01(){
+    Person<string,int>p1("孙悟空",18);
+    p1.showPerson();
 }
 //2.参数模板化
 //3.整个类模板化
 int main(){
-    
+    test01();
     return 0;
 }
