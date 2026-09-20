@@ -23,7 +23,7 @@ void test01(){
     p1.showPerson();
 }
 //2.参数模板化
-void printPerson2(Person<string,int>& p1){
+void printPerson2(Person<T1nt>& p1){
     p1.showPerson();
 }
 void test02(){
