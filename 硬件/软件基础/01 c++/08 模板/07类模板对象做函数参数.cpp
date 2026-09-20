@@ -14,6 +14,9 @@ public:
     T2 m_Age;
 };
 //1.指定传入类型
+void printPerson1(Person<string,int>& p1){
+    p1.showPerson();
+}
 void test01(){
     Person<string,int>p1("孙悟空",18);
     p1.showPerson();
