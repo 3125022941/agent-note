@@ -17,8 +17,13 @@ public:
 
 };
 //1.类模板没有自动类型推导使用方式
-//
-int main(){
+void test01(){
+    //Person p("孙悟空",18); 错误
+    Person<string,int>p1("孙悟空",18);
+    p1.showPerson();
     
+}
+int main(){
+    test01();
     return 0;
 }
