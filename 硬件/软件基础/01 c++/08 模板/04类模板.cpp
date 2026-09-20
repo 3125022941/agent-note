@@ -6,8 +6,8 @@ template<class NameType,class AgeType>
 class Person
 {
 public:
-    string m_Name;
-    int m_Age;
+    NameType m_Name;
+    AgeType m_Age;
 };
 
 
