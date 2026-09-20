@@ -1,6 +1,5 @@
 #include <iostream>
 using namespace std;
-//1.指定传入类型
 template<class T1,class T2>
 class Person{
 public:
@@ -14,6 +13,7 @@ public:
     T1 m_Name;
     T2 m_Age;
 };
+//1.指定传入类型
 void test01(){
     Person<string,int>p1("孙悟空",18);
     p1.showPerson();
