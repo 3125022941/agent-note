@@ -8,10 +8,10 @@ public:
         this->m_Name=name;
         this->m_Age=age;
     }
-    string name;
-    int age;
+    string m_Name;
+    int m_Age;
 
-}
+};
 //对比两个数据是否相等函数
 template<class T>
 bool myCompare(T a,T b){
@@ -46,4 +46,11 @@ void test02(){
     if(ret){
         cout<<"p1和p2相等"<<endl;
     }else{
-        cout<<"p1和p2
+        cout<<"p1和p2不相等"<<endl;
+    }
+}
+int main(){
+    test01();
+    test02();
+    return 0;
+}
