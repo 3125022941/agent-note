@@ -25,6 +25,10 @@ public:
         obj.showPerson2();
     }
 }
+void test01(){
+    
+
+}
 int main(){
     
     return 0;
