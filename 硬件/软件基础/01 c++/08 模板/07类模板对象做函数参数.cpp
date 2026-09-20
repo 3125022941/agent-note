@@ -24,7 +24,7 @@ void test01(){
 }
 //2.参数模板化
 void test02(){
-    Person<string,int>p1("孙悟空",18);
+    Person<string,int>p1("孙悟空1",18);
     printPerson1(p1);
 }
 //3.整个类模板化
