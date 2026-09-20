@@ -1,5 +1,6 @@
 #include <iostream>
 using namespace std;
+#include<string>
 template<class T1,class T2>
 class Person{
 public:
@@ -22,6 +23,10 @@ void test01(){
     p1.showPerson();
 }
 //2.参数模板化
+void test02(){
+    Person<string,int>p1("孙悟空",18);
+    printPerson1(p1);
+}
 //3.整个类模板化
 int main(){
     test01();
