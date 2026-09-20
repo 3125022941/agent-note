@@ -3,14 +3,14 @@ using namespace std;
 
 class Person1{
 public:
-    void showPerson(){
-        cout<<"name:"<<this->m_Name<<"age:"<<this->m_Age<<endl;
+    void showPerson1(){
+        cout<<"Person1 show"<<endl;
     }
 };
 class Person2{
 public:
-    void showPerson(){
-        cout<<"name:"<<this->m_Name<<"age:"<<this->m_Age<<endl;
+    void showPerson2(){
+        cout<<"Person2 show"<<endl;
     }
 };
 template<class T>
@@ -24,12 +24,12 @@ public:
     void func2(){
         obj.showPerson2();
     }
-}
+};
 void test01(){
     MyClass<Person1>mc1;
     mc1.func1();
-    //mc1.func2();
-
+    //mc1.func2(); //取消注释会报错：Person1没有showPerson2
+    //因为 func2 从未被调用，编译器根本没创建它的代码
 }
 int main(){
     test01();
