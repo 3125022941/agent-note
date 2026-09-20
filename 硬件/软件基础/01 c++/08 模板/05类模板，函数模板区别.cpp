@@ -23,7 +23,13 @@ void test01(){
     p1.showPerson();
     
 }
+//2.类模板在模板参数列表中可以有默认参数
+void test02(){
+    Person<string,int>p2("悟空",183);
+    p2.showPerson();
+}
 int main(){
     test01();
+    test02();
     return 0;
 }
