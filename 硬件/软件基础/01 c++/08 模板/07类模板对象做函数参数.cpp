@@ -23,6 +23,9 @@ void test01(){
     p1.showPerson();
 }
 //2.参数模板化
+void printPerson2(Person<string,int>& p1){
+    p1.showPerson();
+}
 void test02(){
     Person<string,int>p1("孙悟空1",18);
     printPerson1(p1);
