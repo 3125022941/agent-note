@@ -15,11 +15,10 @@ public:
 };
 
 void test01(){
-    Person
+    Person<string,int>p1("孙悟空",18);
+    
 }
 
 
 
-int main(){
-
-}
+int main()
