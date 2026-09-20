@@ -14,7 +14,9 @@ public:
     AgeType m_Age;
 };
 
-
+void test01(){
+    Person
+}
 
 
 
