@@ -26,6 +26,8 @@ void test01(){
 template<class T1,class T2>
 void printPerson2(Person<T1,T2>& p1){
     p1.showPerson();
+    cout<<"T1的类型为:"<<typeid(T1).name()<<endl;
+    cout<<"T2的类型为:"<<typeid(T2).name()<<endl;
 }
 void test02(){
     Person<string,int>p1("孙悟空1",18);
