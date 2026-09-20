@@ -17,6 +17,13 @@ template<class T>
 class MyClass{
 public:
     T obj;
+    //类模板中的成员函数
+    void func1(){
+        obj.showPerson1();
+    }
+    void func2(){
+        obj.showPerson2();
+    }
 }
 int main(){
     
