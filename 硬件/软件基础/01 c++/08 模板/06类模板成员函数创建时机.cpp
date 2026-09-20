@@ -26,10 +26,12 @@ public:
     }
 }
 void test01(){
-    
+    MyClass<Person1>mc1;
+    mc1.func1();
+    //mc1.func2();
 
 }
 int main(){
-    
+    test01();
     return 0;
 }
