@@ -1,5 +1,8 @@
 #include<iostream>
 using namespace std;
+#include<string>
+
+template<class NameType,class AgeType>
 class Person
 {
 public:
