@@ -48,23 +48,7 @@ pages: 96
 
 
 
-
-
-
-
-
-
-
-
-
-
-
 ![](assets/after-28min-015.png)
-
-
-
-
-
 
 
 
@@ -76,30 +60,6 @@ pages: 96
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-![](assets/after-28min-052.png)
-![](assets/after-28min-053.png)
-![](assets/after-28min-054.png)
-![](assets/after-28min-055.png)
 ![](assets/after-28min-056.png)
-![](assets/after-28min-057.png)
-![](assets/after-28min-058.png)
+
+
