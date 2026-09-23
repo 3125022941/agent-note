@@ -14,7 +14,7 @@ public:
     T1 m_Name;
     T2 m_Age;
 };
-//1.指定传入类型
+//1.指定传入类型 实际开发最常用
 void printPerson1(Person<string,int>& p1){
     p1.showPerson();
 }
@@ -31,11 +31,22 @@ void printPerson2(Person<T1,T2>& p1){
 }
 void test02(){
     Person<string,int>p1("孙悟空1",18);
-    printPerson1(p1);
+    printPerson2(p1);
 }
 //3.整个类模板化
+template<class T>
+void printPerson3(T &p){
+    p.showPerson();
+    cout<<"T的类型为:"<<typeid(T).name()<<endl;
+    
+}
+void test03(){
+    Person<string,int>p1("唐僧",128);
+    printPerson3(p1);
+}
 int main(){
     test01();
-    test02();
+    //test02();
+    //test03();
     return 0;
 }

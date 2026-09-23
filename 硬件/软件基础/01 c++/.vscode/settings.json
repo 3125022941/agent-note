@@ -57,7 +57,10 @@
         "queue": "cpp",
         "cstdbool": "cpp",
         "sstream": "cpp",
-        "cstring": "cpp"
+        "cstring": "cpp",
+        "stack": "cpp",
+        "list": "cpp",
+        "set": "cpp"
     },
     "C_Cpp.errorSquiggles": "disabled"
 }
