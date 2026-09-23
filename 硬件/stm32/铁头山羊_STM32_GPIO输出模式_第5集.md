@@ -1,13 +1,13 @@
----
-title: 铁头山羊 STM32｜2.1 GPIO 的 4 种输出模式
+﻿---
+title: 閾佸ご灞辩緤 STM32锝?.1 GPIO 鐨?4 绉嶈緭鍑烘ā寮?
 source: https://www.bilibili.com/video/BV11X4y1j7si?p=5
 duration: 32:53
 pages: 96
 ---
 
-# 铁头山羊 STM32｜2.1 GPIO 的 4 种输出模式
+# 閾佸ご灞辩緤 STM32锝?.1 GPIO 鐨?4 绉嶈緭鍑烘ā寮?
 
-第 5 集原视频画面提取。前 38 页为自动识别到的页面切换；为保留 28:00 后连续书写的课堂标注，后附从 28:00 起每 5 秒一帧的完整补充画面。共 96 页，覆盖至 32:51。
+绗?5 闆嗗師瑙嗛鐢婚潰鎻愬彇銆傚墠 38 椤典负鑷姩璇嗗埆鍒扮殑椤甸潰鍒囨崲锛涗负淇濈暀 28:00 鍚庤繛缁功鍐欑殑璇惧爞鏍囨敞锛屽悗闄勪粠 28:00 璧锋瘡 5 绉掍竴甯х殑瀹屾暣琛ュ厖鐢婚潰銆傚叡 96 椤碉紝瑕嗙洊鑷?32:51銆?
 
 ![](./gpio_p5_images/slide-1.png)
 ![](./gpio_p5_images/slide-2.png)
@@ -18,7 +18,7 @@ pages: 96
 ![](./gpio_p5_images/slide-7.png)
 ![](./gpio_p5_images/slide-8.png)
 ![](./gpio_p5_images/slide-9.png)
-![](./gpio_p5_images/slide-10.png)
+![[硬件/stm32/gpio_p5_images/slide-10.png]]
 ![](./gpio_p5_images/slide-11.png)
 ![](./gpio_p5_images/slide-12.png)
 ![](./gpio_p5_images/slide-13.png)
@@ -48,9 +48,9 @@ pages: 96
 ![](./gpio_p5_images/slide-37.png)
 ![](./gpio_p5_images/slide-38.png)
 
-## 28:00–32:52 完整补充（每 5 秒一帧）
+## 28:00鈥?2:52 瀹屾暣琛ュ厖锛堟瘡 5 绉掍竴甯э級
 
-以下画面不做去重，专为复习时保留连续的红笔标注和讲解过程；第 58 张后由上方 `slide-38.png` 衔接至 32:51。
+浠ヤ笅鐢婚潰涓嶅仛鍘婚噸锛屼笓涓哄涔犳椂淇濈暀杩炵画鐨勭孩绗旀爣娉ㄥ拰璁茶В杩囩▼锛涚 58 寮犲悗鐢变笂鏂?`slide-38.png` 琛旀帴鑷?32:51銆?
 
 ![](./gpio_p5_images/after-28min-001.png)
 ![](./gpio_p5_images/after-28min-002.png)
