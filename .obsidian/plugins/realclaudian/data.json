@@ -2,8 +2,9 @@
   "tabManagerState": {
     "openTabs": [
       {
+        "draftModel": "gpt-5.5",
         "tabId": "tab-1790146268074-zneg039",
-        "conversationId": "conv-1790146281419-6x8vij8xm"
+        "conversationId": null
       }
     ],
     "activeTabId": "tab-1790146268074-zneg039"
