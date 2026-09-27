@@ -4,3 +4,5 @@
 
 ![[Pasted image 20260927151136.png]]
 
+![[Pasted image 20260927152432.png]]
+
