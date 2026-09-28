@@ -7,5 +7,7 @@
 
 ![[Pasted image 20260928174114.png]]
 
+![[Pasted image 20260928174558.png]]
+
 
  
