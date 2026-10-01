@@ -3,6 +3,8 @@
 
 ![[Pasted image 20261001173818.png]]
 
+![[Pasted image 20261001173956.png]]
+
 
 
 
