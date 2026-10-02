@@ -6,5 +6,8 @@
 ![[Pasted image 20261002164108.png]]
 
 逐字逼近型ADC
+![[Pasted image 20261002164615.png]]
+
+采样保持电路
 
 
