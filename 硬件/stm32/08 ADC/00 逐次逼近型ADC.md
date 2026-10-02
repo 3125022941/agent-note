@@ -11,5 +11,5 @@
 采样保持电路
 ![[Pasted image 20261002164925.png]]
 
-
+![[Pasted image 20261002170945.png]]
 
