@@ -14,7 +14,9 @@ ADC多路复用
 常规序列
 ![[Pasted image 20261002175319.png]]
 
+![[Pasted image 20261002175349.png]]
 
+![[Pasted image 20261002175453.png]]
 
 
 
