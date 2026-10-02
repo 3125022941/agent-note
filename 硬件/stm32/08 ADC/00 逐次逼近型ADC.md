@@ -9,5 +9,7 @@
 ![[Pasted image 20261002164615.png]]
 
 采样保持电路
+![[Pasted image 20261002164925.png]]
+
 
 
