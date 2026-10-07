@@ -1,0 +1,442 @@
+{
+  "schema_version": 1,
+  "profile": {
+    "candidate_id": "hu-jun-embedded",
+    "target_roles": [
+      "嵌入式 Linux / C++ 开发",
+      "MCU / 单片机固件开发",
+      "端侧 AI / 智能硬件开发"
+    ],
+    "updated_at": "2026-10-07"
+  },
+  "claims": [
+    {
+      "id": "claim-education",
+      "source_fact": "用户确认姓名胡俊，上海大学电子信息研究生，上海电机学院智能制造工程本科；现有简历载明教育时间。",
+      "candidate_wording": "胡俊；上海大学电子信息硕士在读，2026.09 - 2028.06（预计）；上海电机学院智能制造工程本科，2021.09 - 2025.06。",
+      "sources": [
+        {
+          "type": "user_message",
+          "location": "本聊天用户提供姓名和教育背景",
+          "public": false
+        },
+        {
+          "type": "document",
+          "location": "../../../简历/胡俊的简历/胡俊简历8.16.pdf",
+          "public": false
+        }
+      ],
+      "responsibility_level": "参与",
+      "verification_status": "已确认",
+      "allowed_uses": [
+        "嵌入式 Linux / C++ 开发简历",
+        "MCU / 单片机固件开发简历",
+        "端侧 AI / 智能硬件开发简历"
+      ],
+      "interview_details": {
+        "decisions": [],
+        "difficulties": [],
+        "verification": [
+          "用户最新答复与已有简历教育经历一致。"
+        ],
+        "result": "姓名、学校、专业、学历已确认，毕业时间按预计标注。"
+      },
+      "boundary": "只沿用姓名、教育背景及联系方式；不引入既有简历中的其他项目、任职和指标。",
+      "risk_notes": [
+        "联系方式与教育时间沿用既有简历，投递前应核对。"
+      ],
+      "last_verified": "2026-10-07"
+    },
+    {
+      "id": "claim-personal-practice",
+      "source_fact": "用户确认已编译、调试或修改部分模块，但未指明模块和动作。",
+      "candidate_wording": "在团队工程中进行过部分模块的编译、调试或修改；具体模块、操作和验证记录待补充。",
+      "sources": [
+        {
+          "type": "user_message",
+          "location": "本聊天用户答复：已编译、调试或修改部分模块（请注明）",
+          "public": false
+        }
+      ],
+      "responsibility_level": "参与",
+      "verification_status": "已确认",
+      "allowed_uses": [
+        "内部简历草稿"
+      ],
+      "interview_details": {
+        "decisions": [],
+        "difficulties": [],
+        "verification": [],
+        "result": "用户确认有部分模块实践，尚无模块级证据。"
+      },
+      "boundary": "只能确认部分模块实践，不能推导为全部模块开发、独立完成或项目负责人。",
+      "risk_notes": [
+        "编译、调试、修改是用户选择的合并选项，不能分别断言三项均完成。"
+      ],
+      "last_verified": "2026-10-07"
+    },
+    {
+      "id": "claim-linux-1",
+      "source_fact": "团队工程具备状态与恢复相关实现；源码只能支撑机制，尚不能证明该项为用户个人贡献。",
+      "candidate_wording": "【待补：确认本人在状态与恢复中的具体动作和验证】参与设备状态编排及模块生命周期开发，将异步执行结果回流至应用层；普通模块采用降级、局部重启，关键 MCU 故障交由进程守护层恢复。",
+      "sources": [
+        {
+          "type": "local_source",
+          "location": "../../项目/nuerobo/src/app/AppContext.cpp",
+          "public": false,
+          "note": "记录源码定位，不复制内部实现。"
+        },
+        {
+          "type": "user_message",
+          "location": "本聊天用户说明：团队代码；已有部分模块编译、调试或修改。",
+          "public": false
+        }
+      ],
+      "responsibility_level": "参与",
+      "verification_status": "待确认",
+      "allowed_uses": [
+        "内部简历草稿"
+      ],
+      "interview_details": {
+        "decisions": [],
+        "difficulties": [],
+        "verification": [
+          "待补：状态与恢复实际调试或修改记录"
+        ],
+        "result": null
+      },
+      "boundary": "团队已有能力与本人贡献分开；正式简历只保留本人能举证的动作。",
+      "risk_notes": [
+        "个人改动、项目时间和上板验收尚未确认。"
+      ],
+      "last_verified": null
+    },
+    {
+      "id": "claim-linux-2",
+      "source_fact": "团队工程具备相机链路相关实现；源码只能支撑机制，尚不能证明该项为用户个人贡献。",
+      "candidate_wording": "【待补：确认本人在相机链路中的具体动作和验证】参与流式拍照与上传链路开发，处理 JPEG 帧边界、清晰度和曝光评估；分阶段报告采集与上传结果，支持上传重试及失败图片落盘。",
+      "sources": [
+        {
+          "type": "local_source",
+          "location": "../../项目/nuerobo/src/managers/camera/CameraManagerWorkflow.cpp",
+          "public": false,
+          "note": "记录源码定位，不复制内部实现。"
+        },
+        {
+          "type": "user_message",
+          "location": "本聊天用户说明：团队代码；已有部分模块编译、调试或修改。",
+          "public": false
+        }
+      ],
+      "responsibility_level": "参与",
+      "verification_status": "待确认",
+      "allowed_uses": [
+        "内部简历草稿"
+      ],
+      "interview_details": {
+        "decisions": [],
+        "difficulties": [],
+        "verification": [
+          "待补：相机链路实际调试或修改记录"
+        ],
+        "result": null
+      },
+      "boundary": "团队已有能力与本人贡献分开；正式简历只保留本人能举证的动作。",
+      "risk_notes": [
+        "个人改动、项目时间和上板验收尚未确认。"
+      ],
+      "last_verified": null
+    },
+    {
+      "id": "claim-linux-3",
+      "source_fact": "团队工程具备网络调度相关实现；源码只能支撑机制，尚不能证明该项为用户个人贡献。",
+      "candidate_wording": "【待补：确认本人在网络调度中的具体动作和验证】参与统一 HTTP 模块开发，采用双工作线程、三级优先级和最多 32 个等待请求的有界队列，处理队列满拒绝与异步结果回调。",
+      "sources": [
+        {
+          "type": "local_source",
+          "location": "../../项目/nuerobo/src/managers/network/NetworkManager.cpp",
+          "public": false,
+          "note": "记录源码定位，不复制内部实现。"
+        },
+        {
+          "type": "user_message",
+          "location": "本聊天用户说明：团队代码；已有部分模块编译、调试或修改。",
+          "public": false
+        }
+      ],
+      "responsibility_level": "参与",
+      "verification_status": "待确认",
+      "allowed_uses": [
+        "内部简历草稿"
+      ],
+      "interview_details": {
+        "decisions": [],
+        "difficulties": [],
+        "verification": [
+          "待补：网络调度实际调试或修改记录"
+        ],
+        "result": null
+      },
+      "boundary": "团队已有能力与本人贡献分开；正式简历只保留本人能举证的动作。",
+      "risk_notes": [
+        "个人改动、项目时间和上板验收尚未确认。"
+      ],
+      "last_verified": null
+    },
+    {
+      "id": "claim-linux-4",
+      "source_fact": "团队工程具备BLE 通信相关实现；源码只能支撑机制，尚不能证明该项为用户个人贡献。",
+      "candidate_wording": "【待补：确认本人在BLE 通信中的具体动作和验证】参与 BlueZ 广播、配对及 GATT 通信开发，将连接和绑定状态转换为设备事件，支持业务状态通知与 JPEG 图片分包传输。",
+      "sources": [
+        {
+          "type": "local_source",
+          "location": "../../项目/nuerobo/src/managers/ble/BleManagerTransfer.cpp",
+          "public": false,
+          "note": "记录源码定位，不复制内部实现。"
+        },
+        {
+          "type": "user_message",
+          "location": "本聊天用户说明：团队代码；已有部分模块编译、调试或修改。",
+          "public": false
+        }
+      ],
+      "responsibility_level": "参与",
+      "verification_status": "待确认",
+      "allowed_uses": [
+        "内部简历草稿"
+      ],
+      "interview_details": {
+        "decisions": [],
+        "difficulties": [],
+        "verification": [
+          "待补：BLE 通信实际调试或修改记录"
+        ],
+        "result": null
+      },
+      "boundary": "团队已有能力与本人贡献分开；正式简历只保留本人能举证的动作。",
+      "risk_notes": [
+        "个人改动、项目时间和上板验收尚未确认。"
+      ],
+      "last_verified": null
+    },
+    {
+      "id": "claim-mcu-1",
+      "source_fact": "团队工程具备按键处理相关实现；源码只能支撑机制，尚不能证明该项为用户个人贡献。",
+      "candidate_wording": "【待补：确认本人在按键处理中的具体动作和验证】参与按键模块开发，采用定时中断置位和主循环扫描，实现 20ms 消抖、单击、双击、长按及组合键识别。",
+      "sources": [
+        {
+          "type": "local_source",
+          "location": "../../项目/PV32/prj/Bsp/Keyscan.c",
+          "public": false,
+          "note": "记录源码定位，不复制内部实现。"
+        },
+        {
+          "type": "user_message",
+          "location": "本聊天用户说明：团队代码；已有部分模块编译、调试或修改。",
+          "public": false
+        }
+      ],
+      "responsibility_level": "参与",
+      "verification_status": "待确认",
+      "allowed_uses": [
+        "内部简历草稿"
+      ],
+      "interview_details": {
+        "decisions": [],
+        "difficulties": [],
+        "verification": [
+          "待补：按键处理实际调试或修改记录"
+        ],
+        "result": null
+      },
+      "boundary": "团队已有能力与本人贡献分开；正式简历只保留本人能举证的动作。",
+      "risk_notes": [
+        "个人改动、项目时间和上板验收尚未确认。"
+      ],
+      "last_verified": null
+    },
+    {
+      "id": "claim-mcu-2",
+      "source_fact": "团队工程具备主控通信相关实现；源码只能支撑机制，尚不能证明该项为用户个人贡献。",
+      "candidate_wording": "【待补：确认本人在主控通信中的具体动作和验证】参与 I²C 寄存器协议适配，以 GPIO 通知按键和充电事件；先读系统状态、再读事件快照，处理事件读后清除及通知释放。",
+      "sources": [
+        {
+          "type": "local_source",
+          "location": "../../项目/nuerobo/src/managers/mcu/McuProtocol.cpp",
+          "public": false,
+          "note": "记录源码定位，不复制内部实现。"
+        },
+        {
+          "type": "user_message",
+          "location": "本聊天用户说明：团队代码；已有部分模块编译、调试或修改。",
+          "public": false
+        }
+      ],
+      "responsibility_level": "参与",
+      "verification_status": "待确认",
+      "allowed_uses": [
+        "内部简历草稿"
+      ],
+      "interview_details": {
+        "decisions": [],
+        "difficulties": [],
+        "verification": [
+          "待补：主控通信实际调试或修改记录"
+        ],
+        "result": null
+      },
+      "boundary": "团队已有能力与本人贡献分开；正式简历只保留本人能举证的动作。",
+      "risk_notes": [
+        "个人改动、项目时间和上板验收尚未确认。"
+      ],
+      "last_verified": null
+    },
+    {
+      "id": "claim-mcu-3",
+      "source_fact": "团队工程具备电源管理相关实现；源码只能支撑机制，尚不能证明该项为用户个人贡献。",
+      "candidate_wording": "【待补：确认本人在电源管理中的具体动作和验证】参与开关机时序、电量计校准及显示控制，在不同电源状态切换 I²C 主从角色，并在关机请求后按固定延时控制主控断电。",
+      "sources": [
+        {
+          "type": "local_source",
+          "location": "../../项目/PV32/prj/Src/app.c",
+          "public": false,
+          "note": "记录源码定位，不复制内部实现。"
+        },
+        {
+          "type": "user_message",
+          "location": "本聊天用户说明：团队代码；已有部分模块编译、调试或修改。",
+          "public": false
+        }
+      ],
+      "responsibility_level": "参与",
+      "verification_status": "待确认",
+      "allowed_uses": [
+        "内部简历草稿"
+      ],
+      "interview_details": {
+        "decisions": [],
+        "difficulties": [],
+        "verification": [
+          "待补：电源管理实际调试或修改记录"
+        ],
+        "result": null
+      },
+      "boundary": "团队已有能力与本人贡献分开；正式简历只保留本人能举证的动作。",
+      "risk_notes": [
+        "个人改动、项目时间和上板验收尚未确认。"
+      ],
+      "last_verified": null
+    },
+    {
+      "id": "claim-ai-1",
+      "source_fact": "团队工程具备输入处理相关实现；源码只能支撑机制，尚不能证明该项为用户个人贡献。",
+      "candidate_wording": "【待补：确认本人在输入处理中的具体动作和验证】参与 IMU 数据处理，完成低通滤波、200Hz 至 50Hz 重采样和标准化，将 1.5 秒窗口转换为 75×6 模型输入，并导出标准化参数。",
+      "sources": [
+        {
+          "type": "local_source",
+          "location": "../../项目/IMU_Neurobo_NN/ToDevice/main_device.cpp",
+          "public": false,
+          "note": "记录源码定位，不复制内部实现。"
+        },
+        {
+          "type": "user_message",
+          "location": "本聊天用户说明：团队代码；已有部分模块编译、调试或修改。",
+          "public": false
+        }
+      ],
+      "responsibility_level": "参与",
+      "verification_status": "待确认",
+      "allowed_uses": [
+        "内部简历草稿"
+      ],
+      "interview_details": {
+        "decisions": [],
+        "difficulties": [],
+        "verification": [
+          "待补：输入处理实际调试或修改记录"
+        ],
+        "result": null
+      },
+      "boundary": "团队已有能力与本人贡献分开；正式简历只保留本人能举证的动作。",
+      "risk_notes": [
+        "89.73% 为 2026-03-07 历史各折最佳验证准确率均值，不是板端准确率。",
+        "独立分类器接入新应用及实机耗时尚未确认。"
+      ],
+      "last_verified": null
+    },
+    {
+      "id": "claim-ai-2",
+      "source_fact": "团队工程具备模型推理相关实现；源码只能支撑机制，尚不能证明该项为用户个人贡献。",
+      "candidate_wording": "【待补：确认本人在模型推理中的具体动作和验证】参与 PyTorch MLP → ONNX → ncnn 转换与 C++ 推理链路开发，通过 Unix socket 接收样本，处理滑动窗口与多次推理结果的一致性判断。",
+      "sources": [
+        {
+          "type": "local_source",
+          "location": "../../项目/IMU_Neurobo_NN/export_ncnn.py",
+          "public": false,
+          "note": "记录源码定位，不复制内部实现。"
+        },
+        {
+          "type": "user_message",
+          "location": "本聊天用户说明：团队代码；已有部分模块编译、调试或修改。",
+          "public": false
+        }
+      ],
+      "responsibility_level": "参与",
+      "verification_status": "待确认",
+      "allowed_uses": [
+        "内部简历草稿"
+      ],
+      "interview_details": {
+        "decisions": [],
+        "difficulties": [],
+        "verification": [
+          "待补：模型推理实际调试或修改记录"
+        ],
+        "result": null
+      },
+      "boundary": "团队已有能力与本人贡献分开；正式简历只保留本人能举证的动作。",
+      "risk_notes": [
+        "89.73% 为 2026-03-07 历史各折最佳验证准确率均值，不是板端准确率。",
+        "独立分类器接入新应用及实机耗时尚未确认。"
+      ],
+      "last_verified": null
+    },
+    {
+      "id": "claim-ai-3",
+      "source_fact": "团队工程具备训练评估相关实现；源码只能支撑机制，尚不能证明该项为用户个人贡献。",
+      "candidate_wording": "【待补：确认本人在训练评估中的具体动作和验证】参与分层五折交叉验证、权重保存与评估结果整理；团队历史各折最佳验证准确率均值为 89.73%，个人训练与评估贡献待确认。",
+      "sources": [
+        {
+          "type": "local_source",
+          "location": "../../项目/IMU_Neurobo_NN/output/results_20260307_201255.json",
+          "public": false,
+          "note": "记录源码定位，不复制内部实现。"
+        },
+        {
+          "type": "user_message",
+          "location": "本聊天用户说明：团队代码；已有部分模块编译、调试或修改。",
+          "public": false
+        }
+      ],
+      "responsibility_level": "参与",
+      "verification_status": "待确认",
+      "allowed_uses": [
+        "内部简历草稿"
+      ],
+      "interview_details": {
+        "decisions": [],
+        "difficulties": [],
+        "verification": [
+          "待补：训练评估实际调试或修改记录"
+        ],
+        "result": null
+      },
+      "boundary": "团队已有能力与本人贡献分开；正式简历只保留本人能举证的动作。",
+      "risk_notes": [
+        "89.73% 为 2026-03-07 历史各折最佳验证准确率均值，不是板端准确率。",
+        "独立分类器接入新应用及实机耗时尚未确认。"
+      ],
+      "last_verified": null
+    }
+  ]
+}

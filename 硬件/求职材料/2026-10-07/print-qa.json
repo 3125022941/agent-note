@@ -1,0 +1,113 @@
+[
+  {
+    "key": "Linux-Cpp",
+    "screen": {
+      "fill": 95.7,
+      "overflowPx": 0,
+      "width": 793.6875,
+      "height": 1122.515625,
+      "fontPt": 10.5,
+      "brokenImages": 0,
+      "editable": true,
+      "buttons": [
+        "edit",
+        "autofit",
+        "font",
+        "local-fonts",
+        "import-font",
+        "color",
+        "bold",
+        "font-size",
+        "photo",
+        "save",
+        "pdf",
+        "reset"
+      ]
+    },
+    "editor": {
+      "editToggle": true,
+      "localSave": true
+    },
+    "print": {
+      "usedHeight": 1020.14,
+      "fill": 95.7,
+      "toolbarHidden": true,
+      "horizontalOverflow": [],
+      "fontPt": 10.5
+    }
+  },
+  {
+    "key": "MCU",
+    "screen": {
+      "fill": 95.7,
+      "overflowPx": 0,
+      "width": 793.6875,
+      "height": 1122.515625,
+      "fontPt": 10.5,
+      "brokenImages": 0,
+      "editable": true,
+      "buttons": [
+        "edit",
+        "autofit",
+        "font",
+        "local-fonts",
+        "import-font",
+        "color",
+        "bold",
+        "font-size",
+        "photo",
+        "save",
+        "pdf",
+        "reset"
+      ]
+    },
+    "editor": {
+      "editToggle": true,
+      "localSave": true
+    },
+    "print": {
+      "usedHeight": 1020.14,
+      "fill": 95.7,
+      "toolbarHidden": true,
+      "horizontalOverflow": [],
+      "fontPt": 10.5
+    }
+  },
+  {
+    "key": "Edge-AI",
+    "screen": {
+      "fill": 95.7,
+      "overflowPx": 0,
+      "width": 793.6875,
+      "height": 1122.515625,
+      "fontPt": 10.5,
+      "brokenImages": 0,
+      "editable": true,
+      "buttons": [
+        "edit",
+        "autofit",
+        "font",
+        "local-fonts",
+        "import-font",
+        "color",
+        "bold",
+        "font-size",
+        "photo",
+        "save",
+        "pdf",
+        "reset"
+      ]
+    },
+    "editor": {
+      "editToggle": true,
+      "localSave": true
+    },
+    "print": {
+      "usedHeight": 1020.14,
+      "fill": 95.7,
+      "toolbarHidden": true,
+      "horizontalOverflow": [],
+      "fontPt": 10.5
+    }
+  }
+]

@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <base href="../">
+  <title>端侧 AI / 智能硬件开发 - 简历内部草稿</title>
+  <link rel="stylesheet" href="frame/asu/base.css">
+  <style>
+  body { font-family: "Microsoft YaHei", "SimSun", sans-serif; font-size: 10.5pt; line-height: 1.34; }
+  .header-grid { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  .meta-row { white-space: normal; flex-wrap: wrap; font-size: 10.5pt; overflow-wrap: anywhere; }
+  .section-title { font-size: 15pt; line-height: 1.18; }
+  .section { margin-top: 8px; }
+  .company { border-radius: 0; min-height: 27px; padding: 4px 7px; }
+  .company-name { font-size: 10.8pt; }
+  .company-meta { font-size: 9.3pt; }
+  .intro { margin: 3px 0; }
+  .tech { font-size: 9.3pt; margin: 3px 0; color: #596273; }
+  .draft-note { margin: 6px 0 0; color: #2458b8; font-size: 9.2pt; }
+  .pending { color: #596273; font-size: 9.2pt; }
+  .project { margin: 0; }
+  .project li { margin: 2px 0; }
+  .footer-note { font-size: 9pt; color: #596273; margin-top: 9px; border-top: 1px solid #d7dce5; padding-top: 5px; }
+  @media print { .resume-toolbar { display: none !important; } [contenteditable]:focus { outline: none; } }
+</style>
+</head>
+<body data-page-mode="paged">
+  <!-- @ASU_TOOLBAR -->
+  <main class="sheet" contenteditable="true">
+    <header class="header-grid"><div>
+      <h1>胡俊</h1>
+      <div class="meta-row"><strong>求职意向：端侧 AI / 智能硬件开发</strong></div>
+      <div class="meta-row">18974842310<span class="separator">|</span>3125022941@qq.com<span class="separator">|</span>城市 / 到岗时间待补充</div>
+      <p class="draft-note">内部草稿 · 项目时间及个人贡献待补充 · 以下候选个人要点需核实</p>
+    </div></header>
+    <section class="section">
+      <h2 class="section-title">教育经历</h2>
+      <div class="company"><div class="company-name education-name">上海大学<span class="education-major">· 电子信息 · 硕士在读</span></div><div class="company-meta">2026.09 - 2028.06（预计）</div></div>
+      <div class="company"><div class="company-name education-name">上海电机学院<span class="education-major">· 智能制造工程 · 本科</span></div><div class="company-meta">2021.09 - 2025.06</div></div>
+    </section>
+    <section class="section">
+      <h2 class="section-title">项目实践</h2>
+      <p class="intro"><strong>已确认实践：</strong>团队工程的部分模块编译、调试或修改（具体范围与验证待补）。</p>
+    </section>
+    <section class="section" data-project="ai">
+    <div class="company"><div class="company-name">IMU 动作分类与 ncnn 端侧推理</div><div class="company-meta">时间待补充</div></div>
+    <article class="project">
+      <p class="tech">Python / PyTorch / SciPy / ONNX / ncnn / C++11</p>
+      <p class="intro">团队项目：六通道 IMU 数据输入，固定窗口五类动作分类；包含模型训练、格式导出与独立 C++ 推理程序。</p>
+      <ul><li data-claim="claim-ai-1"><strong>输入处理：</strong><span class="pending">【待确认】</span>参与 IMU 数据处理，完成低通滤波、200Hz 至 50Hz 重采样和标准化，将 1.5 秒窗口转换为 75×6 模型输入，并导出标准化参数。</li>
+<li data-claim="claim-ai-2"><strong>模型推理：</strong><span class="pending">【待确认】</span>参与 PyTorch MLP → ONNX → ncnn 转换与 C++ 推理链路开发，通过 Unix socket 接收样本，处理滑动窗口与多次推理结果的一致性判断。</li>
+<li data-claim="claim-ai-3"><strong>训练评估：</strong><span class="pending">【待确认】</span>参与分层五折交叉验证、权重保存与评估结果整理；团队历史各折最佳验证准确率均值为 89.73%，个人训练与评估贡献待确认。</li></ul>
+    </article>
+  </section>
+<section class="section" data-project="linux">
+    <div class="company"><div class="company-name">RK3506 智能设备 Linux 应用</div><div class="company-meta">时间待补充</div></div>
+    <article class="project">
+      <p class="tech">C++17 / Linux / BlueZ / OpenCV / HTTP / CMake</p>
+      <p class="intro">团队项目：基于状态机、事件队列与外设管理模块，组织设备工作、休眠和关机流程。</p>
+      <ul><li data-claim="claim-linux-1"><strong>状态与恢复：</strong><span class="pending">【待确认】</span>参与设备状态编排及模块生命周期开发，将异步执行结果回流至应用层；普通模块采用降级、局部重启，关键 MCU 故障交由进程守护层恢复。</li>
+<li data-claim="claim-linux-2"><strong>相机链路：</strong><span class="pending">【待确认】</span>参与流式拍照与上传链路开发，处理 JPEG 帧边界、清晰度和曝光评估；分阶段报告采集与上传结果，支持上传重试及失败图片落盘。</li>
+<li data-claim="claim-linux-3"><strong>网络调度：</strong><span class="pending">【待确认】</span>参与统一 HTTP 模块开发，采用双工作线程、三级优先级和最多 32 个等待请求的有界队列，处理队列满拒绝与异步结果回调。</li>
+<li data-claim="claim-linux-4"><strong>BLE 通信：</strong><span class="pending">【待确认】</span>参与 BlueZ 广播、配对及 GATT 通信开发，将连接和绑定状态转换为设备事件，支持业务状态通知与 JPEG 图片分包传输。</li></ul>
+    </article>
+  </section>
+<section class="section" data-project="mcu">
+    <div class="company"><div class="company-name">PY32 外置 MCU 固件与主控协作</div><div class="company-meta">时间待补充</div></div>
+    <article class="project">
+      <p class="tech">C / PY32F002B / HAL / I²C / GPIO / Keil MDK-ARM</p>
+      <p class="intro">团队项目：裸机主循环配合定时中断，承担按键、电源时序、电量计及灯效控制，通过 I²C 与 Linux 主控协作。</p>
+      <ul><li data-claim="claim-mcu-1"><strong>按键处理：</strong><span class="pending">【待确认】</span>参与按键模块开发，采用定时中断置位和主循环扫描，实现 20ms 消抖、单击、双击、长按及组合键识别。</li>
+<li data-claim="claim-mcu-2"><strong>主控通信：</strong><span class="pending">【待确认】</span>参与 I²C 寄存器协议适配，以 GPIO 通知按键和充电事件；先读系统状态、再读事件快照，处理事件读后清除及通知释放。</li>
+<li data-claim="claim-mcu-3"><strong>电源管理：</strong><span class="pending">【待确认】</span>参与开关机时序、电量计校准及显示控制，在不同电源状态切换 I²C 主从角色，并在关机请求后按固定延时控制主控断电。</li></ul>
+    </article>
+  </section>
+    <section class="section">
+      <h2 class="section-title">相关技术 <span class="pending">（掌握程度待确认）</span></h2>
+      <div><strong>模型与数据：</strong>Python、PyTorch、SciPy、MLP、分层交叉验证</div>
+<div><strong>部署链路：</strong>ONNX、ncnn、C++、交叉编译、标准化参数导出</div>
+<div><strong>设备工程：</strong>IMU 滤波与重采样、Unix socket、Linux / MCU 协作</div>
+    </section>
+    <p class="footer-note">项目边界：团队代码；独立 IMU 分类器接入新应用、整机验收及板端性能尚未确认。89.73% 为历史离线验证指标。</p>
+  </main>
+  <!-- @ASU_EDITOR -->
+</body>
+</html>

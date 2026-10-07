@@ -1,0 +1,72 @@
+{
+  "collapse-filter": false,
+  "search": "path:\"硬件\" -path:\".python_mnn\" -path:\"dist-info\" -path:\"LICENSE\" -path:\"node_modules\" -path:\".git\"",
+  "showTags": false,
+  "showAttachments": false,
+  "hideUnresolved": true,
+  "showOrphans": false,
+  "collapse-color-groups": false,
+  "colorGroups": [
+    {
+      "query": "path:\"硬件/00 软件基础\"",
+      "color": {
+        "a": 1,
+        "rgb": 5287935
+      }
+    },
+    {
+      "query": "path:\"硬件/01 stm32\"",
+      "color": {
+        "a": 1,
+        "rgb": 5763719
+      }
+    },
+    {
+      "query": "path:\"硬件/02 HAL库\"",
+      "color": {
+        "a": 1,
+        "rgb": 16753920
+      }
+    },
+    {
+      "query": "path:\"硬件/ros2\"",
+      "color": {
+        "a": 1,
+        "rgb": 12051020
+      }
+    },
+    {
+      "query": "path:\"硬件/具身智能\"",
+      "color": {
+        "a": 1,
+        "rgb": 3978097
+      }
+    },
+    {
+      "query": "path:\"硬件/项目\"",
+      "color": {
+        "a": 1,
+        "rgb": 15746887
+      }
+    },
+    {
+      "query": "path:\"硬件\"",
+      "color": {
+        "a": 1,
+        "rgb": 11184810
+      }
+    }
+  ],
+  "collapse-display": false,
+  "showArrow": false,
+  "textFadeMultiplier": 1.4,
+  "nodeSizeMultiplier": 1.25,
+  "lineSizeMultiplier": 0.75,
+  "collapse-forces": false,
+  "centerStrength": 0.72,
+  "repelStrength": 14,
+  "linkStrength": 0.75,
+  "linkDistance": 120,
+  "scale": 0.22,
+  "close": true
+}
