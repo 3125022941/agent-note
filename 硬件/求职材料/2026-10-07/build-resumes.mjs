@@ -1,4 +1,5 @@
 import fs from 'node:fs';
+import { projects, rolePointSelections, roleSkills, sourceAnalysis } from './source-analysis-data.mjs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { execFileSync } from 'node:child_process';
@@ -17,40 +18,6 @@ print(json.dumps({'phone': phone.group(0) if phone else '电话待补充', 'emai
 `], { encoding: 'utf8' }));
 const escapeHtml = value => String(value).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;');
 const draft = '【待确认】';
-const projects = {
-  linux: {
-    name: 'RK3506 智能设备 Linux 应用',
-    tech: 'C++17 / Linux / BlueZ / OpenCV / HTTP / CMake',
-    intro: '团队项目：基于状态机、事件队列与外设管理模块，组织设备工作、休眠和关机流程。',
-    points: [
-      ['状态与恢复', '参与设备状态编排及模块生命周期开发，将异步执行结果回流至应用层；普通模块采用降级、局部重启，关键 MCU 故障交由进程守护层恢复。', 'nuerobo/src/app/AppContext.cpp'],
-      ['相机链路', '参与流式拍照与上传链路开发，处理 JPEG 帧边界、清晰度和曝光评估；分阶段报告采集与上传结果，支持上传重试及失败图片落盘。', 'nuerobo/src/managers/camera/CameraManagerWorkflow.cpp'],
-      ['网络调度', '参与统一 HTTP 模块开发，采用双工作线程、三级优先级和最多 32 个等待请求的有界队列，处理队列满拒绝与异步结果回调。', 'nuerobo/src/managers/network/NetworkManager.cpp'],
-      ['BLE 通信', '参与 BlueZ 广播、配对及 GATT 通信开发，将连接和绑定状态转换为设备事件，支持业务状态通知与 JPEG 图片分包传输。', 'nuerobo/src/managers/ble/BleManagerTransfer.cpp']
-    ]
-  },
-  mcu: {
-    name: 'PY32 外置 MCU 固件与主控协作',
-    tech: 'C / PY32F002B / HAL / I²C / GPIO / Keil MDK-ARM',
-    intro: '团队项目：裸机主循环配合定时中断，承担按键、电源时序、电量计及灯效控制，通过 I²C 与 Linux 主控协作。',
-    points: [
-      ['按键处理', '参与按键模块开发，采用定时中断置位和主循环扫描，实现 20ms 消抖、单击、双击、长按及组合键识别。', 'PV32/prj/Bsp/Keyscan.c'],
-      ['主控通信', '参与 I²C 寄存器协议适配，以 GPIO 通知按键和充电事件；先读系统状态、再读事件快照，处理事件读后清除及通知释放。', 'nuerobo/src/managers/mcu/McuProtocol.cpp'],
-      ['电源管理', '参与开关机时序、电量计校准及显示控制，在不同电源状态切换 I²C 主从角色，并在关机请求后按固定延时控制主控断电。', 'PV32/prj/Src/app.c']
-    ]
-  },
-  ai: {
-    name: 'IMU 动作分类与 ncnn 端侧推理',
-    tech: 'Python / PyTorch / SciPy / ONNX / ncnn / C++11',
-    intro: '团队项目：六通道 IMU 数据输入，固定窗口五类动作分类；包含模型训练、格式导出与独立 C++ 推理程序。',
-    points: [
-      ['输入处理', '参与 IMU 数据处理，完成低通滤波、200Hz 至 50Hz 重采样和标准化，将 1.5 秒窗口转换为 75×6 模型输入，并导出标准化参数。', 'IMU_Neurobo_NN/ToDevice/main_device.cpp'],
-      ['模型推理', '参与 PyTorch MLP → ONNX → ncnn 转换与 C++ 推理链路开发，通过 Unix socket 接收样本，处理滑动窗口与多次推理结果的一致性判断。', 'IMU_Neurobo_NN/export_ncnn.py'],
-      ['训练评估', '参与分层五折交叉验证、权重保存与评估结果整理；团队历史各折最佳验证准确率均值为 89.73%，个人训练与评估贡献待确认。', 'IMU_Neurobo_NN/output/results_20260307_201255.json']
-    ]
-  }
-};
-
 const versions = [
   { key: 'Linux-Cpp', title: '嵌入式 Linux / C++ 开发', order: ['linux', 'mcu', 'ai'], skills: [
     ['语言与工程', 'C / C++、Linux、CMake、Git、交叉编译'],
@@ -88,19 +55,21 @@ const style = `
   @media print { .resume-toolbar { display: none !important; } [contenteditable]:focus { outline: none; } }
 `;
 
-function projectHtml(key) {
+function projectHtml(key, version) {
   const p = projects[key];
+  const selected = rolePointSelections[version.key][key].map(n => ({ point: p.points[n - 1], id: n }));
   return `<section class="section" data-project="${key}">
     <div class="company"><div class="company-name">${escapeHtml(p.name)}</div><div class="company-meta">时间待补充</div></div>
     <article class="project">
       <p class="tech">${escapeHtml(p.tech)}</p>
       <p class="intro">${escapeHtml(p.intro)}</p>
-      <ul>${p.points.map(([label, wording], i) => `<li data-claim="claim-${key}-${i + 1}"><strong>${escapeHtml(label)}：</strong><span class="pending">${draft}</span>${escapeHtml(wording)}</li>`).join('\n')}</ul>
+      <ul>${selected.map(({ point: [label, wording], id }) => `<li data-claim="claim-${key}-${id}"><strong>${escapeHtml(label)}：</strong><span class="pending">${draft}</span>${escapeHtml(wording)}</li>`).join('\n')}</ul>
     </article>
   </section>`;
 }
 
 for (const version of versions) {
+  version.skills = roleSkills[version.key];
   const filename = `简历-${version.key}-内部草稿`;
   const shell = `<!doctype html>
 <html lang="zh-CN">
@@ -130,7 +99,7 @@ for (const version of versions) {
       <h2 class="section-title">项目实践</h2>
       <p class="intro"><strong>已确认实践：</strong>团队工程的部分模块编译、调试或修改（具体范围与验证待补）。</p>
     </section>
-    ${version.order.map(projectHtml).join('\n')}
+    ${version.order.map(key => projectHtml(key, version)).join('\n')}
     <section class="section">
       <h2 class="section-title">相关技术 <span class="pending">（掌握程度待确认）</span></h2>
       ${version.skills.map(([label, value]) => `<div><strong>${escapeHtml(label)}：</strong>${escapeHtml(value)}</div>`).join('\n')}
@@ -166,7 +135,7 @@ for (const [key, p] of Object.entries(projects)) {
       source_fact: `团队工程具备${label}相关实现；源码只能支撑机制，尚不能证明该项为用户个人贡献。`,
       candidate_wording: `【待补：确认本人在${label}中的具体动作和验证】${wording}`,
       sources: [
-        { type: 'local_source', location: `../../项目/${location}`, public: false, note: '记录源码定位，不复制内部实现。' },
+        ...(Array.isArray(location) ? location : [location]).map(file => ({ type: 'local_source', location: `../../项目/${file}`, public: false, note: '已对照当前实现；源码事实不等于个人贡献。' })),
         { type: 'user_message', location: '本聊天用户说明：团队代码；已有部分模块编译、调试或修改。', public: false }
       ],
       responsibility_level: '参与', verification_status: '待确认', allowed_uses: ['内部简历草稿'],
@@ -185,6 +154,7 @@ claims.unshift({
   interview_details: { decisions: [], difficulties: [], verification: ['用户最新答复与已有简历教育经历一致。'], result: '姓名、学校、专业、学历已确认，毕业时间按预计标注。' },
   boundary: '只沿用姓名、教育背景及联系方式；不引入既有简历中的其他项目、任职和指标。', risk_notes: ['联系方式与教育时间沿用既有简历，投递前应核对。'], last_verified: '2026-10-07'
 });
+fs.writeFileSync(path.join(outDir, 'source-analysis.json'), JSON.stringify(sourceAnalysis, null, 2), 'utf8');
 const ledger = { schema_version: 1, profile: { candidate_id: 'hu-jun-embedded', target_roles: versions.map(v => v.title), updated_at: '2026-10-07' }, claims };
 fs.writeFileSync(path.join(outDir, 'career-claim-ledger.json'), JSON.stringify(ledger, null, 2), 'utf8');
 fs.writeFileSync(path.join(outDir, 'resume-variants.json'), JSON.stringify({ status: '内部草稿', template: 'ASu 单栏', date: '2026-10-07', versions, missing_fields: ['城市与到岗时间', '项目时间', '个人模块与改动', '验证结果'], source_profile: '已有胡俊简历及用户最新答复' }, null, 2), 'utf8');

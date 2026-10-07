@@ -77,14 +77,26 @@
     },
     {
       "id": "claim-linux-1",
-      "source_fact": "团队工程具备状态与恢复相关实现；源码只能支撑机制，尚不能证明该项为用户个人贡献。",
-      "candidate_wording": "【待补：确认本人在状态与恢复中的具体动作和验证】参与设备状态编排及模块生命周期开发，将异步执行结果回流至应用层；普通模块采用降级、局部重启，关键 MCU 故障交由进程守护层恢复。",
+      "source_fact": "团队工程具备业务状态与休眠相关实现；源码只能支撑机制，尚不能证明该项为用户个人贡献。",
+      "candidate_wording": "【待补：确认本人在业务状态与休眠中的具体动作和验证】参与事件驱动业务编排，以状态机组织角色切换、拍照与陪伴模式；按离仓告警、等待刷卡、睡眠分阶段计时，并协调外设休眠、按键唤醒与 BLE 保活。",
       "sources": [
+        {
+          "type": "local_source",
+          "location": "../../项目/nuerobo/src/core/DeviceFsm.cpp",
+          "public": false,
+          "note": "已对照当前实现；源码事实不等于个人贡献。"
+        },
         {
           "type": "local_source",
           "location": "../../项目/nuerobo/src/app/AppContext.cpp",
           "public": false,
-          "note": "记录源码定位，不复制内部实现。"
+          "note": "已对照当前实现；源码事实不等于个人贡献。"
+        },
+        {
+          "type": "local_source",
+          "location": "../../项目/nuerobo/src/app/AppContextSleepPolicy.cpp",
+          "public": false,
+          "note": "已对照当前实现；源码事实不等于个人贡献。"
         },
         {
           "type": "user_message",
@@ -101,7 +113,7 @@
         "decisions": [],
         "difficulties": [],
         "verification": [
-          "待补：状态与恢复实际调试或修改记录"
+          "待补：业务状态与休眠实际调试或修改记录"
         ],
         "result": null
       },
@@ -113,14 +125,38 @@
     },
     {
       "id": "claim-linux-2",
-      "source_fact": "团队工程具备相机链路相关实现；源码只能支撑机制，尚不能证明该项为用户个人贡献。",
-      "candidate_wording": "【待补：确认本人在相机链路中的具体动作和验证】参与流式拍照与上传链路开发，处理 JPEG 帧边界、清晰度和曝光评估；分阶段报告采集与上传结果，支持上传重试及失败图片落盘。",
+      "source_fact": "团队工程具备相机业务与采集相关实现；源码只能支撑机制，尚不能证明该项为用户个人贡献。",
+      "candidate_wording": "【待补：确认本人在相机业务与采集中的具体动作和验证】参与 V4L2/MJPEG 采集及 JPEG 跨块组帧；手动拍照支持对焦、连拍对齐融合，陪伴采样进行清晰度/曝光筛选与双分辨率上传；拆分快门、成片与上传结果，失败图缓存补传。",
       "sources": [
+        {
+          "type": "local_source",
+          "location": "../../项目/nuerobo/src/managers/camera/MjpegCaptureService.cpp",
+          "public": false,
+          "note": "已对照当前实现；源码事实不等于个人贡献。"
+        },
+        {
+          "type": "local_source",
+          "location": "../../项目/nuerobo/src/managers/camera/JpegFrameParser.cpp",
+          "public": false,
+          "note": "已对照当前实现；源码事实不等于个人贡献。"
+        },
         {
           "type": "local_source",
           "location": "../../项目/nuerobo/src/managers/camera/CameraManagerWorkflow.cpp",
           "public": false,
-          "note": "记录源码定位，不复制内部实现。"
+          "note": "已对照当前实现；源码事实不等于个人贡献。"
+        },
+        {
+          "type": "local_source",
+          "location": "../../项目/nuerobo/src/managers/camera/MultiFrameMerge.cpp",
+          "public": false,
+          "note": "已对照当前实现；源码事实不等于个人贡献。"
+        },
+        {
+          "type": "local_source",
+          "location": "../../项目/nuerobo/src/managers/camera/CameraManagerBacklog.cpp",
+          "public": false,
+          "note": "已对照当前实现；源码事实不等于个人贡献。"
         },
         {
           "type": "user_message",
@@ -137,7 +173,7 @@
         "decisions": [],
         "difficulties": [],
         "verification": [
-          "待补：相机链路实际调试或修改记录"
+          "待补：相机业务与采集实际调试或修改记录"
         ],
         "result": null
       },
@@ -149,14 +185,26 @@
     },
     {
       "id": "claim-linux-3",
-      "source_fact": "团队工程具备网络调度相关实现；源码只能支撑机制，尚不能证明该项为用户个人贡献。",
-      "candidate_wording": "【待补：确认本人在网络调度中的具体动作和验证】参与统一 HTTP 模块开发，采用双工作线程、三级优先级和最多 32 个等待请求的有界队列，处理队列满拒绝与异步结果回调。",
+      "source_fact": "团队工程具备异步网络与通信相关实现；源码只能支撑机制，尚不能证明该项为用户个人贡献。",
+      "candidate_wording": "【待补：确认本人在异步网络与通信中的具体动作和验证】参与 HTTP 双工作线程、优先级队列及队列容量控制，通过异步回调回流业务结果；角色切换区分空卡、归属错误和网络失败，图片通过 BLE 分包供 App 拉取。",
       "sources": [
         {
           "type": "local_source",
           "location": "../../项目/nuerobo/src/managers/network/NetworkManager.cpp",
           "public": false,
-          "note": "记录源码定位，不复制内部实现。"
+          "note": "已对照当前实现；源码事实不等于个人贡献。"
+        },
+        {
+          "type": "local_source",
+          "location": "../../项目/nuerobo/src/app/AppContext.cpp",
+          "public": false,
+          "note": "已对照当前实现；源码事实不等于个人贡献。"
+        },
+        {
+          "type": "local_source",
+          "location": "../../项目/nuerobo/src/managers/ble/BleManagerTransfer.cpp",
+          "public": false,
+          "note": "已对照当前实现；源码事实不等于个人贡献。"
         },
         {
           "type": "user_message",
@@ -173,7 +221,7 @@
         "decisions": [],
         "difficulties": [],
         "verification": [
-          "待补：网络调度实际调试或修改记录"
+          "待补：异步网络与通信实际调试或修改记录"
         ],
         "result": null
       },
@@ -185,14 +233,20 @@
     },
     {
       "id": "claim-linux-4",
-      "source_fact": "团队工程具备BLE 通信相关实现；源码只能支撑机制，尚不能证明该项为用户个人贡献。",
-      "candidate_wording": "【待补：确认本人在BLE 通信中的具体动作和验证】参与 BlueZ 广播、配对及 GATT 通信开发，将连接和绑定状态转换为设备事件，支持业务状态通知与 JPEG 图片分包传输。",
+      "source_fact": "团队工程具备扬声器与交互反馈相关实现；源码只能支撑机制，尚不能证明该项为用户个人贡献。",
+      "candidate_wording": "【待补：确认本人在扬声器与交互反馈中的具体动作和验证】参与业务提示音编排，联动角色切换、快门、模式切换和异常反馈；以优先级/FIFO 队列串行调度 mpg123/ALSA 播放，并实现音量持久化及 BLE 状态回传。",
       "sources": [
         {
           "type": "local_source",
-          "location": "../../项目/nuerobo/src/managers/ble/BleManagerTransfer.cpp",
+          "location": "../../项目/nuerobo/src/managers/audio/AudioManager.cpp",
           "public": false,
-          "note": "记录源码定位，不复制内部实现。"
+          "note": "已对照当前实现；源码事实不等于个人贡献。"
+        },
+        {
+          "type": "local_source",
+          "location": "../../项目/nuerobo/src/app/AppContext.cpp",
+          "public": false,
+          "note": "已对照当前实现；源码事实不等于个人贡献。"
         },
         {
           "type": "user_message",
@@ -209,7 +263,61 @@
         "decisions": [],
         "difficulties": [],
         "verification": [
-          "待补：BLE 通信实际调试或修改记录"
+          "待补：扬声器与交互反馈实际调试或修改记录"
+        ],
+        "result": null
+      },
+      "boundary": "团队已有能力与本人贡献分开；正式简历只保留本人能举证的动作。",
+      "risk_notes": [
+        "个人改动、项目时间和上板验收尚未确认。"
+      ],
+      "last_verified": null
+    },
+    {
+      "id": "claim-linux-5",
+      "source_fact": "团队工程具备红外与 NFC 联动相关实现；源码只能支撑机制，尚不能证明该项为用户个人贡献。",
+      "candidate_wording": "【待补：确认本人在红外与 NFC 联动中的具体动作和验证】参与 VL53L0X 用户态 I2C 校准与双阈值连续计数消抖、HR01 UART 帧解析/CRC 校验及 UID 去重；红外离仓恢复读卡轮询，刷卡经后端切换角色，放回发送 NFC 低功耗命令。",
+      "sources": [
+        {
+          "type": "local_source",
+          "location": "../../项目/nuerobo/src/managers/ir/IRManager.cpp",
+          "public": false,
+          "note": "已对照当前实现；源码事实不等于个人贡献。"
+        },
+        {
+          "type": "local_source",
+          "location": "../../项目/nuerobo/src/managers/nfc/NfcManager.cpp",
+          "public": false,
+          "note": "已对照当前实现；源码事实不等于个人贡献。"
+        },
+        {
+          "type": "local_source",
+          "location": "../../项目/nuerobo/src/managers/nfc/NfcProtocol.h",
+          "public": false,
+          "note": "已对照当前实现；源码事实不等于个人贡献。"
+        },
+        {
+          "type": "local_source",
+          "location": "../../项目/nuerobo/src/app/AppContext.cpp",
+          "public": false,
+          "note": "已对照当前实现；源码事实不等于个人贡献。"
+        },
+        {
+          "type": "user_message",
+          "location": "本聊天用户说明：团队代码；已有部分模块编译、调试或修改。",
+          "public": false
+        }
+      ],
+      "responsibility_level": "参与",
+      "verification_status": "待确认",
+      "allowed_uses": [
+        "内部简历草稿"
+      ],
+      "interview_details": {
+        "decisions": [],
+        "difficulties": [],
+        "verification": [
+          "待补：红外与 NFC 联动实际调试或修改记录"
         ],
         "result": null
       },
@@ -221,14 +329,20 @@
     },
     {
       "id": "claim-mcu-1",
-      "source_fact": "团队工程具备按键处理相关实现；源码只能支撑机制，尚不能证明该项为用户个人贡献。",
-      "candidate_wording": "【待补：确认本人在按键处理中的具体动作和验证】参与按键模块开发，采用定时中断置位和主循环扫描，实现 20ms 消抖、单击、双击、长按及组合键识别。",
+      "source_fact": "团队工程具备按键与事件相关实现；源码只能支撑机制，尚不能证明该项为用户个人贡献。",
+      "candidate_wording": "【待补：确认本人在按键与事件中的具体动作和验证】参与按键扫描，采用定时中断置位、主循环处理与 20ms 消抖，识别单击、双击、长按和组合键；区分固件按键事实与 Linux 层拍照、模式切换业务。",
       "sources": [
         {
           "type": "local_source",
           "location": "../../项目/PV32/prj/Bsp/Keyscan.c",
           "public": false,
-          "note": "记录源码定位，不复制内部实现。"
+          "note": "已对照当前实现；源码事实不等于个人贡献。"
+        },
+        {
+          "type": "local_source",
+          "location": "../../项目/nuerobo/src/core/DeviceFsm.cpp",
+          "public": false,
+          "note": "已对照当前实现；源码事实不等于个人贡献。"
         },
         {
           "type": "user_message",
@@ -245,7 +359,7 @@
         "decisions": [],
         "difficulties": [],
         "verification": [
-          "待补：按键处理实际调试或修改记录"
+          "待补：按键与事件实际调试或修改记录"
         ],
         "result": null
       },
@@ -258,13 +372,19 @@
     {
       "id": "claim-mcu-2",
       "source_fact": "团队工程具备主控通信相关实现；源码只能支撑机制，尚不能证明该项为用户个人贡献。",
-      "candidate_wording": "【待补：确认本人在主控通信中的具体动作和验证】参与 I²C 寄存器协议适配，以 GPIO 通知按键和充电事件；先读系统状态、再读事件快照，处理事件读后清除及通知释放。",
+      "candidate_wording": "【待补：确认本人在主控通信中的具体动作和验证】参与 I2C 寄存器协议适配，以 GPIO 通知主控读取事件；通过稳定状态复读与事件回执处理按键通知和释放，并将固件事件接入 Linux 状态机。",
       "sources": [
         {
           "type": "local_source",
           "location": "../../项目/nuerobo/src/managers/mcu/McuProtocol.cpp",
           "public": false,
-          "note": "记录源码定位，不复制内部实现。"
+          "note": "已对照当前实现；源码事实不等于个人贡献。"
+        },
+        {
+          "type": "local_source",
+          "location": "../../项目/PV32/prj/Src/app.c",
+          "public": false,
+          "note": "已对照当前实现；源码事实不等于个人贡献。"
         },
         {
           "type": "user_message",
@@ -294,13 +414,19 @@
     {
       "id": "claim-mcu-3",
       "source_fact": "团队工程具备电源管理相关实现；源码只能支撑机制，尚不能证明该项为用户个人贡献。",
-      "candidate_wording": "【待补：确认本人在电源管理中的具体动作和验证】参与开关机时序、电量计校准及显示控制，在不同电源状态切换 I²C 主从角色，并在关机请求后按固定延时控制主控断电。",
+      "candidate_wording": "【待补：确认本人在电源管理中的具体动作和验证】参与开关机时序、电量计校准及显示控制，在不同电源状态切换 I2C 主从角色；Linux 收到关机事件后执行软件收尾，MCU 按既定时序控制主控断电。",
       "sources": [
         {
           "type": "local_source",
           "location": "../../项目/PV32/prj/Src/app.c",
           "public": false,
-          "note": "记录源码定位，不复制内部实现。"
+          "note": "已对照当前实现；源码事实不等于个人贡献。"
+        },
+        {
+          "type": "local_source",
+          "location": "../../项目/nuerobo/src/managers/mcu/McuManager.cpp",
+          "public": false,
+          "note": "已对照当前实现；源码事实不等于个人贡献。"
         },
         {
           "type": "user_message",
@@ -330,13 +456,13 @@
     {
       "id": "claim-ai-1",
       "source_fact": "团队工程具备输入处理相关实现；源码只能支撑机制，尚不能证明该项为用户个人贡献。",
-      "candidate_wording": "【待补：确认本人在输入处理中的具体动作和验证】参与 IMU 数据处理，完成低通滤波、200Hz 至 50Hz 重采样和标准化，将 1.5 秒窗口转换为 75×6 模型输入，并导出标准化参数。",
+      "candidate_wording": "【待补：确认本人在输入处理中的具体动作和验证】参与低通滤波、200Hz 至 50Hz 重采样和标准化，将 1.5 秒六通道窗口转换为 75×6 输入；保存并复用训练侧标准化参数，核对端侧预处理一致性。",
       "sources": [
         {
           "type": "local_source",
           "location": "../../项目/IMU_Neurobo_NN/ToDevice/main_device.cpp",
           "public": false,
-          "note": "记录源码定位，不复制内部实现。"
+          "note": "已对照当前实现；源码事实不等于个人贡献。"
         },
         {
           "type": "user_message",
@@ -367,13 +493,19 @@
     {
       "id": "claim-ai-2",
       "source_fact": "团队工程具备模型推理相关实现；源码只能支撑机制，尚不能证明该项为用户个人贡献。",
-      "candidate_wording": "【待补：确认本人在模型推理中的具体动作和验证】参与 PyTorch MLP → ONNX → ncnn 转换与 C++ 推理链路开发，通过 Unix socket 接收样本，处理滑动窗口与多次推理结果的一致性判断。",
+      "candidate_wording": "【待补：确认本人在模型推理中的具体动作和验证】参与 PyTorch MLP → ONNX → ncnn 转换及 C++ 推理链路，通过 Unix socket 接收数据；在动作类别外保留置信度判定及空档处理。",
       "sources": [
         {
           "type": "local_source",
           "location": "../../项目/IMU_Neurobo_NN/export_ncnn.py",
           "public": false,
-          "note": "记录源码定位，不复制内部实现。"
+          "note": "已对照当前实现；源码事实不等于个人贡献。"
+        },
+        {
+          "type": "local_source",
+          "location": "../../项目/IMU_Neurobo_NN/ToDevice/main_device.cpp",
+          "public": false,
+          "note": "已对照当前实现；源码事实不等于个人贡献。"
         },
         {
           "type": "user_message",
@@ -403,14 +535,14 @@
     },
     {
       "id": "claim-ai-3",
-      "source_fact": "团队工程具备训练评估相关实现；源码只能支撑机制，尚不能证明该项为用户个人贡献。",
-      "candidate_wording": "【待补：确认本人在训练评估中的具体动作和验证】参与分层五折交叉验证、权重保存与评估结果整理；团队历史各折最佳验证准确率均值为 89.73%，个人训练与评估贡献待确认。",
+      "source_fact": "团队工程具备训练与评估相关实现；源码只能支撑机制，尚不能证明该项为用户个人贡献。",
+      "candidate_wording": "【待补：确认本人在训练与评估中的具体动作和验证】参与分层五折交叉验证、权重保存与评估结果汇总；团队历史记录中验证准确率均值为 89.73%，本人训练记录、设备实测及主应用集成待补充。",
       "sources": [
         {
           "type": "local_source",
           "location": "../../项目/IMU_Neurobo_NN/output/results_20260307_201255.json",
           "public": false,
-          "note": "记录源码定位，不复制内部实现。"
+          "note": "已对照当前实现；源码事实不等于个人贡献。"
         },
         {
           "type": "user_message",
@@ -427,7 +559,7 @@
         "decisions": [],
         "difficulties": [],
         "verification": [
-          "待补：训练评估实际调试或修改记录"
+          "待补：训练与评估实际调试或修改记录"
         ],
         "result": null
       },

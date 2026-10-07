@@ -13,16 +13,16 @@
       ],
       "skills": [
         [
-          "语言与工程",
-          "C / C++、Linux、CMake、Git、交叉编译"
+          "应用与工程",
+          "C / C++、Linux、CMake、Git、状态机、异步任务与资源管理"
         ],
         [
-          "应用技术",
-          "状态机、异步线程、HTTP 调度、BlueZ GATT、JPEG 处理"
+          "外设与交互",
+          "用户态 I2C / UART、V4L2 / MJPEG、ALSA、BlueZ GATT"
         ],
         [
-          "软硬件协作",
-          "I²C / GPIO、MCU 电源协作、IMU 输入及端侧推理"
+          "设备业务",
+          "角色切换、外设联动、休眠唤醒、HTTP 调度、端侧推理"
         ]
       ]
     },
@@ -36,16 +36,16 @@
       ],
       "skills": [
         [
-          "固件基础",
-          "C、PY32F002B、HAL、Keil、定时中断与裸机主循环"
+          "固件开发",
+          "C、PY32F002B、HAL、Keil、定时中断与主循环"
         ],
         [
           "外设与协议",
-          "I²C 主从角色切换、GPIO 事件通知、按键消抖、电量计"
+          "I2C 主从切换、GPIO 事件通知、UART 帧/CRC、按键消抖"
         ],
         [
-          "系统协作",
-          "Linux 主控通信、电源时序、寄存器协议、固件调试"
+          "系统协同",
+          "Linux / MCU 事件交互、电源时序、红外/NFC 联动"
         ]
       ]
     },
@@ -60,15 +60,15 @@
       "skills": [
         [
           "模型与数据",
-          "Python、PyTorch、SciPy、MLP、分层交叉验证"
+          "Python、PyTorch、SciPy、MLP、交叉验证、时序预处理"
         ],
         [
-          "部署链路",
-          "ONNX、ncnn、C++、交叉编译、标准化参数导出"
+          "部署与视觉",
+          "ONNX、ncnn、C++、V4L2、JPEG、多帧对齐融合"
         ],
         [
-          "设备工程",
-          "IMU 滤波与重采样、Unix socket、Linux / MCU 协作"
+          "设备集成",
+          "IMU 滤波/重采样、Unix socket、事件驱动与外设联动"
         ]
       ]
     }

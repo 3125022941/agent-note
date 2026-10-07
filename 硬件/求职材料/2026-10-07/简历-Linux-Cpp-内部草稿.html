@@ -161,41 +161,40 @@
       <p class="intro"><strong>已确认实践：</strong>团队工程的部分模块编译、调试或修改（具体范围与验证待补）。</p>
     </section>
     <section class="section" data-project="linux">
-    <div class="company"><div class="company-name">RK3506 智能设备 Linux 应用</div><div class="company-meta">时间待补充</div></div>
+    <div class="company"><div class="company-name">RK3506 智能陪伴设备 Linux 应用</div><div class="company-meta">时间待补充</div></div>
     <article class="project">
-      <p class="tech">C++17 / Linux / BlueZ / OpenCV / HTTP / CMake</p>
-      <p class="intro">团队项目：基于状态机、事件队列与外设管理模块，组织设备工作、休眠和关机流程。</p>
-      <ul><li data-claim="claim-linux-1"><strong>状态与恢复：</strong><span class="pending">【待确认】</span>参与设备状态编排及模块生命周期开发，将异步执行结果回流至应用层；普通模块采用降级、局部重启，关键 MCU 故障交由进程守护层恢复。</li>
-<li data-claim="claim-linux-2"><strong>相机链路：</strong><span class="pending">【待确认】</span>参与流式拍照与上传链路开发，处理 JPEG 帧边界、清晰度和曝光评估；分阶段报告采集与上传结果，支持上传重试及失败图片落盘。</li>
-<li data-claim="claim-linux-3"><strong>网络调度：</strong><span class="pending">【待确认】</span>参与统一 HTTP 模块开发，采用双工作线程、三级优先级和最多 32 个等待请求的有界队列，处理队列满拒绝与异步结果回调。</li>
-<li data-claim="claim-linux-4"><strong>BLE 通信：</strong><span class="pending">【待确认】</span>参与 BlueZ 广播、配对及 GATT 通信开发，将连接和绑定状态转换为设备事件，支持业务状态通知与 JPEG 图片分包传输。</li></ul>
+      <p class="tech">C++17 / Linux / I2C / UART / V4L2 / ALSA / BlueZ / HTTP</p>
+      <p class="intro">团队项目：围绕玩偶识别、角色切换、拍照与陪伴业务，联动红外、NFC、相机、IMU、扬声器、灯效及 MCU。</p>
+      <ul><li data-claim="claim-linux-1"><strong>业务状态与休眠：</strong><span class="pending">【待确认】</span>参与事件驱动业务编排，以状态机组织角色切换、拍照与陪伴模式；按离仓告警、等待刷卡、睡眠分阶段计时，并协调外设休眠、按键唤醒与 BLE 保活。</li>
+<li data-claim="claim-linux-5"><strong>红外与 NFC 联动：</strong><span class="pending">【待确认】</span>参与 VL53L0X 用户态 I2C 校准与双阈值连续计数消抖、HR01 UART 帧解析/CRC 校验及 UID 去重；红外离仓恢复读卡轮询，刷卡经后端切换角色，放回发送 NFC 低功耗命令。</li>
+<li data-claim="claim-linux-2"><strong>相机业务与采集：</strong><span class="pending">【待确认】</span>参与 V4L2/MJPEG 采集及 JPEG 跨块组帧；手动拍照支持对焦、连拍对齐融合，陪伴采样进行清晰度/曝光筛选与双分辨率上传；拆分快门、成片与上传结果，失败图缓存补传。</li>
+<li data-claim="claim-linux-4"><strong>扬声器与交互反馈：</strong><span class="pending">【待确认】</span>参与业务提示音编排，联动角色切换、快门、模式切换和异常反馈；以优先级/FIFO 队列串行调度 mpg123/ALSA 播放，并实现音量持久化及 BLE 状态回传。</li>
+<li data-claim="claim-linux-3"><strong>异步网络与通信：</strong><span class="pending">【待确认】</span>参与 HTTP 双工作线程、优先级队列及队列容量控制，通过异步回调回流业务结果；角色切换区分空卡、归属错误和网络失败，图片通过 BLE 分包供 App 拉取。</li></ul>
     </article>
   </section>
 <section class="section" data-project="mcu">
-    <div class="company"><div class="company-name">PY32 外置 MCU 固件与主控协作</div><div class="company-meta">时间待补充</div></div>
+    <div class="company"><div class="company-name">PY32 常驻 MCU 固件与主控协议</div><div class="company-meta">时间待补充</div></div>
     <article class="project">
-      <p class="tech">C / PY32F002B / HAL / I²C / GPIO / Keil MDK-ARM</p>
-      <p class="intro">团队项目：裸机主循环配合定时中断，承担按键、电源时序、电量计及灯效控制，通过 I²C 与 Linux 主控协作。</p>
-      <ul><li data-claim="claim-mcu-1"><strong>按键处理：</strong><span class="pending">【待确认】</span>参与按键模块开发，采用定时中断置位和主循环扫描，实现 20ms 消抖、单击、双击、长按及组合键识别。</li>
-<li data-claim="claim-mcu-2"><strong>主控通信：</strong><span class="pending">【待确认】</span>参与 I²C 寄存器协议适配，以 GPIO 通知按键和充电事件；先读系统状态、再读事件快照，处理事件读后清除及通知释放。</li>
-<li data-claim="claim-mcu-3"><strong>电源管理：</strong><span class="pending">【待确认】</span>参与开关机时序、电量计校准及显示控制，在不同电源状态切换 I²C 主从角色，并在关机请求后按固定延时控制主控断电。</li></ul>
+      <p class="tech">C / PY32F002B / HAL / I2C / GPIO / Keil MDK-ARM</p>
+      <p class="intro">团队项目：以主循环和定时中断实现常驻按键、电源时序、电量计及灯效控制，通过 I2C 与 Linux 主控协同。</p>
+      <ul><li data-claim="claim-mcu-2"><strong>主控通信：</strong><span class="pending">【待确认】</span>参与 I2C 寄存器协议适配，以 GPIO 通知主控读取事件；通过稳定状态复读与事件回执处理按键通知和释放，并将固件事件接入 Linux 状态机。</li>
+<li data-claim="claim-mcu-3"><strong>电源管理：</strong><span class="pending">【待确认】</span>参与开关机时序、电量计校准及显示控制，在不同电源状态切换 I2C 主从角色；Linux 收到关机事件后执行软件收尾，MCU 按既定时序控制主控断电。</li></ul>
     </article>
   </section>
 <section class="section" data-project="ai">
-    <div class="company"><div class="company-name">IMU 动作分类与 ncnn 端侧推理</div><div class="company-meta">时间待补充</div></div>
+    <div class="company"><div class="company-name">IMU 动作识别与 ncnn 端侧推理</div><div class="company-meta">时间待补充</div></div>
     <article class="project">
       <p class="tech">Python / PyTorch / SciPy / ONNX / ncnn / C++11</p>
-      <p class="intro">团队项目：六通道 IMU 数据输入，固定窗口五类动作分类；包含模型训练、格式导出与独立 C++ 推理程序。</p>
-      <ul><li data-claim="claim-ai-1"><strong>输入处理：</strong><span class="pending">【待确认】</span>参与 IMU 数据处理，完成低通滤波、200Hz 至 50Hz 重采样和标准化，将 1.5 秒窗口转换为 75×6 模型输入，并导出标准化参数。</li>
-<li data-claim="claim-ai-2"><strong>模型推理：</strong><span class="pending">【待确认】</span>参与 PyTorch MLP → ONNX → ncnn 转换与 C++ 推理链路开发，通过 Unix socket 接收样本，处理滑动窗口与多次推理结果的一致性判断。</li>
-<li data-claim="claim-ai-3"><strong>训练评估：</strong><span class="pending">【待确认】</span>参与分层五折交叉验证、权重保存与评估结果整理；团队历史各折最佳验证准确率均值为 89.73%，个人训练与评估贡献待确认。</li></ul>
+      <p class="intro">团队项目：六通道 IMU 时序输入、固定窗口多类动作识别，包含训练、格式转换和独立 C++ 推理程序。</p>
+      <ul><li data-claim="claim-ai-1"><strong>输入处理：</strong><span class="pending">【待确认】</span>参与低通滤波、200Hz 至 50Hz 重采样和标准化，将 1.5 秒六通道窗口转换为 75×6 输入；保存并复用训练侧标准化参数，核对端侧预处理一致性。</li>
+<li data-claim="claim-ai-2"><strong>模型推理：</strong><span class="pending">【待确认】</span>参与 PyTorch MLP → ONNX → ncnn 转换及 C++ 推理链路，通过 Unix socket 接收数据；在动作类别外保留置信度判定及空档处理。</li></ul>
     </article>
   </section>
     <section class="section">
       <h2 class="section-title">相关技术 <span class="pending">（掌握程度待确认）</span></h2>
-      <div><strong>语言与工程：</strong>C / C++、Linux、CMake、Git、交叉编译</div>
-<div><strong>应用技术：</strong>状态机、异步线程、HTTP 调度、BlueZ GATT、JPEG 处理</div>
-<div><strong>软硬件协作：</strong>I²C / GPIO、MCU 电源协作、IMU 输入及端侧推理</div>
+      <div><strong>应用与工程：</strong>C / C++、Linux、CMake、Git、状态机、异步任务与资源管理</div>
+<div><strong>外设与交互：</strong>用户态 I2C / UART、V4L2 / MJPEG、ALSA、BlueZ GATT</div>
+<div><strong>设备业务：</strong>角色切换、外设联动、休眠唤醒、HTTP 调度、端侧推理</div>
     </section>
     <p class="footer-note">项目边界：团队代码；独立 IMU 分类器接入新应用、整机验收及板端性能尚未确认。89.73% 为历史离线验证指标。</p>
   </main>

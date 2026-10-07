@@ -2,7 +2,7 @@
   {
     "key": "Linux-Cpp",
     "screen": {
-      "fill": 95.7,
+      "fill": 92,
       "overflowPx": 0,
       "width": 793.6875,
       "height": 1122.515625,
@@ -29,8 +29,8 @@
       "localSave": true
     },
     "print": {
-      "usedHeight": 1020.14,
-      "fill": 95.7,
+      "usedHeight": 980.64,
+      "fill": 92,
       "toolbarHidden": true,
       "horizontalOverflow": [],
       "fontPt": 10.5
@@ -39,7 +39,7 @@
   {
     "key": "MCU",
     "screen": {
-      "fill": 95.7,
+      "fill": 92,
       "overflowPx": 0,
       "width": 793.6875,
       "height": 1122.515625,
@@ -66,8 +66,8 @@
       "localSave": true
     },
     "print": {
-      "usedHeight": 1020.14,
-      "fill": 95.7,
+      "usedHeight": 980.64,
+      "fill": 92,
       "toolbarHidden": true,
       "horizontalOverflow": [],
       "fontPt": 10.5
@@ -76,7 +76,7 @@
   {
     "key": "Edge-AI",
     "screen": {
-      "fill": 95.7,
+      "fill": 92,
       "overflowPx": 0,
       "width": 793.6875,
       "height": 1122.515625,
@@ -103,8 +103,8 @@
       "localSave": true
     },
     "print": {
-      "usedHeight": 1020.14,
-      "fill": 95.7,
+      "usedHeight": 980.64,
+      "fill": 92,
       "toolbarHidden": true,
       "horizontalOverflow": [],
       "fontPt": 10.5
