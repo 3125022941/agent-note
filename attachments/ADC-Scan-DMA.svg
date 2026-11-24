@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="380" viewBox="0 0 880 380">
+  <defs>
+    <marker id="arrow3" markerWidth="10" markerHeight="10" refX="8" refY="4" orient="auto">
+      <path d="M0,0 L8,4 L0,8 z" fill="#2f6fd0"/>
+    </marker>
+  </defs>
+  <rect width="880" height="380" rx="12" fill="#ffffff" stroke="#e5e7eb"/>
+  <text x="32" y="44" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="20" font-weight="700" fill="#1f2937">多通道 Scan + DMA：CPU 不搬数据</text>
+  <text x="32" y="70" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="14" fill="#6b7280">ADC 扫完一轮，DMA 自动把结果依次放进数组，CPU 只读结果</text>
+
+  <rect x="40" y="110" width="190" height="120" rx="10" fill="#eef4ff" stroke="#2f6fd0" stroke-width="2"/>
+  <text x="60" y="140" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="15" font-weight="700" fill="#1f2937">ADC1（Scan）</text>
+  <text x="60" y="172" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="13" fill="#374151">Rank1　IN1 → PA1</text>
+  <text x="60" y="200" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="13" fill="#374151">Rank2　Vrefint</text>
+
+  <line x1="230" y1="170" x2="272" y2="170" stroke="#2f6fd0" stroke-width="2" marker-end="url(#arrow3)"/>
+
+  <rect x="280" y="140" width="150" height="60" rx="8" fill="#f9fafb" stroke="#9ca3af" stroke-width="2"/>
+  <text x="355" y="176" text-anchor="middle" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="14" fill="#1f2937">DR 数据寄存器</text>
+
+  <line x1="430" y1="170" x2="468" y2="170" stroke="#2f6fd0" stroke-width="2" marker-end="url(#arrow3)"/>
+
+  <rect x="475" y="125" width="150" height="90" rx="10" fill="#ecfdf5" stroke="#16a34a" stroke-width="2"/>
+  <text x="550" y="160" text-anchor="middle" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="15" font-weight="700" fill="#166534">DMA</text>
+  <text x="550" y="186" text-anchor="middle" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="13" fill="#166534">循环模式 · 半字</text>
+
+  <line x1="625" y1="170" x2="662" y2="170" stroke="#2f6fd0" stroke-width="2" marker-end="url(#arrow3)"/>
+
+  <rect x="670" y="105" width="170" height="130" rx="10" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+  <text x="755" y="130" text-anchor="middle" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="14" font-weight="700" fill="#1f2937">adc_buf[2]</text>
+  <rect x="690" y="145" width="130" height="34" rx="4" fill="#ffffff" stroke="#e5e7eb"/>
+  <text x="755" y="167" text-anchor="middle" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="13" fill="#374151">[0] PA1</text>
+  <rect x="690" y="188" width="130" height="34" rx="4" fill="#ffffff" stroke="#e5e7eb"/>
+  <text x="755" y="210" text-anchor="middle" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="13" fill="#374151">[1] Vrefint</text>
+
+  <path d="M755,235 L755,292 L550,292 L550,219" fill="none" stroke="#9ca3af" stroke-width="2" stroke-dasharray="5 4" marker-end="url(#arrow3)"/>
+  <text x="640" y="312" text-anchor="middle" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="13" fill="#6b7280">循环覆盖，永远是最新值</text>
+
+  <text x="40" y="348" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="14" fill="#6b7280">开了 Scan 就必须配 DMA：不开的话后一个通道转换完，前一个结果已经被覆盖了。</text>
+</svg>

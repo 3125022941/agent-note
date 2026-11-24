@@ -1,0 +1,24 @@
+{
+  "date": "2026-11-11",
+  "titles": [
+    "今天 GitHub 热门，我建议先看这 5 个项目",
+    "今天的 GitHub，真正值得点开的 5 个项目",
+    "GitHub 今日热榜拆解：这 5 个项目最值得细看"
+  ],
+  "recommended_title": "今天 GitHub 热门，我建议先看这 5 个项目",
+  "body": "今天把 GitHub Trending 认真过了一遍，发现现在的热门项目已经不只是“谁更会调模型”，而是在比谁更像能接进真实工作流的工具。\n\n我最后筛出 5 个最值得看的方向：\n1. meta/astryx\n2. ZhuLinsen/daily_stock_analysis\n3. GoogleChrome/modern-web-guidance-src\n4. shadcn/improve\n5. addyosmani/agent-skills\n\n我自己的结论是：今天 GitHub 最值得关注的，不是最炫的 demo，而是那些能直接嵌进真实工作流、能复用、能交付的项目。",
+  "tags": [
+    "#GitHub",
+    "#开源项目",
+    "#AI工具",
+    "#AI代理",
+    "#效率工具",
+    "#自动化工作流",
+    "#内容自动化",
+    "#程序员日常",
+    "#独立开发者",
+    "#产品观察",
+    "#技术趋势",
+    "#值得收藏"
+  ]
+}

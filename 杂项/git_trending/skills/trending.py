@@ -334,8 +334,8 @@ def paste_avatar(image: Image.Image, path: Path):
     if not path.exists():
         return
     avatar = Image.open(path).convert("RGBA")
-    avatar.thumbnail((155, 185))
-    image.alpha_composite(avatar, (905, 1168))
+    avatar.thumbnail((120, 149))
+    image.alpha_composite(avatar, (945, 1201))
 
 
 def render_cover_image(prompt_payload: dict, path: Path, target_date: date | None = None) -> None:

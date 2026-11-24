@@ -1,0 +1,7 @@
+{
+    "files.associations": {
+        "sstream": "cpp",
+        "regex": "cpp"
+    },
+    "cmake.sourceDirectory": "F:/obsidian_agent/agent/硬件/项目/nuerobo"
+}

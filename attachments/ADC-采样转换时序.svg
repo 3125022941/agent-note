@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="420" viewBox="0 0 900 420">
+  <rect width="900" height="420" rx="12" fill="#ffffff" stroke="#e5e7eb"/>
+  <text x="32" y="44" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="20" font-weight="700" fill="#1f2937">一次转换的时间构成</text>
+  <text x="32" y="72" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="14" fill="#6b7280">STM32F411，ADC 时钟 25MHz，12 位分辨率</text>
+
+  <rect x="60" y="104" width="480" height="52" fill="#e8f1ff" stroke="#2f6fd0"/>
+  <rect x="540" y="104" width="240" height="52" fill="#fff1e6" stroke="#d97706"/>
+  <text x="300" y="136" text-anchor="middle" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="15" fill="#1f2937">采样保持 · 84 cycles</text>
+  <text x="660" y="136" text-anchor="middle" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="15" fill="#1f2937">逐次逼近 · 12 cycles</text>
+
+  <line x1="60" y1="176" x2="780" y2="176" stroke="#9ca3af"/>
+  <line x1="60" y1="176" x2="60" y2="188" stroke="#9ca3af"/>
+  <line x1="540" y1="176" x2="540" y2="188" stroke="#9ca3af"/>
+  <line x1="780" y1="176" x2="780" y2="188" stroke="#9ca3af"/>
+  <text x="60" y="206" text-anchor="middle" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="13" fill="#6b7280">0</text>
+  <text x="540" y="206" text-anchor="middle" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="13" fill="#6b7280">3.36us</text>
+  <text x="780" y="206" text-anchor="middle" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="13" fill="#6b7280">3.84us</text>
+
+  <line x1="60" y1="330" x2="540" y2="330" stroke="#d1d5db"/>
+  <line x1="60" y1="230" x2="540" y2="230" stroke="#9ca3af" stroke-dasharray="6 4"/>
+  <text x="66" y="223" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="13" fill="#6b7280">Vin</text>
+  <path d="M60,330 C160,326 280,312 380,278 C450,252 510,236 540,232" fill="none" stroke="#2f6fd0" stroke-width="3"/>
+  <line x1="540" y1="230" x2="540" y2="336" stroke="#d1d5db" stroke-dasharray="4 4"/>
+  <text x="120" y="320" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="13" fill="#2f6fd0">Vc</text>
+
+  <text x="562" y="236" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="13" fill="#6b7280">采样结束时 Vc 越接近 Vin，</text>
+  <text x="562" y="258" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="13" fill="#6b7280">量化误差越小。</text>
+
+  <text x="60" y="398" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="16" fill="#1f2937">t = (84 + 12) / 25MHz = 3.84us　　单通道最高约 260ksps</text>
+</svg>

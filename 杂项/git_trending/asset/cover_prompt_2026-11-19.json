@@ -1,0 +1,24 @@
+{
+  "date": "2026-11-19",
+  "headline_top": "本周的",
+  "headline_main": "GitHub",
+  "subtitle": "大家在关注什么好东西",
+  "top_repos": [
+    "cursor/plugins",
+    "HKUDS/CLI-Anything",
+    "mvanhorn/last30days-skill",
+    "getarcaneapp/arcane",
+    "NVIDIA/SkillEvaluator"
+  ],
+  "display_repos": [
+    "cursor/plugins",
+    "HKUDS/CLI-Anything",
+    "mvanhorn/last30days-skill",
+    "getarcaneapp/arcane",
+    "NVIDIA/SkillEvaluator"
+  ],
+  "avatar_reference_path": "F:\\obsidian_agent\\agent\\杂项\\git_trending\\asset\\reference_avatar.png",
+  "prompt": "请渲染一张 4:5 竖版黑金科技封面，构图尽量贴近参考图：顶部细金线与中心强光，下落的金色光束；中部为白色‘本周的’、金色超大‘GitHub’、白色副标题‘大家在关注什么好东西’；底部是圆角描金黑卡片，按 2+1+2 放置五个仓库名，中心项目金色放大；左下角显示日期，右下角使用固定人物头像徽标。项目名依次是：cursor/plugins、HKUDS/CLI-Anything、mvanhorn/last30days-skill、getarcaneapp/arcane、NVIDIA/SkillEvaluator。",
+  "summary_error": "Error code: 401 - {'error': {'message': 'Authentication Fails, Your api key: ****04fc is invalid (request_id: 2a649066-cfd5-4c55-925f-b07873330f78)', 'type': 'authentication_error', 'param': None, 'code': 'invalid_request_error'}}",
+  "featured_repo_source": "summary_top5"
+}

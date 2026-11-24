@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="420" viewBox="0 0 760 420">
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="4" orient="auto">
+      <path d="M0,0 L8,4 L0,8 z" fill="#2f6fd0"/>
+    </marker>
+  </defs>
+  <rect width="760" height="420" rx="12" fill="#ffffff" stroke="#e5e7eb"/>
+  <text x="32" y="44" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="20" font-weight="700" fill="#1f2937">电位器接法：抽头进 PA1</text>
+  <text x="32" y="70" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="14" fill="#6b7280">两端接 3V3 / GND，拧动改变分压比，raw 在 0~4095 之间走</text>
+
+  <line x1="110" y1="100" x2="500" y2="100" stroke="#dc2626" stroke-width="4"/>
+  <text x="64" y="107" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="15" fill="#dc2626">3V3</text>
+  <line x1="110" y1="350" x2="500" y2="350" stroke="#374151" stroke-width="4"/>
+  <text x="54" y="357" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="15" fill="#374151">GND</text>
+
+  <line x1="320" y1="100" x2="320" y2="140" stroke="#374151" stroke-width="2"/>
+  <rect x="290" y="140" width="60" height="170" rx="6" fill="#f3f4f6" stroke="#9ca3af" stroke-width="2"/>
+  <line x1="320" y1="310" x2="320" y2="350" stroke="#374151" stroke-width="2"/>
+
+  <text x="360" y="170" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="14" fill="#6b7280">R上</text>
+  <text x="360" y="300" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="14" fill="#6b7280">R下</text>
+
+  <line x1="430" y1="225" x2="354" y2="225" stroke="#2f6fd0" stroke-width="2" marker-end="url(#arrow)"/>
+  <line x1="430" y1="225" x2="560" y2="225" stroke="#2f6fd0" stroke-width="2"/>
+  <text x="360" y="215" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="13" fill="#2f6fd0">抽头 wiper</text>
+
+  <rect x="560" y="190" width="160" height="70" rx="8" fill="#eef4ff" stroke="#2f6fd0" stroke-width="2"/>
+  <text x="640" y="220" text-anchor="middle" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="15" font-weight="700" fill="#1f2937">ADC1_IN1</text>
+  <text x="640" y="243" text-anchor="middle" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="13" fill="#6b7280">PA1 · 12bit</text>
+
+  <text x="40" y="378" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="13" fill="#6b7280">100k + 100k 分压时源阻抗 50k，采样时间给到 480 cycles 才准；面包板上用 10k 电位器，84 cycles 就够。</text>
+  <text x="40" y="404" font-family="Microsoft YaHei, Segoe UI, sans-serif" font-size="16" fill="#1f2937">V_PA1 = 3.3V × R下 / (R上 + R下)　　raw = V_PA1 / 3.3V × 4095</text>
+</svg>

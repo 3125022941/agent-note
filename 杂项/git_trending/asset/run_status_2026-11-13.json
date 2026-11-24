@@ -1,0 +1,56 @@
+{
+  "date": "2026-11-13",
+  "steps": {
+    "fetch_trending": {
+      "success": true
+    },
+    "save_raw_list": {
+      "success": true
+    },
+    "deepseek_summary": {
+      "success": false,
+      "reason": "Error code: 401 - {'error': {'message': 'Authentication Fails, Your api key: ****04fc is invalid (request_id: 6a8d3266-754c-404d-9171-56a7bdfab031)', 'type': 'authentication_error', 'param': None, 'code': 'invalid_request_error'}}"
+    },
+    "save_markdown": {
+      "success": true
+    },
+    "save_cover_prompt": {
+      "success": true
+    },
+    "save_cover_image": {
+      "success": true
+    },
+    "send_email": {
+      "success": false,
+      "skipped": true,
+      "reason": "按要求不发送邮件"
+    },
+    "social_cards": {
+      "success": true,
+      "screenshot_success": true,
+      "render_success": true,
+      "validation_success": true
+    },
+    "publish_copy": {
+      "success": true
+    }
+  },
+  "outputs": {
+    "raw_list": "F:\\obsidian_agent\\agent\\杂项\\git_trending\\asset\\trending_raw_2026-11-13.json",
+    "markdown": "F:\\obsidian_agent\\agent\\杂项\\git_trending\\asset\\trending_2026-11-13.md",
+    "cover_prompt": "F:\\obsidian_agent\\agent\\杂项\\git_trending\\asset\\cover_prompt_2026-11-13.json",
+    "cover_image": "F:\\obsidian_agent\\agent\\杂项\\git_trending\\asset\\cover_2026-11-13.png",
+    "run_status": "F:\\obsidian_agent\\agent\\杂项\\git_trending\\asset\\run_status_2026-11-13.json",
+    "social_cards_dir": "F:\\obsidian_agent\\agent\\杂项\\git_trending\\social-card-github-trending-2026-11-13",
+    "social_cards_html": "F:\\obsidian_agent\\agent\\杂项\\git_trending\\social-card-github-trending-2026-11-13\\index.html",
+    "social_cards_render_script": "F:\\obsidian_agent\\agent\\杂项\\git_trending\\social-card-github-trending-2026-11-13\\render.cjs",
+    "social_cards_validation": "F:\\obsidian_agent\\agent\\杂项\\git_trending\\social-card-github-trending-2026-11-13\\validation.json",
+    "social_cards_render_stdout": "",
+    "social_cards_render_stderr": "",
+    "publish_copy": "F:\\obsidian_agent\\agent\\杂项\\git_trending\\asset\\publish_2026-11-13.json"
+  },
+  "warnings": [],
+  "errors": [
+    "DeepSeek 摘要生成失败：Error code: 401 - {'error': {'message': 'Authentication Fails, Your api key: ****04fc is invalid (request_id: 6a8d3266-754c-404d-9171-56a7bdfab031)', 'type': 'authentication_error', 'param': None, 'code': 'invalid_request_error'}}"
+  ]
+}

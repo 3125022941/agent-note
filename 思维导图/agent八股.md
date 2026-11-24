@@ -1,5 +1,5 @@
 ---
-path: 思维导图/agent八股.md
+path: 面经/agent八股.md
 tags:
   - simplemindmap
 ---

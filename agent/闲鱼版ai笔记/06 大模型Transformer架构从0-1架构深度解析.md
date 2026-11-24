@@ -1,4 +1,4 @@
-﻿# 【Transformer入门到实战】transformer基本介绍和常见激活函数
+# 【Transformer入门到实战】transformer基本介绍和常见激活函数
 
 暂时无法在飞书文档外展示此内容
 
