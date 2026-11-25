@@ -81,8 +81,36 @@
 ![](https://no-chicken.com/images/FryPi/5.4/unicode_to_str.png)
 
 ![](https://no-chicken.com/images/FryPi/5.4/iconfont_show.png)
+## 4. 事件与回调函数（不推荐）
 
+在SquareLine中也能设置事件和回调函数，例如`button`按下的事件，触发相关函数，但是不推荐，因为导出的相关代码的比较乱，建议自己按照LVGL的手册写。最好只SquareLine生成一些组件的创建和初始化的代码。
 
+我们来试一下给`button`按下加入一个事件吧，即按下`button`就让`slider`的数值加10
+
+首先创建`slider`，然后选中`button`，添加事件为按下事件，回调函数为增加`slider`的值
+
+![](https://no-chicken.com/images/FryPi/5.4/btn_cb.png)
+
+然后点击运行，点击button即可让slider的值增加了~
+## 5. 在SquareLine中运行
+
+点击右上角运行键即可运行~
+
+## 6. 导出代码
+
+设置导出路径
+
+![](https://no-chicken.com/images/FryPi/5.4/proj_set.png)
+
+点击导出export ui file即可
+
+![](https://no-chicken.com/images/FryPi/5.4/export.png)
+
+![](https://no-chicken.com/images/FryPi/5.4/export_files.png)
+
+## 7. 导入关键代码进仿真
+
+移植代码部分，就需要对LVGL有一定的了解了，SquareLine主要是提供一个快速生成组件初始化的一些代码，直接复制然后更改一些即可。
 
 
 
