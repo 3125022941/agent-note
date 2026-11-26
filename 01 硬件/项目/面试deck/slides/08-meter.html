@@ -24,8 +24,8 @@
 
   /* 右：链路 */
   .chaincol{display:flex;flex-direction:column;justify-content:center;gap:0}
-  .layer{border-left:3px solid var(--rule);padding:16px 0 16px 26px;position:relative}
-  .layer::before{content:'';position:absolute;left:-7px;top:26px;width:11px;height:11px;
+  .layer{border-left:3px solid var(--rule);padding:11px 0 11px 26px;position:relative}
+  .layer::before{content:'';position:absolute;left:-7px;top:21px;width:11px;height:11px;
                  border-radius:50%;background:var(--panel);border:2px solid var(--ink3)}
   .layer.key{border-left-color:var(--signal)}
   .layer.key::before{border-color:var(--signal);background:var(--signal)}
@@ -86,7 +86,7 @@
 
       <div class="layer">
         <div class="h">TIM5 触发 DAC + DMA 出波形</div>
-        <div class="b">正弦 / 三角 / 方波，调 PSC 与 ARR 切频率；自写 ST7789 驱动，画点线矩形与游标。</div>
+        <div class="b">正弦 / 三角 / 方波，调 PSC 与 ARR 切频率；自写 ST7789 驱动与游标取值。</div>
         <div class="m">→ 示波器 + 信号源 + 万用表三合一</div>
       </div>
     </div>

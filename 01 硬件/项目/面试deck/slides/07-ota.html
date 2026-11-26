@@ -8,10 +8,10 @@
   .head{margin-top:26px}
   .head h2{font-size:72px}
 
-  .wrap{flex:1;display:grid;grid-template-columns:1fr 760px;gap:80px;margin-top:28px;min-height:0}
+  .wrap{flex:1;display:grid;grid-template-columns:1fr 760px;gap:80px;margin-top:28px;min-height:0;align-items:center}
 
   /* 左：队列示意 */
-  .queue{display:flex;flex-direction:column;justify-content:flex-start}
+  .queue{display:flex;flex-direction:column;justify-content:center}
   .qcap{font-family:var(--mono);font-size:16px;letter-spacing:.1em;color:var(--deep);
         border-bottom:1px solid var(--ink);padding-bottom:10px;margin-bottom:34px}
   .flow{display:flex;align-items:center;gap:0}
@@ -24,11 +24,11 @@
   .qbox .hdr{display:flex;justify-content:space-between;font-family:var(--mono);
              font-size:16px;letter-spacing:.06em;color:var(--deep);margin-bottom:14px}
   .cells{display:grid;grid-template-columns:repeat(32,1fr);gap:3px}
-  .cells i{display:block;height:24px;background:#CFCCC2}
+  .cells i{display:block;height:34px;background:#CFCCC2}
   .cells i.p1{background:var(--ink)}
   .cells i.p2{background:#6E6D63}
   .cells i.p3{background:#B5B2A7}
-  .cells i.empty{background:transparent;border:1px dashed #B5B2A7;height:24px}
+  .cells i.empty{background:transparent;border:1px dashed #B5B2A7;height:32px}
   .legend{display:flex;gap:26px;margin-top:16px;font-family:var(--mono);font-size:16px;color:var(--deep)}
   .legend span{display:flex;align-items:center;gap:8px}
   .legend b{display:block;width:14px;height:14px}
@@ -37,7 +37,7 @@
   .wk{border:1px solid var(--ink);padding:12px 16px;font-family:var(--mono);font-size:16px;background:var(--panel)}
 
   /* 右：OTA */
-  .ota{display:flex;flex-direction:column;justify-content:flex-start}
+  .ota{display:flex;flex-direction:column;justify-content:center}
   .ota .qcap{margin-bottom:26px}
   .rule{display:grid;grid-template-columns:44px 1fr;gap:20px;padding:20px 0;border-bottom:1px solid var(--rule)}
   .rule:last-child{border-bottom:none}
@@ -87,7 +87,7 @@
         </div>
       </div>
       <div style="font-size:24px;line-height:1.55;color:var(--ink2);margin-top:34px;border-top:1px solid var(--rule);padding-top:20px">
-        队列满时不无限建线程，而是<b style="color:#16160F">限定资源边界</b>；停止时逐条结算待执行请求，避免回调指向已析构的对象。
+        队列满时不无限建线程，而是<b style="color:#16160F">限定资源边界</b>；停止时逐条结算待执行请求。
       </div>
     </div>
 

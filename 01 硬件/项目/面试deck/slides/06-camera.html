@@ -58,7 +58,7 @@
         <span class="ar">→</span>
         <div class="no">SEG 01</div>
         <div class="t">MJPEG 流</div>
-        <div class="d">相机连续输出，一次读到的是<b>数据块</b>，不是一张图。</div>
+        <div class="d">输出的是<b>数据块</b>，不是一张图。</div>
         <div class="io">→ chunk</div>
       </div>
 
@@ -66,7 +66,7 @@
         <span class="ar">→</span>
         <div class="no">SEG 02</div>
         <div class="t">帧边界重组</div>
-        <div class="d">按 JPEG 起止标记切分，缓存拼出完整一帧。</div>
+        <div class="d">按起止标记切分，拼出完整帧。</div>
         <div class="io">→ frame</div>
       </div>
 
@@ -74,7 +74,7 @@
         <span class="ar">→</span>
         <div class="no">SEG 03</div>
         <div class="t">画质门控</div>
-        <div class="d">拉普拉斯方差判清晰度，过曝与欠曝比例做二次筛。</div>
+        <div class="d">拉普拉斯方差判清晰，过曝欠曝再筛。</div>
         <div class="io">→ accept / reject</div>
       </div>
 
@@ -82,7 +82,7 @@
         <span class="ar">→</span>
         <div class="no">SEG 04</div>
         <div class="t">抓拍结果上送</div>
-        <div class="d">本地拿到图，<b>先给采集结论</b>，不等网络。</div>
+        <div class="d">本地拿到图就<b>先给结论</b>，不等网络。</div>
         <div class="io">→ captured</div>
       </div>
 
@@ -90,7 +90,7 @@
         <span class="ar">→</span>
         <div class="no">SEG 05</div>
         <div class="t">上传结果上送</div>
-        <div class="d">网络完成是<b>另一个事件</b>，失败单独走自己的路径。</div>
+        <div class="d">网络完成是<b>另一个事件</b>，失败单独处理。</div>
         <div class="io">→ delivered</div>
       </div>
 
@@ -99,8 +99,8 @@
 
   <div class="failbar">
     <div class="tag">FAIL BRANCH</div>
-    <div class="f"><b>上传失败</b>：落盘保留，按重试策略补传——不回头看采集结论</div>
-    <div class="f"><b>阈值效果</b>：需要用代表性图片和弱网场景实测，目前的结论只是链路成立</div>
+    <div class="f"><b>上传失败</b>：落盘保留，按策略补传，不回改采集结论</div>
+    <div class="f"><b>阈值效果</b>：需代表性图片与弱网实测，目前只验证了链路</div>
   </div>
 
   <div class="foot">
