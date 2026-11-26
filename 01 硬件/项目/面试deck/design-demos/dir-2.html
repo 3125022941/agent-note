@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>方向 B · 几何构成</title>
+<style>
+  :root{
+    --bg:#111319;
+    --ink:#F1EDE4;
+    --dim:#8B8B94;
+    --copper:#C08A4A;
+    --amber:#E3A23C;
+    --line:#33363F;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  deck-stage{background:#000}
+  section{
+    width:1920px;height:1080px;background:var(--bg);color:var(--ink);
+    font-family:'Source Han Sans SC','Noto Sans SC','PingFang SC','Microsoft YaHei',sans-serif;
+    position:relative;overflow:hidden;flex-direction:column;
+  }
+  section.active{display:block}
+  .mono{font-family:'IBM Plex Mono','Cascadia Mono',Consolas,monospace}
+
+  /* ---------- P1 封面 ---------- */
+  /* 左：几何构成（设备俯视抽象） */
+  .comp{position:absolute;left:88px;top:80px;width:900px;height:920px}
+  .comp svg{width:100%;height:100%;display:block}
+
+  /* 右：竖排标题 */
+  .title-col{position:absolute;right:104px;top:150px;display:flex;gap:40px;align-items:flex-start}
+  .vname{
+    writing-mode:vertical-rl;text-orientation:upright;
+    font-size:184px;font-weight:700;letter-spacing:.12em;line-height:1;
+  }
+  .vsub{
+    writing-mode:vertical-rl;text-orientation:upright;
+    font-size:24px;letter-spacing:.3em;color:var(--dim);
+    padding-top:14px;
+  }
+
+  .hookline{
+    position:absolute;right:104px;bottom:210px;width:640px;text-align:right;
+    font-size:30px;line-height:1.6;color:var(--ink);
+  }
+  .hookline b{color:var(--amber);font-weight:700}
+
+  .foot{
+    position:absolute;left:96px;right:96px;bottom:60px;
+    border-top:1px solid var(--line);padding-top:20px;
+    display:flex;justify-content:space-between;align-items:baseline;
+    font-family:'IBM Plex Mono',monospace;font-size:14px;letter-spacing:.16em;color:var(--dim);
+  }
+  .foot .r{color:var(--copper)}
+
+  /* ---------- P2 三层结构 ---------- */
+  .p2-head{position:absolute;left:96px;top:88px;right:96px}
+  .p2-head .idx{font-family:'IBM Plex Mono',monospace;font-size:14px;letter-spacing:.22em;color:#6A6C76;margin-bottom:20px}
+  .p2-head h2{font-size:74px;line-height:1.14;font-weight:700;letter-spacing:.01em;max-width:1250px}
+  .p2-head h2 em{font-style:normal;color:var(--amber)}
+
+  .layers{position:absolute;left:96px;top:376px;width:900px}
+  .layer{position:relative;border-left:1px solid var(--line);padding-left:28px;margin-bottom:34px}
+  .layer::before{
+    content:'';position:absolute;left:-5px;top:11px;width:9px;height:9px;border-radius:50%;
+    background:var(--line);
+  }
+  .layer.key::before{background:var(--amber)}
+  .layer .k{font-family:'IBM Plex Mono',monospace;font-size:13px;letter-spacing:.2em;color:#6A6C76}
+  .layer .n{font-size:34px;font-weight:700;margin-top:6px}
+  .layer .d{font-size:21px;line-height:1.5;color:#A9A9B2;margin-top:8px;max-width:820px}
+  .layer.key .n{color:var(--amber)}
+
+  .blocks{position:absolute;right:96px;top:376px;width:740px;text-align:right}
+  .blk{
+    display:inline-block;vertical-align:bottom;
+    background:#1B1E26;border:1px solid #2B2F39;
+  }
+  .b1{width:740px;height:120px}
+  .b2{width:520px;height:120px;margin-top:14px;margin-right:0}
+  .b3{width:236px;height:236px;margin-top:14px;background:var(--copper);border-color:var(--copper)}
+  .blk.hold{position:relative}
+  .blk .cap{
+    position:absolute;left:18px;top:16px;font-family:'IBM Plex Mono',monospace;
+    font-size:12px;letter-spacing:.18em;color:#5E616C;
+  }
+  .b3 .cap{color:rgba(17,19,25,.7);font-weight:600}
+  .readouts{
+    position:absolute;left:96px;right:96px;bottom:64px;border-top:1px solid var(--line);
+    padding-top:22px;display:flex;gap:64px;
+  }
+  .ro .v{font-family:'IBM Plex Mono',monospace;font-size:46px;font-weight:600;letter-spacing:-.02em}
+  .ro .v i{font-style:normal;font-size:18px;color:var(--dim);margin-left:6px}
+  .ro .k{font-family:'IBM Plex Mono',monospace;font-size:13px;letter-spacing:.16em;color:#6A6C76;margin-top:8px}
+  .ro.dim .v{color:#6A6C76}
+</style>
+</head>
+<body>
+<deck-stage width="1920" height="1080">
+
+  <!-- ============ P1 封面 ============ -->
+  <section>
+    <div class="comp">
+      <div class="board">
+        <div class="tag">RK3506 · LINUX BOARD</div>
+      </div>
+
+      <div class="soc">
+        <div class="lbl">
+          <div class="a">APPLICATION</div>
+          <div class="b">Linux</div>
+        </div>
+      </div>
+
+      <div class="led"></div>
+      <div class="led-note">POWER<br>LED</div>
+
+      <div class="trace"></div>
+      <div class="trace-note">I²C</div>
+
+      <div class="mcu"><div class="lbl">PY32F002B</div></div>
+    </div>
+
+    <div class="title-col">
+      <div class="vname">胡俊</div>
+      <div class="vsub">嵌入式软件　MCU 固件 / <b>Linux 应用</b>　2029 届</div>
+    </div>
+
+    <div class="foot">
+      <div>上海大学 · 电子信息硕士　/　求职意向：嵌入式软件工程师实习</div>
+      <div class="r">主板断电后，右下角这块仍然带电</div>
+    </div>
+  </section>
+
+  <!-- ============ P2 三层结构 ============ -->
+  <section>
+    <div class="p2-head">
+      <div class="idx">01 / 结构</div>
+      <h2>三层里只有一层，<em>断电之后还在跑</em></h2>
+    </div>
+
+    <div class="layers">
+      <div class="layer">
+        <div class="k">LAYER 01 · NEURBOAPP</div>
+        <div class="n">应用层</div>
+        <div class="d">DeviceFsm 独占许可裁决，按键与网络统一转成业务事件，执行结果异步回流。</div>
+      </div>
+      <div class="layer">
+        <div class="k">LAYER 02 · SUPERVISOR</div>
+        <div class="n">守护层</div>
+        <div class="d">30 秒心跳判活，独占硬件看门狗；进程失活由它拉起。</div>
+      </div>
+      <div class="layer key">
+        <div class="k">LAYER 03 · PY32F002B</div>
+        <div class="n">MCU 层</div>
+        <div class="d">中断只置位，主循环判定。关机态做 I²C 主机读电量，开机态切从机。</div>
+      </div>
+    </div>
+
+    <div class="blocks">
+      <div class="blk b1"><span class="cap">APPLICATION</span></div>
+      <div class="blk b2 hold"><span class="cap">SUPERVISOR</span></div>
+      <div class="blk b3 hold"><span class="cap">MCU</span></div>
+    </div>
+
+    <div class="readouts">
+      <div class="ro"><div class="v">10<i>ms</i></div><div class="k">按键扫描</div></div>
+      <div class="ro"><div class="v">20<i>ms</i></div><div class="k">消抖窗口</div></div>
+      <div class="ro"><div class="v">30<i>s</i></div><div class="k">心跳超时</div></div>
+      <div class="ro dim"><div class="v">I²C</div><div class="k">寄存器窗口 · 中断通知 · 读后清零</div></div>
+    </div>
+  </section>
+
+</deck-stage>
+<script src="./deck_stage.js"></script>
+</body>
+</html>
