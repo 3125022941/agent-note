@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>02 · 三层结构</title>
+<link rel="stylesheet" href="common.css">
+<style>
+  .head{margin-top:26px}
+  .stack{flex:1;display:grid;grid-template-columns:300px 1fr;margin-top:8px;min-height:0}
+  .labelcol{border-right:1px solid var(--rule);padding-top:34px;display:flex;flex-direction:column}
+  .lv{flex:1;min-height:0;padding-right:26px}
+  .lv .num{font-family:var(--mono);font-size:16px;letter-spacing:.08em;color:var(--deep)}
+  .lv .nm{font-size:30px;font-weight:700;margin-top:12px;letter-spacing:.02em}
+  .lv .en{font-family:var(--mono);font-size:16px;letter-spacing:.06em;color:var(--deep);margin-top:8px}
+  .lv.key .nm{color:var(--signal)}
+  .lv.key .num{color:var(--signal)}
+
+  .body{padding:34px 0 0 56px;display:flex;flex-direction:column}
+  .row{flex:1;min-height:0;border-bottom:1px solid var(--rule);display:grid;
+       grid-template-columns:1fr 420px;gap:40px;align-items:center}
+  .row:last-child{border-bottom:none}
+  .row .desc{font-size:27px;line-height:1.5}
+  .row .desc b{font-weight:700}
+  .row .desc span{color:var(--ink2)}
+</style>
+</head>
+<body>
+<div class="slide">
+
+  <div class="plate">
+    <div>HU JUN<br><b>嵌入式软件 / 2029</b></div>
+    <div class="right">PANEL · REV.01<br>SHANGHAI</div>
+  </div>
+
+  <div class="head">
+    <h2>SoC 可以睡，<em>按键不能失灵</em></h2>
+    <div class="idx">02 / 结构</div>
+  </div>
+
+  <div class="stack">
+    <div class="labelcol">
+      <div class="lv"><div class="num">01</div><div class="nm">应用层</div><div class="en">neurboApp</div></div>
+      <div class="lv"><div class="num">02</div><div class="nm">守护层</div><div class="en">supervisor</div></div>
+      <div class="lv key"><div class="num">03</div><div class="nm">MCU 层</div><div class="en">PY32F002B</div></div>
+    </div>
+
+    <div class="body">
+      <div class="row">
+        <div class="desc"><b>DeviceFsm 独占许可裁决。</b><span>按键、蓝牙、网络、电量统一转成业务事件，执行结果异步回流，不允许多个入口各自改设备状态。</span></div>
+        <div class="readout"><div class="big">1<i>进程</i></div><div class="sub">EVENTBUS · MANAGER</div></div>
+      </div>
+      <div class="row">
+        <div class="desc"><b>模块失败重启模块，进程失败重启进程。</b><span>普通模块降级，关键 MCU 链路故障升级为退出，交给守护层恢复。</span></div>
+        <div class="readout"><div class="big">30<i>s</i></div><div class="sub">心跳超时 · 独占看门狗</div></div>
+      </div>
+      <div class="row">
+        <div class="desc"><b>中断只置位，主循环做判断。</b><span>关机态 MCU 是 I²C 主机读电量，开机态切从机被 SoC 读——一颗芯片换两个角色。</span></div>
+        <div class="readout"><div class="big">10 / 20<i>ms</i></div><div class="sub">扫描 / 消抖</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="foot">
+    <div class="tag">I²C 寄存器窗口</div>
+    <div class="field">
+      <div class="f"><b>按键事件</b></div>
+      <div class="f"><b>系统状态</b></div>
+      <div class="f"><b>电量</b></div>
+      <div class="f"><b>控制命令</b></div>
+    </div>
+    <div class="note">中断通知 · 读后清零 · 通知释放</div>
+  </div>
+
+</div>
+</body>
+</html>

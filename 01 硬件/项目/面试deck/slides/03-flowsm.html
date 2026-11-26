@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>03 · 一个裁决入口</title>
+<link rel="stylesheet" href="common.css">
+<style>
+  .head{margin-top:20px}
+  .head h2{font-size:70px}
+
+  .stage{flex:1;position:relative;margin-top:24px}
+  .stage svg.wire{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+
+  .col{position:absolute;top:0;width:300px}
+  .col.left{left:0}
+  .col.right{left:1300px}
+
+  .src{
+    height:96px;border-left:3px solid var(--rule);padding:14px 0 0 20px;margin-bottom:20px;
+  }
+  .src .n{font-size:26px;font-weight:700}
+  .src .d{font-family:var(--mono);font-size:16px;color:var(--deep);margin-top:6px;letter-spacing:.04em}
+
+  .core{
+    position:absolute;left:520px;top:60px;width:470px;height:330px;
+    border:2px solid var(--ink);background:#EDEBE4;padding:34px;
+  }
+  .core .t{font-size:38px;font-weight:700;letter-spacing:.01em}
+  .core .s{font-family:var(--mono);font-size:16px;color:var(--deep);margin-top:8px;letter-spacing:.06em}
+  .core .d{font-size:22px;line-height:1.55;color:var(--ink2);margin-top:22px}
+  .core .d b{color:var(--ink);font-weight:700}
+
+  .act{
+    height:96px;border-left:3px solid var(--rule);padding:14px 0 0 20px;margin-bottom:20px;
+  }
+  .act .n{font-size:26px;font-weight:700}
+  .act .d{font-family:var(--mono);font-size:16px;color:var(--deep);margin-top:6px;letter-spacing:.04em}
+
+  .col-cap{
+    font-family:var(--mono);font-size:16px;letter-spacing:.12em;color:var(--deep);
+    border-bottom:1px solid var(--ink);padding-bottom:10px;margin-bottom:22px;
+  }
+
+  .verdict{
+    position:absolute;left:520px;top:452px;width:470px;
+    border-top:1px solid var(--rule);padding-top:16px;
+    font-size:21px;line-height:1.55;color:var(--ink2);
+  }
+  .verdict b{color:var(--signal);font-weight:700}
+
+  .retlabel{
+    position:absolute;left:770px;top:596px;font-family:var(--mono);
+    font-size:16px;letter-spacing:.06em;color:var(--deep);text-align:center;width:360px;
+  }
+</style>
+</head>
+<body>
+<div class="slide">
+
+  <div class="plate">
+    <div>HU JUN<br><b>嵌入式软件 / 2029</b></div>
+    <div class="right">PANEL · REV.01<br>SHANGHAI</div>
+  </div>
+
+  <div class="head">
+    <h2>四个入口，<em>只能有一个出口</em></h2>
+    <div class="idx">03 / 编排</div>
+  </div>
+
+  <div class="stage">
+    <svg class="wire" viewBox="0 0 1728 700" preserveAspectRatio="none">
+      <defs>
+        <marker id="ar" markerWidth="11" markerHeight="11" refX="10" refY="5.5" orient="auto">
+          <path d="M0,0 L11,5.5 L0,11 Z" fill="#5C5B51"/>
+        </marker>
+        <marker id="ar2" markerWidth="11" markerHeight="11" refX="10" refY="5.5" orient="auto">
+          <path d="M0,0 L11,5.5 L0,11 Z" fill="#8C8A7E"/>
+        </marker>
+      </defs>
+      <!-- 入口 → 裁决 -->
+      <path d="M300 240 H 512" fill="none" stroke="#5C5B51" stroke-width="2" marker-end="url(#ar)"/>
+      <!-- 裁决 → 执行 -->
+      <path d="M990 240 H 1292" fill="none" stroke="#5C5B51" stroke-width="2" marker-end="url(#ar)"/>
+      <!-- 回流 -->
+      <path d="M1450 470 V 590 H 760 V 392" fill="none" stroke="#8C8A7E" stroke-width="2"
+            stroke-dasharray="7 6" marker-end="url(#ar2)"/>
+    </svg>
+
+    <div class="col left">
+      <div class="col-cap">输入 · EVENT SOURCE</div>
+      <div class="src"><div class="n">按键</div><div class="d">MCU → 寄存器</div></div>
+      <div class="src"><div class="n">蓝牙</div><div class="d">BLE 配网</div></div>
+      <div class="src"><div class="n">网络</div><div class="d">HTTP / OTA</div></div>
+      <div class="src"><div class="n">电量</div><div class="d">BQ27220</div></div>
+    </div>
+
+    <div class="core">
+      <div class="t">DeviceFsm</div>
+      <div class="s">DEVICE STATE MACHINE</div>
+      <div class="d">所有入口只产生<b>业务事件</b>，由状态机决定这一次动作<b>是否被允许</b>；模块不碰设备状态。</div>
+    </div>
+
+    <div class="col right">
+      <div class="col-cap" style="padding-left:20px">执行 · ACTUATOR</div>
+      <div class="act"><div class="n">相机</div><div class="d">上电 / 采集 / 收敛</div></div>
+      <div class="act"><div class="n">网络</div><div class="d">请求接纳 / 执行</div></div>
+      <div class="act"><div class="n">电源</div><div class="d">休眠 / 关机时序</div></div>
+    </div>
+
+    <div class="verdict">返回成功只代表<b>任务已受理</b>；相机真的上电了，是另一个事件。</div>
+    <div class="retlabel">执行结果作为事件回流 · 迟到结果同样入队</div>
+  </div>
+
+  <div class="foot">
+    <div class="tag">设计取舍</div>
+    <div class="field">
+      <div class="f"><b>状态唯一</b></div>
+      <div class="f"><b>受理与完成分离</b></div>
+      <div class="f"><b>异步回流</b></div>
+    </div>
+    <div class="note">代价：模块间无进程隔离，队列溢出会让整个应用退出</div>
+  </div>
+
+</div>
+</body>
+</html>

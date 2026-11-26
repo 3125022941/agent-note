@@ -1,0 +1,59 @@
+/* 花叔Design · 面试 deck · 方向 A 仪器面板 · 共享样式 */
+:root{
+  --panel:#E5E3DC;
+  --ink:#16160F;
+  --ink2:#5C5B51;
+  --ink3:#8C8A7E;
+  --deep:#6E6D63;
+  --rule:#B5B2A7;
+  --signal:#C0392B;
+  --mono:'IBM Plex Mono','Cascadia Mono',Consolas,'Courier New',monospace;
+  --sans:'Source Han Sans SC','Noto Sans SC','PingFang SC','Microsoft YaHei',sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1920px;height:1080px;overflow:hidden}
+body{
+  background:var(--panel);color:var(--ink);font-family:var(--sans);
+  position:relative;
+}
+.slide{
+  width:1920px;height:1080px;padding:70px 96px 0;
+  display:flex;flex-direction:column;position:relative;
+}
+
+/* 顶部铭牌（每页同位置，建立仪器的一致性） */
+.plate{
+  display:flex;justify-content:space-between;align-items:flex-start;
+  font-family:var(--mono);font-size:16px;letter-spacing:.05em;color:#3E3E36;
+  text-transform:uppercase;
+}
+.plate .right{text-align:right;line-height:1.9}
+.plate b{color:var(--ink);font-weight:600}
+
+/* 页标题区 */
+.head{display:flex;justify-content:space-between;align-items:baseline;
+      border-bottom:2px solid var(--ink);padding-bottom:20px;margin-top:44px}
+.head h2{font-size:76px;line-height:1.1;font-weight:700;letter-spacing:-.01em;max-width:1420px}
+.head h2 em{font-style:normal;color:var(--signal)}
+.head .idx{font-family:var(--mono);font-size:16px;letter-spacing:.08em;color:var(--deep);white-space:nowrap;padding-left:40px}
+
+/* 底部信息带 */
+.foot{
+  margin-top:auto;border-top:2px solid var(--ink);padding:18px 0 26px;
+  display:flex;align-items:center;
+  font-family:var(--mono);font-size:16px;letter-spacing:.04em;color:var(--deep);
+}
+.foot .tag{color:var(--ink);font-weight:600;margin-right:22px;letter-spacing:.1em}
+.foot .field{display:flex}
+.foot .f{padding:0 22px;border-left:1px solid var(--rule)}
+.foot .f b{color:var(--ink);font-weight:600}
+.foot .note{margin-left:auto;letter-spacing:.04em}
+
+/* 通用读数 */
+.readout{text-align:right;font-family:var(--mono)}
+.readout .big{font-size:56px;font-weight:600;letter-spacing:-.02em;line-height:1}
+.readout .big i{font-style:normal;font-size:22px;color:var(--deep);margin-left:8px}
+.readout .sub{font-size:16px;letter-spacing:.06em;color:var(--deep);margin-top:10px}
+
+/* 通用小标签 */
+.k{font-family:var(--mono);font-size:16px;letter-spacing:.08em;color:var(--deep)}

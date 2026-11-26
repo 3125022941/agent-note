@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>01 · 封面</title>
+<link rel="stylesheet" href="common.css">
+<style>
+  body{display:flex;flex-direction:column;padding:78px 96px 0}
+  .plate{margin-bottom:0}
+  .cover-main{flex:1;display:flex;flex-direction:column;justify-content:center;margin-top:-30px;max-width:1120px}
+  .kicker{font-family:var(--mono);font-size:24px;letter-spacing:.16em;color:var(--ink3);margin-bottom:30px}
+  h1{font-size:158px;line-height:.92;font-weight:700;letter-spacing:-.02em}
+  .role{margin-top:26px;font-size:40px;color:var(--ink2);letter-spacing:.01em}
+  .role b{color:var(--ink);font-weight:700}
+  .hook{margin-top:56px;padding-top:26px;border-top:2px solid var(--ink);
+        width:900px;font-size:30px;line-height:1.55}
+  .hook .r{color:var(--signal);font-weight:700}
+
+  .gauge{position:absolute;right:96px;top:196px;width:392px}
+  .gauge .cap{font-family:var(--mono);font-size:16px;letter-spacing:.1em;color:var(--deep);
+              border-bottom:1px solid var(--ink);padding-bottom:12px;margin-bottom:44px}
+  .rail{position:relative}
+  .rail::before{content:'';position:absolute;left:8px;top:8px;bottom:8px;width:1px;background:var(--ink3)}
+  .node{position:relative;height:118px;padding-left:44px}
+  .node::after{content:'';position:absolute;left:0;right:0;top:8px;height:1px;background:var(--rule)}
+  .node .dot{position:absolute;left:0;top:0;width:17px;height:17px;border-radius:50%;
+             border:1px solid var(--ink3);background:var(--panel);z-index:2}
+  .node .nm{font-family:var(--mono);font-size:16px;letter-spacing:.08em;color:var(--deep);padding-top:26px}
+  .node .st{font-size:24px;font-weight:700;margin-top:7px}
+  .node.on .dot{background:var(--signal);border-color:var(--signal);box-shadow:0 0 0 7px rgba(192,57,43,.13)}
+  .node.on .st{color:var(--signal)}
+  .node.off .st{color:var(--deep);font-weight:400}
+  .gauge .foot2{margin-top:34px;border-top:1px solid var(--ink);padding-top:14px;
+                font-family:var(--mono);font-size:16px;letter-spacing:.06em;color:var(--ink2)}
+  .gauge .foot2 b{color:var(--signal)}
+
+  .cover-foot{border-top:1px solid var(--rule);display:grid;grid-template-columns:repeat(4,1fr);padding:22px 0 34px}
+  .cell{padding-right:30px}
+  .cell + .cell{border-left:1px solid var(--rule);padding-left:30px}
+  .cell .k{font-family:var(--mono);font-size:16px;letter-spacing:.08em;color:var(--deep);margin-bottom:9px}
+  .cell .v{font-size:25px;font-weight:700}
+  .cell .v small{font-size:20px;font-weight:400;color:var(--ink2);margin-left:6px}
+</style>
+</head>
+<body>
+
+<div class="plate">
+  <div>HU JUN<br><b>嵌入式软件 / 2029</b></div>
+  <div class="right">PANEL · REV.01<br>SHANGHAI</div>
+</div>
+
+<div class="cover-main">
+  <div class="kicker">MICROCONTROLLER × EMBEDDED LINUX</div>
+  <h1>胡俊</h1>
+  <div class="role">MCU 固件 · <b>嵌入式 Linux 应用</b></div>
+  <div class="hook">这块板子关机之后，<br>还有一颗芯片<span class="r">必须醒着</span>——我写的是它。</div>
+</div>
+
+<div class="gauge">
+  <div class="cap">POWER RAIL</div>
+  <div class="rail">
+    <div class="node off"><span class="dot"></span><div class="nm">APPLICATION</div><div class="st">已断电</div></div>
+    <div class="node off"><span class="dot"></span><div class="nm">SUPERVISOR</div><div class="st">已断电</div></div>
+    <div class="node on"><span class="dot"></span><div class="nm">MCU · PY32F002B</div><div class="st">仍在运行</div></div>
+  </div>
+  <div class="foot2">POWER OFF — <b>MCU STILL RUNNING</b></div>
+</div>
+
+<div class="cover-foot">
+  <div class="cell"><div class="k">GRADUATE</div><div class="v">上海大学<small>211</small></div></div>
+  <div class="cell"><div class="k">MAJOR</div><div class="v">电子信息<small>硕士</small></div></div>
+  <div class="cell"><div class="k">COHORT</div><div class="v">2029<small>届</small></div></div>
+  <div class="cell"><div class="k">TARGET</div><div class="v">嵌入式软件<small>实习</small></div></div>
+</div>
+
+</body>
+</html>
