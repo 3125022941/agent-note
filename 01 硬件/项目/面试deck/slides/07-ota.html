@@ -11,7 +11,7 @@
   .wrap{flex:1;display:grid;grid-template-columns:1fr 760px;gap:80px;margin-top:28px;min-height:0}
 
   /* 左：队列示意 */
-  .queue{display:flex;flex-direction:column;justify-content:center}
+  .queue{display:flex;flex-direction:column;justify-content:flex-start}
   .qcap{font-family:var(--mono);font-size:16px;letter-spacing:.1em;color:var(--deep);
         border-bottom:1px solid var(--ink);padding-bottom:10px;margin-bottom:34px}
   .flow{display:flex;align-items:center;gap:0}
@@ -23,8 +23,8 @@
   .qbox{flex:1;border:2px solid var(--ink);padding:16px;background:#EDEBE4}
   .qbox .hdr{display:flex;justify-content:space-between;font-family:var(--mono);
              font-size:16px;letter-spacing:.06em;color:var(--deep);margin-bottom:14px}
-  .cells{display:grid;grid-template-columns:repeat(16,1fr);gap:4px}
-  .cells i{display:block;height:26px;background:#CFCCC2}
+  .cells{display:grid;grid-template-columns:repeat(32,1fr);gap:3px}
+  .cells i{display:block;height:24px;background:#CFCCC2}
   .cells i.p1{background:var(--ink)}
   .cells i.p2{background:#6E6D63}
   .cells i.p3{background:#B5B2A7}
@@ -37,13 +37,13 @@
   .wk{border:1px solid var(--ink);padding:12px 16px;font-family:var(--mono);font-size:16px;background:var(--panel)}
 
   /* 右：OTA */
-  .ota{display:flex;flex-direction:column;justify-content:center}
+  .ota{display:flex;flex-direction:column;justify-content:flex-start}
   .ota .qcap{margin-bottom:26px}
   .rule{display:grid;grid-template-columns:44px 1fr;gap:20px;padding:20px 0;border-bottom:1px solid var(--rule)}
   .rule:last-child{border-bottom:none}
   .rule .n{font-family:var(--mono);font-size:16px;color:var(--deep);padding-top:5px}
   .rule .t{font-size:25px;font-weight:700;line-height:1.35}
-  .rule .d{font-size:20px;line-height:1.5;color:var(--ink2);margin-top:7px}
+  .rule .d{font-size:24px;line-height:1.5;color:var(--ink2);margin-top:7px}
   .rule.hot .t{color:var(--signal)}
 </style>
 </head>
@@ -72,11 +72,7 @@
         <div class="arrow">→</div>
         <div class="qbox">
           <div class="hdr"><span>WAITING QUEUE</span><span>CAP 32</span></div>
-          <div class="cells">
-            <i class="p1"></i><i class="p1"></i><i class="p2"></i><i class="p2"></i><i class="p2"></i><i class="p3"></i>
-            <i class="p3"></i><i class="p3"></i><i class="p3"></i><i class="p3"></i><i class="p3"></i>
-            <i class="empty"></i><i class="empty"></i><i class="empty"></i><i class="empty"></i><i class="empty"></i>
-          </div>
+          <div class="cells"><i class="p1"></i><i class="p1"></i><i class="p1"></i><i class="p1"></i><i class="p2"></i><i class="p2"></i><i class="p2"></i><i class="p2"></i><i class="p2"></i><i class="p3"></i><i class="p3"></i><i class="p3"></i><i class="p3"></i><i class="p3"></i><i class="p3"></i><i class="p3"></i><i class="p3"></i><i class="p3"></i><i class="empty"></i><i class="empty"></i><i class="empty"></i><i class="empty"></i><i class="empty"></i><i class="empty"></i><i class="empty"></i><i class="empty"></i><i class="empty"></i><i class="empty"></i><i class="empty"></i><i class="empty"></i><i class="empty"></i><i class="empty"></i></div>
           <div class="legend">
             <span><b style="background:#16160F"></b>P1</span>
             <span><b style="background:#6E6D63"></b>P2</span>
@@ -90,7 +86,7 @@
           <div class="wk">WORKER 2</div>
         </div>
       </div>
-      <div style="font-size:21px;line-height:1.55;color:var(--ink2);margin-top:34px;border-top:1px solid var(--rule);padding-top:20px">
+      <div style="font-size:24px;line-height:1.55;color:var(--ink2);margin-top:34px;border-top:1px solid var(--rule);padding-top:20px">
         队列满时不无限建线程，而是<b style="color:#16160F">限定资源边界</b>；停止时逐条结算待执行请求，避免回调指向已析构的对象。
       </div>
     </div>

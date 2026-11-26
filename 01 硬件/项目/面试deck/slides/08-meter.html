@@ -30,7 +30,7 @@
   .layer.key{border-left-color:var(--signal)}
   .layer.key::before{border-color:var(--signal);background:var(--signal)}
   .layer .h{font-size:26px;font-weight:700}
-  .layer .b{font-size:21px;line-height:1.5;color:var(--ink2);margin-top:8px}
+  .layer .b{font-size:24px;line-height:1.5;color:var(--ink2);margin-top:8px}
   .layer .m{font-family:var(--mono);font-size:16px;color:var(--deep);margin-top:9px;letter-spacing:.04em}
 </style>
 </head>
@@ -58,7 +58,7 @@
         <tr><td class="name">LCD</td><td class="mono">2</td><td class="mono">256 w</td><td>事件组按位聚合</td></tr>
         <tr><td class="name">LED</td><td class="mono">1</td><td class="mono">64 w</td><td>二进制信号量</td></tr>
       </table>
-      <div style="font-size:21px;line-height:1.55;color:var(--ink2);margin-top:26px">
+      <div style="font-size:24px;line-height:1.55;color:var(--ink2);margin-top:26px">
         测量结果用<b style="color:#16160F">长度为 1 的队列</b>当邮箱传给显示任务；LCD 重绘由事件组聚合后<b style="color:#16160F">一次性触发</b>，不逐条刷屏。
       </div>
     </div>
@@ -86,7 +86,7 @@
 
       <div class="layer">
         <div class="h">TIM5 触发 DAC + DMA 出波形</div>
-        <div class="b">正弦 / 三角 / 方波，调 PSC 与 ARR 切频率；Display 侧自写 ST7789 驱动，画点线矩形位图与游标。</div>
+        <div class="b">正弦 / 三角 / 方波，调 PSC 与 ARR 切频率；自写 ST7789 驱动，画点线矩形与游标。</div>
         <div class="m">→ 示波器 + 信号源 + 万用表三合一</div>
       </div>
     </div>

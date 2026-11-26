@@ -60,7 +60,7 @@
         <div class="hop"><div class="who">PY32F002B</div><div class="what">读电量、响应按键、驱动电量灯</div><div class="role">I²C 主机</div></div>
         <div class="hop"><div class="who">BQ27220</div><div class="what">电量计，被 MCU 按需读取</div><div class="role">从机</div></div>
       </div>
-      <div style="font-size:21px;line-height:1.55;color:var(--ink2);padding-top:24px;border-top:1px solid var(--rule)">
+      <div style="font-size:24px;line-height:1.55;color:var(--ink2);padding-top:24px;border-top:1px solid var(--rule)">
         主控不在，<b style="color:#16160F">按键和电量显示仍然要工作</b>——这是这颗 MCU 存在的理由。
       </div>
     </div>
@@ -74,7 +74,7 @@
         <div class="hop"><div class="who">RK3506</div><div class="what">读寄存器窗口，事件读后清零</div><div class="role">I²C 主机</div></div>
         <div class="hop"><div class="who">PY32F002B</div><div class="what">交出按键事件与状态，接控制命令</div><div class="role">从机</div></div>
       </div>
-      <div style="font-size:21px;line-height:1.55;color:var(--ink2);padding-top:24px;border-top:1px solid var(--rule)">
+      <div style="font-size:24px;line-height:1.55;color:var(--ink2);padding-top:24px;border-top:1px solid var(--rule)">
         角色反转，<b style="color:#16160F">寄存器协议不能变</b>——上层应用不感知底下谁在当主机。
       </div>
     </div>
