@@ -5,13 +5,13 @@
 <title>方向 C · 同心母图</title>
 <style>
   :root{
-    --paper:#FAF9F5;
+    --paper:#E7EBE4;
     --ink:#1B211C;
     --dim:#75776F;
     --forest:#2E4A3A;
     --copper:#B0813F;
-    --mist:#E8E9E2;
-    --mist2:#D6D9CF;
+    --mist:#D3DACE;
+    --mist2:#C2CBBE;
   }
   *{box-sizing:border-box;margin:0;padding:0}
   deck-stage{background:#101210}
@@ -26,9 +26,9 @@
   /* ---------- P1 ---------- */
   .p1-left{position:absolute;left:120px;top:118px;width:660px;height:844px;display:flex;flex-direction:column}
   .p1-left .kicker{
-    font-family:'IBM Plex Mono',monospace;font-size:17px;letter-spacing:.26em;color:var(--dim);
+    font-family:'IBM Plex Mono',monospace;font-size:18px;letter-spacing:.1em;color:#5F6159;
   }
-  .p1-left h1{font-size:150px;line-height:1;font-weight:700;letter-spacing:-.01em;margin-top:44px}
+  .p1-left h1{font-size:156px;line-height:1.06;font-weight:700;letter-spacing:.02em;margin-top:44px;font-family:'Source Han Serif SC','Noto Serif SC','Songti SC','SimSun',serif}
   .p1-left .role{font-size:33px;line-height:1.5;color:var(--forest);margin-top:26px;font-weight:700}
   .p1-left .role span{display:block;font-size:24px;font-weight:400;color:var(--dim);margin-top:10px}
   .p1-left .rule{height:1px;background:var(--ink);margin-top:auto;margin-bottom:26px}
@@ -40,29 +40,29 @@
 
   /* ---------- P2 ---------- */
   .p2-head{position:absolute;left:120px;top:86px;right:120px}
-  .p2-head .idx{font-family:'IBM Plex Mono',monospace;font-size:15px;letter-spacing:.22em;color:var(--dim);margin-bottom:18px}
-  .p2-head h2{font-size:70px;line-height:1.16;font-weight:700;letter-spacing:-.005em;max-width:1400px}
+  .p2-head .idx{font-family:'IBM Plex Mono',monospace;font-size:16px;letter-spacing:.1em;color:var(--dim);margin-bottom:18px}
+  .p2-head h2{font-size:64px;line-height:1.28;font-weight:700;letter-spacing:.01em;max-width:1620px;font-family:'Source Han Serif SC','Noto Serif SC','Songti SC','SimSun',serif}
   .p2-head h2 em{font-style:normal;color:var(--copper)}
 
   .p2-map{position:absolute;left:120px;top:346px;width:520px;height:520px}
   .p2-map svg{width:100%;height:100%}
   .p2-map .cap{
     position:absolute;left:0;bottom:-52px;width:100%;text-align:center;
-    font-family:'IBM Plex Mono',monospace;font-size:14px;letter-spacing:.18em;color:var(--dim);
+    font-family:'IBM Plex Mono',monospace;font-size:16px;letter-spacing:.08em;color:var(--dim);
   }
 
   .p2-list{position:absolute;left:760px;top:356px;right:120px}
   .item{display:grid;grid-template-columns:64px 1fr;gap:24px;padding:26px 0;border-top:1px solid var(--mist2)}
   .item:last-child{border-bottom:1px solid var(--mist2)}
-  .item .n{font-family:'IBM Plex Mono',monospace;font-size:15px;letter-spacing:.1em;color:var(--dim);padding-top:8px}
+  .item .n{font-family:'IBM Plex Mono',monospace;font-size:16px;letter-spacing:.06em;color:var(--dim);padding-top:8px}
   .item h3{font-size:32px;font-weight:700;letter-spacing:.01em}
   .item p{font-size:24px;line-height:1.55;color:#4A4E47;margin-top:10px}
   .item.key h3{color:var(--copper)}
 
   .p2-stats{position:absolute;left:760px;bottom:92px;right:120px;display:flex;gap:70px}
   .st .v{font-family:'IBM Plex Mono',monospace;font-size:44px;font-weight:600;letter-spacing:-.02em;color:var(--forest)}
-  .st .v i{font-style:normal;font-size:18px;color:var(--dim);margin-left:5px}
-  .st .k{font-family:'IBM Plex Mono',monospace;font-size:14px;letter-spacing:.14em;color:var(--dim);margin-top:7px}
+  .st .v i{font-style:normal;font-size:20px;color:var(--dim);margin-left:5px}
+  .st .k{font-family:'IBM Plex Mono',monospace;font-size:16px;letter-spacing:.08em;color:var(--dim);margin-top:7px}
 </style>
 </head>
 <body>
@@ -83,32 +83,32 @@
     <div class="p1-right">
       <svg viewBox="0 0 960 960" xmlns="http://www.w3.org/2000/svg">
         <!-- 外环：应用层 -->
-        <circle cx="470" cy="470" r="404" fill="#E8E9E2"/>
-        <circle cx="470" cy="470" r="404" fill="none" stroke="#D6D9CF"/>
+        <circle cx="470" cy="470" r="404" fill="#D3DACE"/>
+        <circle cx="470" cy="470" r="404" fill="none" stroke="#C2CBBE"/>
         <!-- 中环：守护层 -->
-        <circle cx="470" cy="470" r="288" fill="#FAF9F5" stroke="#D6D9CF"/>
+        <circle cx="470" cy="470" r="288" fill="#E7EBE4" stroke="#C2CBBE"/>
         <!-- 内环：MCU -->
         <circle cx="470" cy="470" r="174" fill="#B0813F"/>
 
         <!-- 标签 -->
         <text x="470" y="104" text-anchor="middle" fill="#6E716A"
-              font-family="IBM Plex Mono, monospace" font-size="16" letter-spacing="4">LAYER 01</text>
+              font-family="IBM Plex Mono, monospace" font-size="16" letter-spacing="2">LAYER 01</text>
         <text x="470" y="144" text-anchor="middle" fill="#2B312B"
-              font-family="Source Han Sans SC, Microsoft YaHei, sans-serif" font-size="34" font-weight="700">应用层</text>
+              font-family="Source Han Serif SC, Songti SC, SimSun, serif" font-size="34" font-weight="700">应用层</text>
         <text x="470" y="176" text-anchor="middle" fill="#8A8C83"
-              font-family="IBM Plex Mono, monospace" font-size="15" letter-spacing="2">NEURBOAPP</text>
+              font-family="IBM Plex Mono, monospace" font-size="16" letter-spacing="1">NEURBOAPP</text>
 
         <text x="470" y="216" text-anchor="middle" fill="#6E716A"
-              font-family="IBM Plex Mono, monospace" font-size="15" letter-spacing="4">LAYER 02</text>
+              font-family="IBM Plex Mono, monospace" font-size="16" letter-spacing="2">LAYER 02</text>
         <text x="470" y="256" text-anchor="middle" fill="#2B312B"
-              font-family="Source Han Sans SC, Microsoft YaHei, sans-serif" font-size="30" font-weight="700">守护层</text>
+              font-family="Source Han Serif SC, Songti SC, SimSun, serif" font-size="30" font-weight="700">守护层</text>
 
         <text x="470" y="446" text-anchor="middle" fill="rgba(20,24,18,.68)"
-              font-family="IBM Plex Mono, monospace" font-size="15" letter-spacing="4">LAYER 03</text>
+              font-family="IBM Plex Mono, monospace" font-size="16" letter-spacing="2">LAYER 03</text>
         <text x="470" y="496" text-anchor="middle" fill="#1A1E17"
               font-family="Source Han Sans SC, Microsoft YaHei, sans-serif" font-size="38" font-weight="700">MCU</text>
         <text x="470" y="532" text-anchor="middle" fill="rgba(20,24,18,.6)"
-              font-family="IBM Plex Mono, monospace" font-size="15" letter-spacing="2">PY32F002B</text>
+              font-family="IBM Plex Mono, monospace" font-size="16" letter-spacing="1">PY32F002B</text>
       </svg>
     </div>
   </section>
@@ -117,7 +117,7 @@
   <section>
     <div class="p2-head">
       <div class="idx">01 / 结构 · 放大第 03 层</div>
-      <h2>业务状态只有<em>一个裁决入口</em>，硬件完成另算一次</h2>
+      <h2>业务状态只有<em>一个裁决入口</em>，<br>硬件完成是另一回事</h2>
     </div>
 
     <div class="p2-map">
@@ -130,7 +130,7 @@
         <text x="260" y="280" text-anchor="middle" fill="rgba(20,24,18,.65)"
               font-family="IBM Plex Mono, monospace" font-size="14" letter-spacing="2">PY32F002B</text>
         <text x="260" y="66" text-anchor="middle" fill="#8A8C83"
-              font-family="IBM Plex Mono, monospace" font-size="14" letter-spacing="3">放大 3×</text>
+              font-family="IBM Plex Mono, monospace" font-size="16" letter-spacing="1">放大 3×</text>
         <line x1="260" y1="96" x2="260" y2="196" stroke="#8A8C83" stroke-width="1" stroke-dasharray="4 5"/>
       </svg>
       <div class="cap">这一层不依赖 Linux 启动</div>
@@ -155,7 +155,7 @@
         <div class="n">03</div>
         <div>
           <h3>通知有始有终</h3>
-          <p>GPIO 中断通知、读后清零、通知释放——三层握手保证事件不会被覆盖，也不会被重复消费。</p>
+          <p>GPIO 中断通知、读后清零、通知释放，保证事件不被覆盖，也不被重复消费。</p>
         </div>
       </div>
     </div>

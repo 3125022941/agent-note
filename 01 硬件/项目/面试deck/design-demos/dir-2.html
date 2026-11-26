@@ -46,16 +46,16 @@
   .hookline b{color:var(--amber);font-weight:700}
 
   .foot{
-    position:absolute;left:96px;right:96px;bottom:60px;
+    position:absolute;left:96px;right:96px;bottom:58px;
     border-top:1px solid var(--line);padding-top:20px;
     display:flex;justify-content:space-between;align-items:baseline;
-    font-family:'IBM Plex Mono',monospace;font-size:14px;letter-spacing:.16em;color:var(--dim);
+    font-family:'IBM Plex Mono',monospace;font-size:24px;letter-spacing:.02em;color:#A8A8B2;
   }
   .foot .r{color:var(--copper)}
 
   /* ---------- P2 三层结构 ---------- */
   .p2-head{position:absolute;left:96px;top:88px;right:96px}
-  .p2-head .idx{font-family:'IBM Plex Mono',monospace;font-size:14px;letter-spacing:.22em;color:#6A6C76;margin-bottom:20px}
+  .p2-head .idx{font-family:'IBM Plex Mono',monospace;font-size:16px;letter-spacing:.1em;color:#6A6C76;margin-bottom:20px}
   .p2-head h2{font-size:74px;line-height:1.14;font-weight:700;letter-spacing:.01em;max-width:1250px}
   .p2-head h2 em{font-style:normal;color:var(--amber)}
 
@@ -66,9 +66,9 @@
     background:var(--line);
   }
   .layer.key::before{background:var(--amber)}
-  .layer .k{font-family:'IBM Plex Mono',monospace;font-size:13px;letter-spacing:.2em;color:#6A6C76}
+  .layer .k{font-family:'IBM Plex Mono',monospace;font-size:16px;letter-spacing:.08em;color:#84868F}
   .layer .n{font-size:34px;font-weight:700;margin-top:6px}
-  .layer .d{font-size:21px;line-height:1.5;color:#A9A9B2;margin-top:8px;max-width:820px}
+  .layer .d{font-size:24px;line-height:1.5;color:#A9A9B2;margin-top:8px;max-width:820px}
   .layer.key .n{color:var(--amber)}
 
   .blocks{position:absolute;right:96px;top:376px;width:740px;text-align:right}
@@ -82,7 +82,7 @@
   .blk.hold{position:relative}
   .blk .cap{
     position:absolute;left:18px;top:16px;font-family:'IBM Plex Mono',monospace;
-    font-size:12px;letter-spacing:.18em;color:#5E616C;
+    font-size:16px;letter-spacing:.08em;color:#7A7D88;
   }
   .b3 .cap{color:rgba(17,19,25,.7);font-weight:600}
   .readouts{
@@ -90,8 +90,8 @@
     padding-top:22px;display:flex;gap:64px;
   }
   .ro .v{font-family:'IBM Plex Mono',monospace;font-size:46px;font-weight:600;letter-spacing:-.02em}
-  .ro .v i{font-style:normal;font-size:18px;color:var(--dim);margin-left:6px}
-  .ro .k{font-family:'IBM Plex Mono',monospace;font-size:13px;letter-spacing:.16em;color:#6A6C76;margin-top:8px}
+  .ro .v i{font-style:normal;font-size:20px;color:var(--dim);margin-left:6px}
+  .ro .k{font-family:'IBM Plex Mono',monospace;font-size:16px;letter-spacing:.08em;color:#84868F;margin-top:8px}
   .ro.dim .v{color:#6A6C76}
 </style>
 </head>
@@ -116,7 +116,7 @@
         <circle cx="352" cy="338" r="232" fill="#C08A4A"/>
         <circle cx="352" cy="338" r="166" fill="none" stroke="rgba(17,19,25,.45)"/>
         <text x="352" y="322" text-anchor="middle" fill="rgba(17,19,25,.62)"
-              font-family="IBM Plex Mono, monospace" font-size="15" letter-spacing="3">APPLICATION</text>
+              font-family="IBM Plex Mono, monospace" font-size="16" letter-spacing="1">APPLICATION</text>
         <text x="352" y="378" text-anchor="middle" fill="#15171D"
               font-family="Source Han Sans SC, Microsoft YaHei, sans-serif" font-size="52" font-weight="700">Linux</text>
 
@@ -124,12 +124,12 @@
         <path d="M584 338 H 792 V 566" fill="none" stroke="#E3A23C" stroke-width="2"/>
         <circle cx="584" cy="338" r="5" fill="#E3A23C"/>
         <text x="606" y="322" fill="#E3A23C" font-family="IBM Plex Mono, monospace"
-              font-size="15" letter-spacing="2">I²C</text>
+              font-size="16" letter-spacing="1">I²C</text>
 
         <!-- MCU -->
         <rect x="692" y="566" width="200" height="200" fill="#E3A23C"/>
         <text x="792" y="806" text-anchor="middle" fill="#E3A23C"
-              font-family="IBM Plex Mono, monospace" font-size="15" letter-spacing="2">PY32F002B</text>
+              font-family="IBM Plex Mono, monospace" font-size="16" letter-spacing="1">PY32F002B</text>
         <text x="792" y="838" text-anchor="middle" fill="#B99A6A"
               font-family="Source Han Sans SC, Microsoft YaHei, sans-serif" font-size="19">断电后仍带电</text>
 
@@ -137,11 +137,11 @@
         <circle cx="692" cy="80" r="10" fill="#E85C3C"/>
         <circle cx="692" cy="80" r="22" fill="none" stroke="#E85C3C" opacity=".22"/>
         <text x="730" y="86" fill="#77798A" font-family="IBM Plex Mono, monospace"
-              font-size="14" letter-spacing="2">POWER</text>
+              font-size="16" letter-spacing="1">POWER</text>
 
         <!-- 板型标注 -->
         <text x="28" y="888" fill="#5B5D68" font-family="IBM Plex Mono, monospace"
-              font-size="13" letter-spacing="3">RK3506 · LINUX BOARD</text>
+              font-size="16" letter-spacing="1">RK3506 · LINUX BOARD</text>
       </svg>
     </div>
 
