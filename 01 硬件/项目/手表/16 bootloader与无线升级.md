@@ -80,12 +80,22 @@ else
 ```
 0X0800 0000是MCU的启动地址，0X0800 8000存放了一个字符串，为自己设定的一个字符`"APP FLAG"`，有则代表APP已经正常通过boot烧录了，0X0800 C000之后，就是存放的APP的代码内容了。
 ![[Pasted image 20261126184941.png]]
+上面代码在启动时候的代码的大致意思，用一个流程图来表示更加直观：即上电后检测是否按键按下，按下进入boot升级，可以下载外部的.bin文件，然后再启动APP。如果上电时不按KEY按键，则正常进入APP（如果有的话）。具体的API内部内容，大家可以在源码中查看。
+![[Pasted image 20261126184953.png]]
+## 3. 上机实测
 
+### 3.1. 准备待烧录的APP
 
+接下来我们烧录BootLoader程序，然后使用SecureCRT烧录我们准备好的`xxx.bin`文件，注意，这个`xxx.bin`的工程的起始地址需要设置为：`0x0000C000U`
 
+我们直接以[LVGL手表例程](https://gitee.com/kingham/FryPi/tree/master/2.software/2.Advanced/6.LVGL-SmartWatch/OV_Watch)为例，更改起始地址为`0x0000C000`
+```c
+SCB->VTOR = 0x0000C000U;
+```
+![[Pasted image 20261126185056.png]]
+然后更改设置，更改偏移地址，打开microlib
 
-
-
+![](https://no-chicken.com/images/FryPi/3.3/keil-set.png)
 
 
 
