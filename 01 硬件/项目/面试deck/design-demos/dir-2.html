@@ -24,14 +24,14 @@
 
   /* ---------- P1 封面 ---------- */
   /* 左：几何构成（设备俯视抽象） */
-  .comp{position:absolute;left:88px;top:80px;width:900px;height:920px}
+  .comp{position:absolute;left:72px;top:70px;width:960px;height:940px}
   .comp svg{width:100%;height:100%;display:block}
 
   /* 右：竖排标题 */
   .title-col{position:absolute;right:104px;top:150px;display:flex;gap:40px;align-items:flex-start}
   .vname{
     writing-mode:vertical-rl;text-orientation:upright;
-    font-size:184px;font-weight:700;letter-spacing:.12em;line-height:1;
+    font-size:150px;font-weight:700;letter-spacing:.12em;line-height:1;
   }
   .vsub{
     writing-mode:vertical-rl;text-orientation:upright;
@@ -40,8 +40,8 @@
   }
 
   .hookline{
-    position:absolute;right:104px;bottom:210px;width:640px;text-align:right;
-    font-size:30px;line-height:1.6;color:var(--ink);
+    position:absolute;right:104px;top:770px;width:580px;text-align:right;
+    font-size:27px;line-height:1.65;color:var(--ink);
   }
   .hookline b{color:var(--amber);font-weight:700}
 
@@ -101,34 +101,59 @@
   <!-- ============ P1 封面 ============ -->
   <section>
     <div class="comp">
-      <div class="board">
-        <div class="tag">RK3506 · LINUX BOARD</div>
-      </div>
+      <svg viewBox="0 0 920 920" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <pattern id="pcb" width="52" height="52" patternUnits="userSpaceOnUse">
+            <path d="M52 0 L0 0 0 52" fill="none" stroke="rgba(192,138,74,.10)" stroke-width="1"/>
+          </pattern>
+        </defs>
 
-      <div class="soc">
-        <div class="lbl">
-          <div class="a">APPLICATION</div>
-          <div class="b">Linux</div>
-        </div>
-      </div>
+        <!-- 主板 -->
+        <rect x="0" y="0" width="760" height="920" fill="#191C24" stroke="#2A2E38"/>
+        <rect x="0" y="0" width="760" height="920" fill="url(#pcb)"/>
 
-      <div class="led"></div>
-      <div class="led-note">POWER<br>LED</div>
+        <!-- SoC -->
+        <circle cx="352" cy="338" r="232" fill="#C08A4A"/>
+        <circle cx="352" cy="338" r="166" fill="none" stroke="rgba(17,19,25,.45)"/>
+        <text x="352" y="322" text-anchor="middle" fill="rgba(17,19,25,.62)"
+              font-family="IBM Plex Mono, monospace" font-size="15" letter-spacing="3">APPLICATION</text>
+        <text x="352" y="378" text-anchor="middle" fill="#15171D"
+              font-family="Source Han Sans SC, Microsoft YaHei, sans-serif" font-size="52" font-weight="700">Linux</text>
 
-      <div class="trace"></div>
-      <div class="trace-note">I²C</div>
+        <!-- I2C 走线 -->
+        <path d="M584 338 H 792 V 566" fill="none" stroke="#E3A23C" stroke-width="2"/>
+        <circle cx="584" cy="338" r="5" fill="#E3A23C"/>
+        <text x="606" y="322" fill="#E3A23C" font-family="IBM Plex Mono, monospace"
+              font-size="15" letter-spacing="2">I²C</text>
 
-      <div class="mcu"><div class="lbl">PY32F002B</div></div>
+        <!-- MCU -->
+        <rect x="692" y="566" width="200" height="200" fill="#E3A23C"/>
+        <text x="792" y="806" text-anchor="middle" fill="#E3A23C"
+              font-family="IBM Plex Mono, monospace" font-size="15" letter-spacing="2">PY32F002B</text>
+        <text x="792" y="838" text-anchor="middle" fill="#B99A6A"
+              font-family="Source Han Sans SC, Microsoft YaHei, sans-serif" font-size="19">断电后仍带电</text>
+
+        <!-- 状态灯 -->
+        <circle cx="692" cy="80" r="10" fill="#E85C3C"/>
+        <circle cx="692" cy="80" r="22" fill="none" stroke="#E85C3C" opacity=".22"/>
+        <text x="730" y="86" fill="#77798A" font-family="IBM Plex Mono, monospace"
+              font-size="14" letter-spacing="2">POWER</text>
+
+        <!-- 板型标注 -->
+        <text x="28" y="888" fill="#5B5D68" font-family="IBM Plex Mono, monospace"
+              font-size="13" letter-spacing="3">RK3506 · LINUX BOARD</text>
+      </svg>
     </div>
 
     <div class="title-col">
       <div class="vname">胡俊</div>
-      <div class="vsub">嵌入式软件　MCU 固件 / <b>Linux 应用</b>　2029 届</div>
     </div>
+
+    <div class="hookline">这块板子关机之后，<br>右下角那颗芯片<b>必须醒着</b>——我写的是它。</div>
 
     <div class="foot">
       <div>上海大学 · 电子信息硕士　/　求职意向：嵌入式软件工程师实习</div>
-      <div class="r">主板断电后，右下角这块仍然带电</div>
+      <div class="r">MCU 固件 · 嵌入式 Linux 应用</div>
     </div>
   </section>
 
