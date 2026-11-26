@@ -96,10 +96,24 @@ SCB->VTOR = 0x0000C000U;
 然后更改设置，更改偏移地址，打开microlib
 
 ![](https://no-chicken.com/images/FryPi/3.3/keil-set.png)
+设置编译完生成.bin文件，稍等用Ymodem协议下载进去。
+```sh
+fromelf.exe --bin -o "$L@L.bin" "#L
+```
+![[Pasted image 20261126185142.png]]
+### 3.2. 烧录BootLoader并进入升级模式
 
+烧录IAP程序，然后连接串口，按住按键上电，打开SecureCRT连接串口可以看到这个界面：
 
+![](https://no-chicken.com/images/FryPi/3.3/menu.jpg)
 
+然后按照菜单输入数字，进入下载模式，此时会一直输出`ccccc...`等待你发送Ymodem
 
+![](https://no-chicken.com/images/FryPi/3.3/Ymodem.png)
+
+发送完bin后，显示成功，正常重启或者直接输入3就能进入APP了
+
+![](https://no-chicken.com/images/FryPi/3.3/download_finish.png)
 
 
 
