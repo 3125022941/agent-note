@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>06 · 从像素到上传</title>
+<link rel="stylesheet" href="common.css">
+<style>
+  .head{margin-top:26px}
+  .head h2{font-size:74px}
+
+  .pipe{flex:1;display:flex;align-items:stretch;margin-top:20px;min-height:0}
+  .chain{display:grid;grid-template-columns:repeat(5,1fr);gap:0;width:100%;height:100%}
+
+    .seg{position:relative;padding:40px 30px 0 34px;display:flex;flex-direction:column}
+  .seg::before{content:'';position:absolute;left:0;top:0;bottom:0;width:1px;background:var(--rule)}
+  .seg:first-child::before{display:none}
+  .seg .ar{position:absolute;left:-12px;top:50%;transform:translateY(-50%);
+           background:var(--panel);padding:10px 0;color:var(--ink3);font-size:20px;line-height:1}
+  .seg:first-child .ar{display:none}
+  .seg .no{font-family:var(--mono);font-size:16px;letter-spacing:.1em;color:var(--deep)}
+  .seg .t{font-size:28px;font-weight:700;line-height:1.3;margin-top:16px}
+  .seg .d{font-size:20px;line-height:1.55;color:var(--ink2);margin-top:14px}
+  .seg .d b{color:var(--ink);font-weight:700}
+  .seg .io{font-family:var(--mono);font-size:16px;color:var(--deep);margin-top:20px;letter-spacing:.04em}
+  .seg.hot .t{color:var(--signal)}
+
+  .arrowrow{display:grid;grid-template-columns:repeat(4,1fr);margin-top:-8px}
+  .arrowrow .a{position:relative;height:0}
+  .arrowrow .a::after{content:'→';position:absolute;left:-13px;top:-10px;color:var(--ink3);font-size:22px}
+
+  .failbar{
+    border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);
+    display:grid;grid-template-columns:200px 1fr 1fr;align-items:center;gap:30px;
+    padding:20px 0;margin-bottom:8px;
+  }
+  .failbar .tag{font-family:var(--mono);font-size:16px;letter-spacing:.1em;color:var(--signal)}
+  .failbar .f{font-size:21px;color:var(--ink2);line-height:1.45}
+  .failbar .f b{color:var(--ink);font-weight:700}
+</style>
+</head>
+<body>
+<div class="slide">
+
+  <div class="plate">
+    <div>HU JUN<br><b>嵌入式软件 / 2029</b></div>
+    <div class="right">PANEL · REV.01<br>SHANGHAI</div>
+  </div>
+
+  <div class="head">
+    <h2>拍到了，<em>不等于传上去了</em></h2>
+    <div class="idx">06 / 采集链路</div>
+  </div>
+
+  <div class="pipe">
+    <div class="chain">
+
+      <div class="seg">
+        <span class="ar">→</span>
+        <div class="no">SEG 01</div>
+        <div class="t">MJPEG 流</div>
+        <div class="d">相机连续输出，一次读到的是<b>数据块</b>，不是一张图。</div>
+        <div class="io">→ chunk</div>
+      </div>
+
+      <div class="seg">
+        <span class="ar">→</span>
+        <div class="no">SEG 02</div>
+        <div class="t">帧边界重组</div>
+        <div class="d">按 JPEG 起止标记切分，缓存拼出完整一帧。</div>
+        <div class="io">→ frame</div>
+      </div>
+
+      <div class="seg hot">
+        <span class="ar">→</span>
+        <div class="no">SEG 03</div>
+        <div class="t">画质门控</div>
+        <div class="d">拉普拉斯方差判清晰度，过曝与欠曝比例做二次筛。</div>
+        <div class="io">→ accept / reject</div>
+      </div>
+
+      <div class="seg">
+        <span class="ar">→</span>
+        <div class="no">SEG 04</div>
+        <div class="t">抓拍结果上送</div>
+        <div class="d">本地拿到图，<b>先给采集结论</b>，不等网络。</div>
+        <div class="io">→ captured</div>
+      </div>
+
+      <div class="seg">
+        <span class="ar">→</span>
+        <div class="no">SEG 05</div>
+        <div class="t">上传结果上送</div>
+        <div class="d">网络完成是<b>另一个事件</b>，失败单独走自己的路径。</div>
+        <div class="io">→ delivered</div>
+      </div>
+
+    </div>
+  </div>
+
+  <div class="failbar">
+    <div class="tag">FAIL BRANCH</div>
+    <div class="f"><b>上传失败</b>：落盘保留，按重试策略补传——不回头看采集结论</div>
+    <div class="f"><b>阈值效果</b>：需要用代表性图片和弱网场景实测，目前的结论只是链路成立</div>
+  </div>
+
+  <div class="foot">
+    <div class="tag">为什么分两段</div>
+    <div class="field">
+      <div class="f"><b>采集</b> 是本地事实</div>
+      <div class="f"><b>上传</b> 是网络事实</div>
+      <div class="f"><b>混成一个状态</b> 就没法重试</div>
+    </div>
+    <div class="note">两阶段各自可失败、各自可重试</div>
+  </div>
+
+</div>
+</body>
+</html>

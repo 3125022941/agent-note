@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>04 · 两个故障边界</title>
+<link rel="stylesheet" href="common.css">
+<style>
+  .head{margin-top:26px}
+
+  .bounds{flex:1;display:flex;flex-direction:column;margin-top:36px;min-height:0}
+  .bnd{
+    flex:1;display:grid;grid-template-columns:120px 320px 1fr 300px;
+    align-items:center;border-bottom:1px solid var(--rule);gap:36px;
+  }
+  .bnd:first-child{border-top:1px solid var(--rule)}
+  .bnd .no{font-family:var(--mono);font-size:16px;letter-spacing:.1em;color:var(--deep)}
+  .bnd .who{font-size:30px;font-weight:700;letter-spacing:.02em}
+  .bnd .how{font-size:24px;line-height:1.5;color:var(--ink2)}
+  .bnd .how b{color:var(--ink);font-weight:700}
+  .bnd .res{text-align:right;font-family:var(--mono)}
+  .bnd .res .a{font-size:32px;font-weight:600;letter-spacing:-.01em}
+  .bnd .res .b{font-size:16px;letter-spacing:.06em;color:var(--deep);margin-top:6px}
+
+  .bnd.fatal .who{color:var(--signal)}
+  .bnd.fatal .res .a{color:var(--signal)}
+  .bnd.fatal{background:rgba(192,57,43,.045)}
+</style>
+</head>
+<body>
+<div class="slide">
+
+  <div class="plate">
+    <div>HU JUN<br><b>嵌入式软件 / 2029</b></div>
+    <div class="right">PANEL · REV.01<br>SHANGHAI</div>
+  </div>
+
+  <div class="head">
+    <h2>模块失败重启模块，<em>进程失败重启进程</em></h2>
+    <div class="idx">04 / 容错</div>
+  </div>
+
+  <div class="bounds">
+    <div class="bnd">
+      <div class="no">BOUND 01</div>
+      <div class="who">普通模块</div>
+      <div class="how">启动失败<b>进入降级</b>，其余模块照常启动；不影响整机可用性。</div>
+      <div class="res"><div class="a">降级运行</div><div class="b">DEGRADE</div></div>
+    </div>
+
+    <div class="bnd">
+      <div class="no">BOUND 02</div>
+      <div class="who">主生命周期线程</div>
+      <div class="how"><b>只重启该模块</b>，停止时按注册逆序收敛资源，不牵连其他模块。</div>
+      <div class="res"><div class="a">局部重启</div><div class="b">RESTART MODULE</div></div>
+    </div>
+
+    <div class="bnd fatal">
+      <div class="no">BOUND 03</div>
+      <div class="who">关键 MCU 链路</div>
+      <div class="how">承担电源交互，出错即<b>进程退出</b>，交给守护层判定并按窗口恢复。</div>
+      <div class="res"><div class="a">整进程退出</div><div class="b">FATAL → SUPERVISOR</div></div>
+    </div>
+  </div>
+
+  <div class="foot">
+    <div class="tag">守护层</div>
+    <div class="field">
+      <div class="f"><b>30s</b> 心跳超时</div>
+      <div class="f"><b>1</b> 个进程独占硬件看门狗</div>
+      <div class="f"><b>预期重启窗口</b> 内未回即判失活</div>
+    </div>
+    <div class="note">心跳只证明主循环活着，不代表相机和网络健康</div>
+  </div>
+
+</div>
+</body>
+</html>
