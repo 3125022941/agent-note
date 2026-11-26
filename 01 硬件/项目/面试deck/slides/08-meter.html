@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>08 · 另一个项目</title>
+<link rel="stylesheet" href="common.css">
+<style>
+  .head{margin-top:26px}
+  .head h2{font-size:72px}
+
+  .split{flex:1;display:grid;grid-template-columns:720px 1fr;gap:90px;margin-top:26px;min-height:0}
+
+  /* 左：任务表 */
+  .tasks{display:flex;flex-direction:column;justify-content:center}
+  .cap{font-family:var(--mono);font-size:16px;letter-spacing:.1em;color:var(--deep);
+       border-bottom:1px solid var(--ink);padding-bottom:10px;margin-bottom:20px}
+  table{width:100%;border-collapse:collapse;font-size:22px}
+  th{text-align:left;font-family:var(--mono);font-size:16px;font-weight:400;letter-spacing:.08em;
+     color:var(--deep);padding:10px 0;border-bottom:1px solid var(--rule)}
+  td{padding:16px 0;border-bottom:1px solid var(--rule)}
+  td.mono{font-family:var(--mono);font-size:20px}
+  td.name{font-weight:700}
+  tr.hi td.name{color:var(--signal)}
+
+  /* 右：链路 */
+  .chaincol{display:flex;flex-direction:column;justify-content:center;gap:0}
+  .layer{border-left:3px solid var(--rule);padding:16px 0 16px 26px;position:relative}
+  .layer::before{content:'';position:absolute;left:-7px;top:26px;width:11px;height:11px;
+                 border-radius:50%;background:var(--panel);border:2px solid var(--ink3)}
+  .layer.key{border-left-color:var(--signal)}
+  .layer.key::before{border-color:var(--signal);background:var(--signal)}
+  .layer .h{font-size:26px;font-weight:700}
+  .layer .b{font-size:21px;line-height:1.5;color:var(--ink2);margin-top:8px}
+  .layer .m{font-family:var(--mono);font-size:16px;color:var(--deep);margin-top:9px;letter-spacing:.04em}
+</style>
+</head>
+<body>
+<div class="slide">
+
+  <div class="plate">
+    <div>HU JUN<br><b>嵌入式软件 / 2029</b></div>
+    <div class="right">PANEL · REV.01<br>SHANGHAI</div>
+  </div>
+
+  <div class="head">
+    <h2>还有一个自己从零做完的，<em>手持仪器</em></h2>
+    <div class="idx">08 / 另一项目</div>
+  </div>
+
+  <div class="split">
+
+    <div class="tasks">
+      <div class="cap">FreeRTOS · 4 个任务 · STM32F103RCT6</div>
+      <table>
+        <tr><th>任务</th><th>优先级</th><th>栈深</th><th>同步方式</th></tr>
+        <tr class="hi"><td class="name">Key</td><td class="mono">3</td><td class="mono">128 w</td><td>定时扫描</td></tr>
+        <tr><td class="name">Buzzer</td><td class="mono">2</td><td class="mono">96 w</td><td>计数信号量 5</td></tr>
+        <tr><td class="name">LCD</td><td class="mono">2</td><td class="mono">256 w</td><td>事件组按位聚合</td></tr>
+        <tr><td class="name">LED</td><td class="mono">1</td><td class="mono">64 w</td><td>二进制信号量</td></tr>
+      </table>
+      <div style="font-size:21px;line-height:1.55;color:var(--ink2);margin-top:26px">
+        测量结果用<b style="color:#16160F">长度为 1 的队列</b>当邮箱传给显示任务；LCD 重绘由事件组聚合后<b style="color:#16160F">一次性触发</b>，不逐条刷屏。
+      </div>
+    </div>
+
+    <div class="chaincol">
+      <div class="cap">测量链路 · 一次采样怎么变成读数</div>
+
+      <div class="layer">
+        <div class="h">ADC 注入组，4 通道单次转换</div>
+        <div class="b">被测信号、内部基准、电池电压、触发电平同时采；用内部基准反算 VDDA，抵消供电波动。</div>
+        <div class="m">→ 读数不随电池掉压而漂移</div>
+      </div>
+
+      <div class="layer">
+        <div class="h">GPIO 编码识别挡位</div>
+        <div class="b">2V / 10V / 50V 与 1k / 10k / 100k / 1MΩ，共 7 档量程。</div>
+        <div class="m">→ 硬件挡位直接映射量程</div>
+      </div>
+
+      <div class="layer key">
+        <div class="h">TIM3 硬件触发 + DMA 搬 1024 点</div>
+        <div class="b">更新事件自动触发 ADC，不占 CPU；同步采样触发电平做数字触发，用 Hold-Off 与 Force Trigger 复现示波器行为。</div>
+        <div class="m">→ 无信号时自动刷新，不死等触发</div>
+      </div>
+
+      <div class="layer">
+        <div class="h">TIM5 触发 DAC + DMA 出波形</div>
+        <div class="b">正弦 / 三角 / 方波，调 PSC 与 ARR 切频率；Display 侧自写 ST7789 驱动，画点线矩形位图与游标。</div>
+        <div class="m">→ 示波器 + 信号源 + 万用表三合一</div>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="foot">
+    <div class="tag">读数</div>
+    <div class="field">
+      <div class="f"><b>7</b> 档量程</div>
+      <div class="f"><b>1024</b> 点缓冲</div>
+      <div class="f"><b>4</b> 个并发任务</div>
+      <div class="f"><b>0</b> 处忙等轮询</div>
+    </div>
+    <div class="note">个人项目 · 2026.03 – 2026.06</div>
+  </div>
+
+</div>
+</body>
+</html>

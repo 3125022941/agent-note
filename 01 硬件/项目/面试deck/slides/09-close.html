@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>09 · 收尾</title>
+<link rel="stylesheet" href="common.css">
+<style>
+  .head{margin-top:26px}
+  .head h2{font-size:74px}
+  .head h2 em{color:var(--ink)}
+
+  .pair{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:0;margin-top:26px;min-height:0}
+
+  .panel{padding:44px 48px;display:flex;flex-direction:column}
+  .panel.solid{background:var(--ink);color:#EDEBE4}
+  .panel.hollow{background:transparent;border:2px dashed #8C8A7E}
+
+  .panel .lab{font-family:var(--mono);font-size:16px;letter-spacing:.12em;opacity:.72}
+  .panel .ttl{font-size:40px;font-weight:700;margin-top:14px;letter-spacing:.01em}
+
+  .list{margin-top:38px;display:flex;flex-direction:column;gap:0}
+  .li{padding:22px 0;border-top:1px solid rgba(140,138,126,.45)}
+  .panel.solid .li{border-top-color:rgba(237,235,228,.28)}
+  .li .h{font-size:25px;font-weight:700}
+  .li .b{font-size:20px;line-height:1.5;margin-top:8px;opacity:.82}
+
+  .panel.hollow .li .h{color:var(--deep);font-weight:700}
+
+  .sign{position:absolute;left:96px;right:96px;bottom:120px;display:flex;justify-content:space-between;
+        align-items:baseline;font-family:var(--mono);font-size:20px;letter-spacing:.06em;color:var(--ink2)}
+  .sign b{color:var(--ink);font-weight:600}
+  .sign .big{font-size:28px;font-family:var(--sans);font-weight:700;letter-spacing:0;color:var(--ink)}
+</style>
+</head>
+<body>
+<div class="slide">
+
+  <div class="plate">
+    <div>HU JUN<br><b>嵌入式软件 / 2029</b></div>
+    <div class="right">PANEL · REV.01<br>SHANGHAI</div>
+  </div>
+
+  <div class="head">
+    <h2>这些是我做过的，<em>这些是我还没证的</em></h2>
+    <div class="idx">09 / 边界</div>
+  </div>
+
+  <div class="pair">
+
+    <div class="panel solid">
+      <div class="lab">DELIVERED · 有源码可查</div>
+      <div class="ttl">已经能交付</div>
+      <div class="list">
+        <div class="li"><div class="h">MCU 固件</div><div class="b">按键事件、电源时序、BQ27220 电量、背部灯效；中断只置位，主循环判定</div></div>
+        <div class="li"><div class="h">Linux 应用层</div><div class="b">单进程状态机、模块生命周期与分层恢复、有界请求调度</div></div>
+        <div class="li"><div class="h">数据链路</div><div class="b">JPEG 帧重组、画质门控、分阶段上送、OTA 选包与安装</div></div>
+      </div>
+    </div>
+
+    <div class="panel hollow">
+      <div class="lab">PENDING · 尚未验证</div>
+      <div class="ttl">还在补证据</div>
+      <div class="list">
+        <div class="li"><div class="h">板端实测数据</div><div class="b">故障恢复耗时、安装内存峰值、相机停止的完成时序</div></div>
+        <div class="li"><div class="h">故障注入</div><div class="b">连续故障、事件洪峰、弱网下的补传成功率</div></div>
+        <div class="li"><div class="h">分类器接入</div><div class="b">89.73% 是五折验证的均值；独立测试集与实机耗时还没做</div></div>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="sign">
+    <div class="big">谢谢，随时可以打开源码对着问。</div>
+    <div>18974842310 &nbsp;/&nbsp; <b>3125022941@qq.com</b></div>
+  </div>
+
+</div>
+</body>
+</html>

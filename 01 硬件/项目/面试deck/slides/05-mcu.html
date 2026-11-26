@@ -17,7 +17,7 @@
   .side .ttl{font-size:44px;font-weight:700;margin-top:14px;letter-spacing:.01em}
   .side.on .ttl{color:var(--signal)}
 
-  .chain{margin-top:40px;display:flex;flex-direction:column;gap:0}
+  .chain{flex:1;display:flex;flex-direction:column;justify-content:center}
   .hop{display:flex;align-items:center;gap:24px;padding:34px 0;border-bottom:1px solid var(--rule)}
   .hop .who{font-size:26px;font-weight:700;width:190px}
   .hop .what{font-size:22px;color:var(--ink2);line-height:1.45}
@@ -29,10 +29,9 @@
   .mid{width:132px;position:relative;flex:none;background:transparent}
   .mid::before{content:'';position:absolute;left:50%;top:26px;bottom:26px;width:2px;
                background:var(--ink);transform:translateX(-1px)}
-  .mid .lbl{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
-            writing-mode:vertical-rl;text-orientation:upright;
-            font-family:var(--mono);font-size:18px;letter-spacing:.14em;background:var(--panel);
-            padding:22px 12px;white-space:nowrap;color:var(--deep)}
+  .mid .lbl{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) rotate(90deg);
+            font-family:var(--mono);font-size:18px;letter-spacing:.12em;background:var(--panel);
+            padding:12px 18px;white-space:nowrap;color:var(--deep)}
 
   .switching{position:absolute;left:50%;transform:translateX(-50%);bottom:120px}
   .switching .box{border:2px solid var(--ink);background:var(--panel);padding:16px 28px;
@@ -61,7 +60,7 @@
         <div class="hop"><div class="who">PY32F002B</div><div class="what">读电量、响应按键、驱动电量灯</div><div class="role">I²C 主机</div></div>
         <div class="hop"><div class="who">BQ27220</div><div class="what">电量计，被 MCU 按需读取</div><div class="role">从机</div></div>
       </div>
-      <div style="margin-top:auto;font-size:21px;line-height:1.55;color:var(--ink2);padding-top:30px">
+      <div style="font-size:21px;line-height:1.55;color:var(--ink2);padding-top:24px;border-top:1px solid var(--rule)">
         主控不在，<b style="color:#16160F">按键和电量显示仍然要工作</b>——这是这颗 MCU 存在的理由。
       </div>
     </div>
@@ -75,7 +74,7 @@
         <div class="hop"><div class="who">RK3506</div><div class="what">读寄存器窗口，事件读后清零</div><div class="role">I²C 主机</div></div>
         <div class="hop"><div class="who">PY32F002B</div><div class="what">交出按键事件与状态，接控制命令</div><div class="role">从机</div></div>
       </div>
-      <div style="margin-top:auto;font-size:21px;line-height:1.55;color:var(--ink2);padding-top:30px">
+      <div style="font-size:21px;line-height:1.55;color:var(--ink2);padding-top:24px;border-top:1px solid var(--rule)">
         角色反转，<b style="color:#16160F">寄存器协议不能变</b>——上层应用不感知底下谁在当主机。
       </div>
     </div>
