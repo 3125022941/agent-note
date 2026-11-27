@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>08 · 项目作品</title>
+<link rel="stylesheet" href="common.css">
+<style>
+  .head{margin-top:8px;}
+  .head h2{font-size:56px}
+
+  .title2{display:flex;align-items:baseline;gap:22px;margin-top:8px}
+  .title2 .nm{font-size:30px;font-weight:700;letter-spacing:.01em}
+  .title2 .badge{font-family:var(--mono);font-size:16px;letter-spacing:.1em;
+                 background:var(--ink);color:#EDEBE4;padding:5px 12px}
+
+  .stackrow{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+  .tag{font-family:var(--mono);font-size:16px;letter-spacing:.03em;
+       border:1px solid #A8A59A;color:#3E3E36;padding:4px 9px;line-height:1.15}
+  .tag b{font-weight:600;color:var(--ink)}
+
+  .main{flex:1;display:grid;grid-template-columns:780px 1fr;gap:48px;margin-top:16px;min-height:0;overflow:hidden}
+
+  /* 左：四层架构 */
+  .arch{display:flex;flex-direction:column;justify-content:flex-start;gap:8px;min-height:0;padding-top:14px}
+  .ly{display:grid;grid-template-columns:112px 1fr;align-items:center;gap:16px}
+  .ly .lb{font-family:var(--mono);font-size:16px;letter-spacing:.08em;color:var(--deep);text-align:right}
+  .ly .bx{border:1px solid #A8A59A;background:#EDEBE4;padding:12px 14px;display:flex;gap:9px;flex-wrap:wrap}
+  .ly .bx i{font-style:normal;font-family:var(--mono);font-size:17px;letter-spacing:.02em;
+            background:var(--panel);border:1px solid #C6C3B8;padding:4px 9px}
+  .ly.hw .bx{background:var(--ink);border-color:var(--ink)}
+  .ly.hw .bx i{background:transparent;border-color:#4B4A42;color:#D9D6CB}
+  .ly.app .bx{border-width:2px;border-color:var(--ink)}
+  .ly.app .bx i{background:var(--panel);border-color:var(--ink);font-weight:600}
+
+  
+
+  /* 右：图块网格 */
+  .grid2{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr;gap:14px;min-height:0}
+  .shot{border:1px solid #A8A59A;background:#fff;position:relative;overflow:hidden;display:flex;flex-direction:column}
+  .shot img{width:100%;height:100%;object-fit:contain;display:block;padding:6px;background:#fff}
+  .shot .cap{position:absolute;left:0;right:0;bottom:0;background:rgba(22,22,15,.86);
+             color:#EDEBE4;font-family:var(--mono);font-size:16px;letter-spacing:.04em;
+             padding:8px 12px;line-height:1.35}
+  .shot .cap b{color:#F0B27A;font-weight:600}
+  .under{font-size:24px;line-height:1.55;color:var(--ink2);margin-top:30px;padding-top:20px;
+         border-top:1px solid var(--rule);max-width:700px}
+  .under b{color:var(--ink);font-weight:700}
+</style>
+</head>
+<body>
+<div class="slide" id="p8">
+
+  <div class="plate">
+    <div>HU JUN<br><b>嵌入式软件 / 2029</b></div>
+    <div class="right">PANEL · REV.01<br>SHANGHAI</div>
+  </div>
+
+  <div class="head">
+    <h2>RK3506 多模态 AI 交互设备</h2>
+    <div class="idx">08 / 作品</div>
+  </div>
+
+  <div class="title2">
+    <div class="badge">项目作品</div>
+  </div>
+
+  <div class="stackrow">
+    <span class="tag"><b>C</b> / C++</span>
+    <span class="tag">Linux 应用</span>
+    <span class="tag">PY32 / STM32</span>
+    <span class="tag">FreeRTOS</span>
+    <span class="tag">I²C · SPI · UART · CAN</span>
+    <span class="tag">Keil MDK · CMake</span>
+    <span class="tag">Git</span>
+  </div>
+
+  <div class="main">
+
+    <div class="arch">
+      <div class="ly app">
+        <div class="lb">APPLICATION</div>
+        <div class="bx"><i>DeviceFsm</i><i>EventBus</i><i>Manager</i></div>
+      </div>
+      <div class="ly">
+        <div class="lb">SERVICE</div>
+        <div class="bx"><i>Camera</i><i>Net</i><i>Power</i><i>OTA</i><i>MCU-Protocol</i></div>
+      </div>
+      <div class="ly">
+        <div class="lb">SYSTEM</div>
+        <div class="bx"><i>Linux Kernel</i><i>supervisor</i><i>BSP</i></div>
+      </div>
+      <div class="ly hw">
+        <div class="lb" style="color:var(--signal)">HARDWARE</div>
+        <div class="bx"><i>RK3506</i><i>PY32F002B</i><i>BQ27220</i><i>Camera</i><i>IMU</i><i>NFC</i></div>
+      </div>
+      <div class="under">
+        一个应用进程管业务状态，一个守护进程管进程存活，一颗外置 MCU 管电源与按键——<b>三者在同一台设备上，靠一条 I²C 寄存器协议衔接。</b>
+      </div>
+    </div>
+
+    <div class="grid2">
+      <div class="shot">
+        <img src="img/state-machine.png" alt="设备状态机">
+        <div class="cap">设备状态机 · <b>手绘初版</b></div>
+      </div>
+      <div class="shot">
+        <img src="img/flow.png" alt="角色识别流程">
+        <div class="cap">角色识别 / 陪伴模式 · <b>判定链路</b></div>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="foot">
+    <div class="tag">三个工程</div>
+    <div class="field">
+      <div class="f"><b>PV32</b> 固件</div>
+      <div class="f"><b>NeurboApp</b> 应用层</div>
+      <div class="f"><b>rk3506_sdk</b> BSP + OTA</div>
+    </div>
+    <div class="note">实物照片待补：发我设备实拍，替换这四格</div>
+  </div>
+
+</div>
+</body>
+</html>
