@@ -4,9 +4,9 @@
 问题1:反复升级
 ![[Pasted image 20261130221453.png]]
 
+![[Pasted image 20261130221556.png]]
 
-
-
+![[Pasted image 20261130221645.png]]
 
 
 
