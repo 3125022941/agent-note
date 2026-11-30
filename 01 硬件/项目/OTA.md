@@ -1,8 +1,8 @@
 ![[Pasted image 20261130221337.png]]
 
-
-
-
+![[Pasted image 20261130221410.png]]
+问题1:反复升级
+![[Pasted image 20261130221453.png]]
 
 
 
