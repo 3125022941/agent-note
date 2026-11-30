@@ -11,7 +11,7 @@
 ![[Pasted image 20261130221758.png]]
 
 ![[Pasted image 20261130222025.png]]
-
+![[Pasted image 20261130222151.png]]
 
 
 
