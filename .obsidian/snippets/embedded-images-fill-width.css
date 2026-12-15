@@ -1,0 +1,14 @@
+/* Make embedded note images use the available text-column width. */
+.markdown-rendered .image-embed,
+.markdown-source-view.mod-cm6 .image-embed {
+  display: block;
+  width: 100%;
+}
+
+.markdown-rendered .image-embed img,
+.markdown-source-view.mod-cm6 .image-embed img {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  height: auto;
+}

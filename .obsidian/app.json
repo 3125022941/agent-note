@@ -1,4 +1,7 @@
 {
+  "cssSnippets": [
+    "embedded-images-fill-width"
+  ],
   "alwaysUpdateLinks": true,
   "promptDelete": false,
   "pdfExportSettings": {
