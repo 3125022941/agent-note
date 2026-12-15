@@ -36,10 +36,10 @@
 ![[Pasted image 20261215123826.png]]
 ## 时间管理与RTC配置
 ![[Pasted image 20261215123952.png]]
-
-
-
-
+![[Pasted image 20261215124619.png]]
+![[Pasted image 20261215124632.png]]
+![[Pasted image 20261215124645.png]]
+![[Pasted image 20261215124657.png]]
 
 
 
