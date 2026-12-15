@@ -53,9 +53,10 @@
 ![[Pasted image 20261215125133.png]]
 ![[Pasted image 20261215125146.png]]
 ![[Pasted image 20261215125208.png]]
-
-
-
-
-
+![[Pasted image 20261215125237.png]]
+## LED初始化
+![[Pasted image 20261215125306.png]]
+![[Pasted image 20261215125315.png]]
+![[Pasted image 20261215125326.png]]
+![[Pasted image 20261215125338.png]]
 
