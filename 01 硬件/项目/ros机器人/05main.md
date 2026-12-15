@@ -86,10 +86,10 @@
 
 ## 用户按键初始化
 ![[Pasted image 20261215130023.png]]
-
-
-
-
+![[Pasted image 20261215130034.png]]
+![[Pasted image 20261215130045.png]]
+![[Pasted image 20261215130058.png]]
+![[Pasted image 20261215130143.png]]
 
 
 
