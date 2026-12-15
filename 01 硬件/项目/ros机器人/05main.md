@@ -81,10 +81,11 @@
 ![[Pasted image 20261215125813.png]]
 ![[Pasted image 20261215125851.png]]
 ![[Pasted image 20261215125903.png]]
+![[Pasted image 20261215125912.png]]
+![[Pasted image 20261215125922.png]]
 
-
-
-
+## 用户按键初始化
+![[Pasted image 20261215130023.png]]
 
 
 
