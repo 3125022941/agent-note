@@ -13,7 +13,7 @@
 ![[Pasted image 20261215122106.png]]
 ![[Pasted image 20261215122119.png]]
 
-## 1.2.2.1 中断优先级配置
+##  中断优先级配置
 ![[Pasted image 20261215122323.png]]
 ![[Pasted image 20261215122444.png]]
 ![[Pasted image 20261215122456.png]]
@@ -64,15 +64,16 @@
 ![[Pasted image 20261215125423.png]]
 ![[Pasted image 20261215125438.png]]
 ![[Pasted image 20261215125450.png]]
+![[Pasted image 20261215125510.png]]
+![[Pasted image 20261215125526.png]]
+![[Pasted image 20261215125535.png]]
+![[Pasted image 20261215125544.png]]
+![[Pasted image 20261215125555.png]]
 
 
+![[Pasted image 20261215125609.png]]
 
-
-
-
-
-
-
+## 蜂鸣器初始化
 
 
 
