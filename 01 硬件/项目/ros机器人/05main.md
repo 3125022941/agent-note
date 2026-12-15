@@ -106,9 +106,9 @@
 ![[Pasted image 20261215145803.png]]
 ![[Pasted image 20261215145814.png]]
 ![[Pasted image 20261215145826.png]]
-
-
-
+![[Pasted image 20261215145840.png]]
+![[Pasted image 20261215145903.png]]
+![[Pasted image 20261215145915.png]]
 
 
 
