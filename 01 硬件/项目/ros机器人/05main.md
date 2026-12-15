@@ -4,6 +4,7 @@
 
 # 1.2 分段解析
 ![[Pasted image 20261215121909.png]]
+## 硬件初始化
 ![[Pasted image 20261215121927.png]]
 ![[Pasted image 20261215121940.png]]
 ![[Pasted image 20261215121950.png]]
@@ -33,7 +34,8 @@
 ![[Pasted image 20261215123800.png]]
 ![[Pasted image 20261215123811.png]]
 ![[Pasted image 20261215123826.png]]
-
+## 时间管理与RTC配置
+![[Pasted image 20261215123952.png]]
 
 
 
