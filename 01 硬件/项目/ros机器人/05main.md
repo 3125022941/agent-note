@@ -21,8 +21,9 @@
 ![[Pasted image 20261215122600.png]]
 ![[Pasted image 20261215122609.png]]
 ![[Pasted image 20261215122641.png]]
-
-
+## 延时函数初始化
+![[Pasted image 20261215123304.png]]
+![[Pasted image 20261215123314.png]]
 
 
 
