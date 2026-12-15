@@ -94,23 +94,8 @@
 ![[Pasted image 20261215130202.png]]
 ![[Pasted image 20261215130214.png]]
 ![[Pasted image 20261215130236.png]]
+![[Pasted image 20261215145617.png]]
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+## 串口初始化
+![[Pasted image 20261215145650.png]]
+![[Pasted image 2
