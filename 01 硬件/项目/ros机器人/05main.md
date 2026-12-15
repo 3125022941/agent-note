@@ -76,11 +76,11 @@
 ## 蜂鸣器初始化
 ![[Pasted image 20261215125714.png]]
 ![[Pasted image 20261215125726.png]]
+![[Pasted image 20261215125754.png]]
 
-
-
-
-
+![[Pasted image 20261215125813.png]]
+![[Pasted image 20261215125851.png]]
+![[Pasted image 20261215125903.png]]
 
 
 
