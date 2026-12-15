@@ -24,8 +24,8 @@
 ## 延时函数初始化
 ![[Pasted image 20261215123304.png]]
 ![[Pasted image 20261215123314.png]]
-
-
+![[Pasted image 20261215123342.png]]
+![[Pasted image 20261215123358.png]]
 
 
 
