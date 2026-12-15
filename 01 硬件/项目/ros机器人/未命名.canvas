@@ -1,6 +1,7 @@
 {
 	"nodes":[
-		{"id":"326352fb080ad00d","x":-240,"y":-80,"width":250,"height":50,"type":"text","text":""}
+		{"id":"326352fb080ad00d","type":"text","text":"ROS机器人","x":-240,"y":-80,"width":140,"height":50},
+		{"id":"4b5b777abbb8bbad","x":40,"y":-240,"width":250,"height":50,"type":"text","text":""}
 	],
 	"edges":[]
 }
