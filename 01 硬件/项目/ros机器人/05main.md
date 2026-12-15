@@ -59,4 +59,56 @@
 ![[Pasted image 20261215125315.png]]
 ![[Pasted image 20261215125326.png]]
 ![[Pasted image 20261215125338.png]]
+![[Pasted image 20261215125349.png]]
+![[Pasted image 20261215125359.png]]
+![[Pasted image 20261215125423.png]]
+![[Pasted image 20261215125438.png]]
+![[Pasted image 20261215125450.png]]
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
