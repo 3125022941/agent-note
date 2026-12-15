@@ -4,7 +4,7 @@
 
 # 1.2 分段解析
 ![[Pasted image 20261215121909.png]]
-## 硬件初始化
+# 1.2.2硬件初始化
 ![[Pasted image 20261215121927.png]]
 ![[Pasted image 20261215121940.png]]
 ![[Pasted image 20261215121950.png]]
@@ -74,8 +74,8 @@
 ![[Pasted image 20261215125609.png]]
 
 ## 蜂鸣器初始化
-
-
+![[Pasted image 20261215125714.png]]
+![[Pasted image 20261215125726.png]]
 
 
 
