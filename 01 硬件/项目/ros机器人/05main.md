@@ -4,10 +4,10 @@
 
 # 1.2 分段解析
 ![[Pasted image 20261215121909.png]]
-
-
-
-
+![[Pasted image 20261215121927.png]]
+![[Pasted image 20261215121940.png]]
+![[Pasted image 20261215121950.png]]
+![[Pasted image 20261215122003.png]]
 
 
 
