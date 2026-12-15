@@ -98,4 +98,20 @@
 
 ## 串口初始化
 ![[Pasted image 20261215145650.png]]
-![[Pasted image 2
+![[Pasted image 20261215145703.png]]
+![[Pasted image 20261215145717.png]]
+![[Pasted image 20261215145728.png]]
+![[Pasted image 20261215145742.png]]
+![[Pasted image 20261215145751.png]]
+![[Pasted image 20261215145803.png]]
+![[Pasted image 20261215145814.png]]
+![[Pasted image 20261215145826.png]]
+
+
+
+
+
+
+
+
+
