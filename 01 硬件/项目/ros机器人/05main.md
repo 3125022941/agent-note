@@ -122,12 +122,12 @@
 ![[Pasted image 20261215150518.png]]
 ![[Pasted image 20261215150532.png]]
 ![[Pasted image 20261215150612.png]]
-
-
-
-
-
-
+![[Pasted image 20261215150653.png]]
+![[Pasted image 20261215150707.png]]
+![[Pasted image 20261215150722.png]]
+![[Pasted image 20261215150730.png]]
+![[Pasted image 20261215150742.png]]
+![[Pasted image 20261215150753.png]]
 
 
 
