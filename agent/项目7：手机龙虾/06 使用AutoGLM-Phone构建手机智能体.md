@@ -51,7 +51,7 @@ ai:
           module:
             ai-api:
               base-url: https://open.bigmodel.cn/api/paas/v4
-              api-key: 418860e04efd4af1b9a419000ee4087a.7JSQ**** 申请自己的模型（限时免费）https://bigmodel.cn/usercenter/proj-mgmt/apikeys
+              api-key: YOUR_ZHIPU_API_KEY 申请自己的模型（限时免费）https://bigmodel.cn/usercenter/proj-mgmt/apikeys
               completions-path: /chat/completions
               embeddings-path: /embeddings
             chat-model:
